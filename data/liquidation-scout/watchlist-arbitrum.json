@@ -1,0 +1,98 @@
+{
+  "chain": {
+    "name": "arbitrum",
+    "id": 42161
+  },
+  "pool": "0x794a61358D6845594F94dc1DB02A252b5b4814aD",
+  "readOnly": true,
+  "block": "538821296",
+  "blockTime": "2027-01-02T02:11:01.000Z",
+  "readAt": "2027-01-02T02:11:04.798Z",
+  "rule": {
+    "minDebtUsd": 100000,
+    "maxHealthFactor": 1.1,
+    "note": "A fixed set for watch:arbitrum. Rebuilt by npm run scout:arbitrum, never by the watch."
+  },
+  "accounts": [
+    {
+      "address": "0xdd647ce113505b34c62412d2a804ce1bfbcfc737",
+      "healthFactor": 1.024559,
+      "totalDebtUsd": 2340036.64441154,
+      "totalCollateralUsd": 2523691.37598455,
+      "liquidationThresholdBps": 9500,
+      "block": "538821296"
+    },
+    {
+      "address": "0x954b9cfb8055fcfcc74b2252d4b2b9827dfb44bb",
+      "healthFactor": 1.038686,
+      "totalDebtUsd": 125215.75377352,
+      "totalCollateralUsd": 154833.20726073,
+      "liquidationThresholdBps": 8400,
+      "block": "538821296"
+    },
+    {
+      "address": "0x6f923e527a9ac0fca4e4a14ee10778fbf0d8013c",
+      "healthFactor": 1.039788,
+      "totalDebtUsd": 347332.64694705,
+      "totalCollateralUsd": 380160.66249431,
+      "liquidationThresholdBps": 9500,
+      "block": "538821296"
+    },
+    {
+      "address": "0x1d511c45db0450f96f9e632065cc7d98038de813",
+      "healthFactor": 1.061149,
+      "totalDebtUsd": 114617.35041398,
+      "totalCollateralUsd": 148324.59743216,
+      "liquidationThresholdBps": 8200,
+      "block": "538821296"
+    },
+    {
+      "address": "0x15f755fa0e7f17db30569c8642e76b7a690ba126",
+      "healthFactor": 1.065995,
+      "totalDebtUsd": 127642.718382,
+      "totalCollateralUsd": 162669.32888872,
+      "liquidationThresholdBps": 8364,
+      "block": "538821296"
+    },
+    {
+      "address": "0x9ef4e7fb3c696e512349e44a715ab9ae10dfb754",
+      "healthFactor": 1.075551,
+      "totalDebtUsd": 291024.64094006,
+      "totalCollateralUsd": 372633.47726304,
+      "liquidationThresholdBps": 8400,
+      "block": "538821296"
+    },
+    {
+      "address": "0xfb1898bb5955fdd11704e397104c6a0e0725eb17",
+      "healthFactor": 1.076985,
+      "totalDebtUsd": 8539877.37792953,
+      "totalCollateralUsd": 11716340.66379175,
+      "liquidationThresholdBps": 7850,
+      "block": "538821296"
+    },
+    {
+      "address": "0x02bcb960141ff81986cdec872b04186483f53ce2",
+      "healthFactor": 1.087577,
+      "totalDebtUsd": 246248.08673981,
+      "totalCollateralUsd": 318826.16901112,
+      "liquidationThresholdBps": 8400,
+      "block": "538821296"
+    },
+    {
+      "address": "0x8336b37a66bbd293f95514d5b2cf336680a72e24",
+      "healthFactor": 1.088208,
+      "totalDebtUsd": 111348.16491552,
+      "totalCollateralUsd": 144249.98939061,
+      "liquidationThresholdBps": 8400,
+      "block": "538821296"
+    },
+    {
+      "address": "0xe7e4c24d28c52f8e373678c4730582b6083372d7",
+      "healthFactor": 1.099251,
+      "totalDebtUsd": 244466.8322136,
+      "totalCollateralUsd": 319919.08039946,
+      "liquidationThresholdBps": 8399,
+      "block": "538821296"
+    }
+  ]
+}

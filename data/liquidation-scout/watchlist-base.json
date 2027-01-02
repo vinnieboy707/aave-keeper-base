@@ -1,0 +1,82 @@
+{
+  "chain": {
+    "name": "base",
+    "id": 8453
+  },
+  "pool": "0xA238Dd80C259a72e81d7e4664a9801593F98d1c5",
+  "readOnly": true,
+  "block": "78327431",
+  "blockTime": "2027-01-02T02:11:01.000Z",
+  "readAt": "2027-01-02T02:11:02.024Z",
+  "rule": {
+    "minDebtUsd": 100000,
+    "maxHealthFactor": 1.1,
+    "note": "A fixed set for watch:base. Rebuilt by npm run scout:base, never by the watch."
+  },
+  "accounts": [
+    {
+      "address": "0x424febbbb530c51175652315d66d49afd547c30a",
+      "healthFactor": 1.023435,
+      "totalDebtUsd": 2282079.59814469,
+      "totalCollateralUsd": 2465874.387182,
+      "liquidationThresholdBps": 9471,
+      "block": "78327431"
+    },
+    {
+      "address": "0xcfd2f32e6d533653ced5ba7e5fe1a76c3c626757",
+      "healthFactor": 1.032589,
+      "totalDebtUsd": 610277.56578073,
+      "totalCollateralUsd": 663332.55788511,
+      "liquidationThresholdBps": 9500,
+      "block": "78327431"
+    },
+    {
+      "address": "0xdd647ce113505b34c62412d2a804ce1bfbcfc737",
+      "healthFactor": 1.032771,
+      "totalDebtUsd": 1156402.98909832,
+      "totalCollateralUsd": 1257158.33839706,
+      "liquidationThresholdBps": 9500,
+      "block": "78327431"
+    },
+    {
+      "address": "0x4cff826ed74ecf74374f691fe454c2c847645f75",
+      "healthFactor": 1.055547,
+      "totalDebtUsd": 318315.37733912,
+      "totalCollateralUsd": 353681.03959204,
+      "liquidationThresholdBps": 9500,
+      "block": "78327431"
+    },
+    {
+      "address": "0x45bcec2825c4762a3d8854392c354e05812ccdf6",
+      "healthFactor": 1.056318,
+      "totalDebtUsd": 135583.69670738,
+      "totalCollateralUsd": 171293.27119133,
+      "liquidationThresholdBps": 8361,
+      "block": "78327431"
+    },
+    {
+      "address": "0xc4c00d8b323f37527eeda27c87412378be9f68ec",
+      "healthFactor": 1.056589,
+      "totalDebtUsd": 914706.43797486,
+      "totalCollateralUsd": 1017335.91321931,
+      "liquidationThresholdBps": 9500,
+      "block": "78327431"
+    },
+    {
+      "address": "0xe883426b4fc84a7f5cc86415cabbef43e73a4cc8",
+      "healthFactor": 1.064531,
+      "totalDebtUsd": 30344467.59807001,
+      "totalCollateralUsd": 34002767.63552085,
+      "liquidationThresholdBps": 9500,
+      "block": "78327431"
+    },
+    {
+      "address": "0xcb6586874cc04b01cc4fdb777de502cea7b3d6c1",
+      "healthFactor": 1.067595,
+      "totalDebtUsd": 101701.90100234,
+      "totalCollateralUsd": 129257.66959259,
+      "liquidationThresholdBps": 8400,
+      "block": "78327431"
+    }
+  ]
+}

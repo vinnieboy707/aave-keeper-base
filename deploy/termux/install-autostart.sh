@@ -36,6 +36,11 @@ if pm2 describe "$APP_NAME" >/dev/null 2>&1; then
   pm2 delete "$APP_NAME" >/dev/null 2>&1 || true
 fi
 pm2 start "$SUPERVISOR" --name "$APP_NAME" --interpreter bash --restart-delay 5000 --cwd "$ROOT"
+ORACLE_NAME="aave-keeper-liquidation-oracle"
+if pm2 describe "$ORACLE_NAME" >/dev/null 2>&1; then
+  pm2 delete "$ORACLE_NAME" >/dev/null 2>&1 || true
+fi
+pm2 start npm --name "$ORACLE_NAME" --run liquidations:oracle -- --loop --restart-delay 10000 --cwd "$ROOT"
 pm2 save
 
-echo "installed boot script, supervisor and PM2 save/resurrect"
+echo "installed boot script, supervisor, liquidation oracle and PM2 save/resurrect"

@@ -1,0 +1,35 @@
+# PURPOSE: Systemd unit aave-keeper-liquidation-oracle.service for aave-keeper-base.
+[Unit]
+Description=Aave V3 liquidation oracle: predictions, drops, scorecard on Ethereum, Base and Arbitrum
+Documentation=file:///srv/keeper/docs/LIQUIDATION-ORACLE.md
+After=network-online.target
+Wants=network-online.target
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+User=keeper
+Group=keeper
+WorkingDirectory=/srv/keeper
+Environment=PATH=/usr/local/bin:/usr/bin:/bin
+Environment=NODE_ENV=production
+Environment=LIQUIDATION_ORACLE_INTERVAL_MS=60000
+EnvironmentFile=/etc/keeper/keeper.env
+ExecStart=/bin/sh -c 'npm run liquidations:oracle -- --loop'
+Restart=always
+RestartSec=10
+KillSignal=SIGTERM
+TimeoutStopSec=60
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/srv/keeper/state /srv/keeper/logs
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+LockPersonality=yes
+
+[Install]
+WantedBy=multi-user.target

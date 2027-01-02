@@ -118,6 +118,7 @@
     "watch:mainnet": "node scripts/liquidation-watch.mjs",
     "watch:base": "node scripts/liquidation-watch.mjs --chain base",
     "watch:arbitrum": "node scripts/liquidation-watch.mjs --chain arbitrum",
+    "liquidations:oracle": "tsx scripts/liquidation-oracle.ts",
     "dive:board": "node scripts/dive-board.mjs",
     "watch:dive": "node scripts/watch-dive.mjs",
     "check:dive": "node scripts/dive-board-check.mjs",

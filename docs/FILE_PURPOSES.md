@@ -4,7 +4,7 @@
 
 Repository purpose: Autonomous Aave V3 liquidation keeper with flash-loan funding, policy enforcement, dry-run by default, and on-chain payout to the cold owner.
 
-Counts: 2071 active, 0 unused (archived), 6 orphaned, 0 duplicate, 0 missing; 0 external.
+Counts: 2080 active, 0 unused (archived), 6 orphaned, 0 duplicate, 0 missing; 0 external.
 
 Status key: active = referenced and used; unused = dead and archived under archive/; orphaned = defined here with no caller or reader; duplicate = copy of another file or repo; missing = expected but absent.
 
@@ -166,6 +166,8 @@ Status key: active = referenced and used; unused = dead and archived under archi
 | `data/liquidation-scout/mainnet.json` | JSON data or configuration for mainnet in aave-keeper-base. | active | used: referenced by the repository. |
 | `data/liquidation-scout/watch-near-end-2026-12-20.json` | JSON data or configuration for watch near end 2026 12 20 in aave-keeper-base. | active | used: referenced by the repository. |
 | `data/liquidation-scout/watch-near.json` | JSON data or configuration for watch near in aave-keeper-base. | active | used: referenced by the repository. |
+| `data/liquidation-scout/watchlist-arbitrum.json` | JSON data or configuration for watchlist arbitrum in aave-keeper-base. | active | used: referenced by the repository. |
+| `data/liquidation-scout/watchlist-base.json` | JSON data or configuration for watchlist base in aave-keeper-base. | active | used: referenced by the repository. |
 | `data/liquidation-scout/watchlist.json` | JSON data or configuration for watchlist in aave-keeper-base. | active | used: referenced by the repository. |
 | `data/mainnet-deployment.json` | JSON data or configuration for mainnet deployment in aave-keeper-base. | active | used: referenced by the repository. |
 | `data/prediction-config.json` | JSON data or configuration for prediction config in aave-keeper-base. | active | used: referenced by the repository. |
@@ -178,6 +180,7 @@ Status key: active = referenced and used; unused = dead and archived under archi
 | `data/webhook-routing.json` | JSON data or configuration for webhook routing in aave-keeper-base. | active | used: referenced by the repository. |
 | `data/winners.txt` | Data file winners.txt read or kept by aave-keeper-base. | active | used: referenced by the repository. |
 | `db/error_log_v1.sql` | One error path for Supabase project cgahfflzotplqsanetbb. Add-only. | active | used: referenced by the repository. |
+| `db/liquidation_oracle_v1.sql` | Durable Supabase tables for liquidation predictions, drops, scorecard and reads. | active | used: referenced by the repository. |
 | `db/log_accountability_v1.sql` | Log accountability tables for Supabase project cgahfflzotplqsanetbb. | active | used: referenced by the repository. |
 | `db/outcome_logs_v1.sql` | Success log and money ledger for Supabase project cgahfflzotplqsanetbb. | active | used: referenced by the repository. |
 | `db/public-fee-ledger.sql` | Committed DDL for Supabase `public.fee_ledger` (project cgahfflzotplqsanetbb). | active | used: referenced by the repository. |
@@ -204,6 +207,7 @@ Status key: active = referenced and used; unused = dead and archived under archi
 | `deploy/systemd/aave-keeper-crossing-watch.timer` | Systemd unit aave-keeper-crossing-watch.timer for aave-keeper-base. | active | used: referenced by the repository. |
 | `deploy/systemd/aave-keeper-jobs.service` | Systemd unit aave-keeper-jobs.service for aave-keeper-base. | active | used: referenced by the repository. |
 | `deploy/systemd/aave-keeper-jobs.timer` | Systemd unit aave-keeper-jobs.timer for aave-keeper-base. | active | used: referenced by the repository. |
+| `deploy/systemd/aave-keeper-liquidation-oracle.service` | Systemd unit aave-keeper-liquidation-oracle.service for aave-keeper-base. | active | used: referenced by the repository. |
 | `deploy/systemd/keeper-dashboard.service` | Systemd unit keeper-dashboard.service for aave-keeper-base. | active | used: referenced by the repository. |
 | `deploy/systemd/keeper-headstart.service` | Systemd unit keeper-headstart.service for aave-keeper-base. | active | used: referenced by the repository. |
 | `deploy/systemd/keeper-review.service` | Systemd unit keeper-review.service for aave-keeper-base. | active | used: referenced by the repository. |
@@ -329,6 +333,7 @@ Status key: active = referenced and used; unused = dead and archived under archi
 | `docs/KEYS.md` | Documents Keys, Validation and Compliance. | active | used: referenced by the repository. |
 | `docs/KNOWN-ERRORS.md` | Documents Known-error ledger (m339). | active | used: referenced by the repository. |
 | `docs/LENDER-PAIR-RULES.md` | Documents Lender rules, pair list and rule-filtered scan. | active | used: referenced by the repository. |
+| `docs/LIQUIDATION-ORACLE.md` | Documents Liquidation oracle: predict, track, score. | active | used: referenced by the repository. |
 | `docs/LIQUIDATION-SCOUT.md` | Documents LIQUIDATION-SCOUT.md — where the first real dollar is. | active | used: referenced by the repository. |
 | `docs/LIQUIDATION.md` | Documents Liquidation — every lender requirement, the code, and the test that proves it. | active | used: referenced by the repository. |
 | `docs/LOG-ACCOUNTABILITY.md` | Documents Log accountability. | active | used: referenced by the repository. |
@@ -1289,7 +1294,6 @@ Status key: active = referenced and used; unused = dead and archived under archi
 | `handoff/log/20261231T035233863Z-freebuff-freebuff-cloud-2ea9ae.md` | Markdown document 20261231 T035233863 Z freebuff freebuff cloud 2ea9ae for aave-keeper-base. | active | used: referenced by the repository. |
 | `handoff/log/20261231T140657193Z-freebuff-freebuff-cloud-464784.md` | Markdown document 20261231 T140657193 Z freebuff freebuff cloud 464784 for aave-keeper-base. | active | used: referenced by the repository. |
 | `handoff/log/20261231T211937590Z-freebuff-freebuff-cloud-fd0134.md` | Markdown document 20261231 T211937590 Z freebuff freebuff cloud fd0134 for aave-keeper-base. | active | used: referenced by the repository. |
-| `handoff/log/20261231T221116133Z-freebuff-freebuff-cloud-9d17b2.md` | Markdown document 20261231 T221116133 Z freebuff freebuff cloud 9d17b2 for aave-keeper-base. | active | used: referenced by the repository. |
 | `handoff/log/20261231T222919586Z-freebuff-freebuff-cloud-5639bf.md` | Markdown document 20261231 T222919586 Z freebuff freebuff cloud 5639bf for aave-keeper-base. | active | used: referenced by the repository. |
 | `handoff/log/20261231T231816346Z-freebuff-freebuff-cloud-5f4738.md` | Markdown document 20261231 T231816346 Z freebuff freebuff cloud 5f4738 for aave-keeper-base. | active | used: referenced by the repository. |
 | `handoff/log/20261231T232752425Z-freebuff-freebuff-cloud-65e9d9.md` | Markdown document 20261231 T232752425 Z freebuff freebuff cloud 65e9d9 for aave-keeper-base. | active | used: referenced by the repository. |
@@ -1299,6 +1303,8 @@ Status key: active = referenced and used; unused = dead and archived under archi
 | `handoff/log/20270101T024928997Z-freebuff-freebuff-cloud-fcff70.md` | Markdown document 20270101 T024928997 Z freebuff freebuff cloud fcff70 for aave-keeper-base. | active | used: referenced by the repository. |
 | `handoff/log/20270101T220121947Z-freebuff-freebuff-cloud-cd525a.md` | Markdown document 20270101 T220121947 Z freebuff freebuff cloud cd525a for aave-keeper-base. | active | used: referenced by the repository. |
 | `handoff/log/20270102T013441053Z-freebuff-freebuff-cloud-ea8241.md` | Markdown document 20270102 T013441053 Z freebuff freebuff cloud ea8241 for aave-keeper-base. | active | used: referenced by the repository. |
+| `handoff/log/20270102T015556340Z-freebuff-freebuff-cloud-66adc7.md` | Markdown document 20270102 T015556340 Z freebuff freebuff cloud 66adc7 for aave-keeper-base. | active | used: referenced by the repository. |
+| `handoff/log/20270102T015656095Z-freebuff-freebuff-cloud-f70251.md` | Markdown document 20270102 T015656095 Z freebuff freebuff cloud f70251 for aave-keeper-base. | active | used: referenced by the repository. |
 | `incomplete-contract-pieces/README.md` | Directory overview for incomplete-contract-pieces. | active | used: referenced by the repository. |
 | `incomplete-contract-pieces/audited-parallel-design/FlashLiquidator.audit.t.sol` | Solidity source Flash Liquidator.audit.t for aave-keeper-base. | active | used: referenced by the repository. |
 | `incomplete-contract-pieces/audited-parallel-design/FlashLiquidator.sol` | Solidity source Flash Liquidator for aave-keeper-base. | active | used: referenced by the repository. |
@@ -1437,6 +1443,7 @@ Status key: active = referenced and used; unused = dead and archived under archi
 | `scripts/ledger-verify.ts` | Operator script that runs ledger verify for aave-keeper-base. | active | used: referenced by the repository. |
 | `scripts/lender-pair-scan.ts` | Operator script that runs lender pair scan for aave-keeper-base. | active | used: referenced by the repository. |
 | `scripts/liquidation-check.mjs` | Operator script that runs liquidation check for aave-keeper-base. | active | used: referenced by the repository. |
+| `scripts/liquidation-oracle.ts` | Always-on liquidation oracle runner: live reads, predictions, drop tracking, scorecard and accuracy report across Ethereum, Base and Arbitrum. | active | used: referenced by the repository. |
 | `scripts/liquidation-scout.mjs` | Operator script that runs liquidation scout for aave-keeper-base. | active | used: referenced by the repository. |
 | `scripts/liquidation-watch.mjs` | Operator script that runs liquidation watch for aave-keeper-base. | active | used: referenced by the repository. |
 | `scripts/live-analysis.ts` | Operator script that runs live analysis for aave-keeper-base. | active | used: referenced by the repository. |
@@ -1654,6 +1661,7 @@ Status key: active = referenced and used; unused = dead and archived under archi
 | `src/lender-rules.ts` | Lender rules, pair rows and the rule-filtered scan over both directions. | active | used: referenced by the repository. |
 | `src/limit.ts` | Bounded concurrency, in one place. | active | used: referenced by the repository. |
 | `src/liquidation-math.ts` | Exact integer sizing for a liquidation, independent of the keeper's float. | active | used: referenced by the repository. |
+| `src/liquidation-oracle.ts` | Pure prediction, drop detection and scorecard rules for the always-on liquidation oracle. | active | used: referenced by the repository. |
 | `src/liquidation-score.ts` | Liquidation target scoring (m335), from the m330 weighted model. | active | used: referenced by the repository. |
 | `src/loan-source.ts` | Which lender pays for the debt asset, priced rather than assumed. | active | used: referenced by the repository. |
 | `src/lock.ts` | One keeper per host. | active | used: referenced by the repository. |
@@ -1933,6 +1941,7 @@ Status key: active = referenced and used; unused = dead and archived under archi
 | `tests/lender-rules.test.ts` | Test file that checks lender rules.test for aave-keeper-base. | active | used: referenced by the repository. |
 | `tests/limits.test.ts` | Test file that checks limits.test for aave-keeper-base. | active | used: referenced by the repository. |
 | `tests/liquidation-math.test.ts` | Test file that checks liquidation math.test for aave-keeper-base. | active | used: referenced by the repository. |
+| `tests/liquidation-oracle.test.ts` | Rules, scorecard and miss-feedback regression tests for the liquidation oracle. | active | used: referenced by the repository. |
 | `tests/liquidation-score.test.ts` | Test file that checks liquidation score.test for aave-keeper-base. | active | used: referenced by the repository. |
 | `tests/loan-source.test.ts` | Test file that checks loan source.test for aave-keeper-base. | active | used: referenced by the repository. |
 | `tests/lock.test.ts` | Test file that checks lock.test for aave-keeper-base. | active | used: referenced by the repository. |

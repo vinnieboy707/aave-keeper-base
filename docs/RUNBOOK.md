@@ -781,7 +781,7 @@ The docs gate requires every `package.json` script name to appear in this runboo
 `controls:sync`, `criticality:sync`, `device:report`, `discover:venues`, `docs:gen`, `env:init`, `executor`, `feed`,
 `fork:mainnet`, `guide`, `headstart:go`, `integrity:sync`, `keeper:alive`, `keeper:command`, `layout:sync`,
 `dashboard:build`, `dashboard:refresh`, `test:command-deck`, `test:power48`, `purposes`, `check:purposes`, `check:agents-rules`,
-`latency:hosts`, `ledger:open`, `ledger:verify`, `lint`, `make:trade`, `measure:base-venues`, `model:status`, `money:capabilities`, `policy:check`, `pools`, `pretest`,
+`latency:hosts`, `ledger:open`, `ledger:verify`, `lint`, `liquidations:oracle`, `make:trade`, `measure:base-venues`, `model:status`, `money:capabilities`, `policy:check`, `pools`, `pretest`,
 `reconcile`, `replay`, `repair`, `rescue:tokens`, `rpc:check`, `sanctions:refresh`, `scout:mainnet`, `scout:base`, `scout:arbitrum`, `deploy:gate`, `deploy:stage`, `deploy:contract`,
 `secrets:import`, `send:mainnet-gas`, `set:min-profit-bps`, `set:operator`, `solomon`, `status:page`, `supabase:check`, `supabase:sync`, `terminal:pickup`, `test:audit`,
 `test:balance`, `test:contract`, `test:empty`, `test:mutation`, `test:red`, `test:relay`,
@@ -806,6 +806,11 @@ evidence and open gaps are in [docs/SCOUT-TARGETS.md](SCOUT-TARGETS.md).
   `watchlist-arbitrum.json`) against its own pool. Base and Arbitrum write
   `jobs/watch-base/last.json` and `jobs/watch-arbitrum/last.json`; only the
   mainnet watch writes the canonical `jobs/watch-mainnet/last.json`.
+- `npm run liquidations:oracle -- --loop` is the always-on oracle over the same
+  three watchlists: predictions in `keeper.liquidation_predictions`, drops in
+  `keeper.liquidation_drops`, durable scorecard in
+  `keeper.liquidation_scorecard`, and the accuracy report. See
+  [docs/LIQUIDATION-ORACLE.md](LIQUIDATION-ORACLE.md).
 - `npm run universe`, `npm run pools` and `npm run paths` stay Base-only and read
   the Base registry entry; `npm run sol:scan` reads the Solana registry entry for
   the SOL/USDC mints, Jupiter URL and genesis hash.

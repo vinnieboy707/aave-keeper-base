@@ -232,6 +232,17 @@
           "name": "usage rows carry host, window, calls used and left, reset, last error, read time and locations, and store in Supabase"
         }
       ]
+    },
+    {
+      "file": "db/liquidation_oracle_v1.sql",
+      "doc": "docs/LIQUIDATION-ORACLE.md",
+      "anchor": "## Durable tables (`keeper` schema)",
+      "tests": [
+        {
+          "file": "tests/liquidation-oracle.test.ts",
+          "name": "oracle: every MISS feeds back into the rule and the jump miss regression turns red without it"
+        }
+      ]
     }
   ],
   "github": [
