@@ -6523,14 +6523,18 @@
         {
           "at": "2027-01-02T13:49:12Z",
           "note": "freebuff: Added spec-version 43 and spec-sha256 lines to the newest CHANGELOG entry and resynced data/api-map.json and the vocabulary canon."
+        },
+        {
+          "at": "2027-01-02T13:58:45Z",
+          "note": "freebuff: Regenerated FILE_PURPOSES and the vocabulary canon after the second handoff log landed so both checks exit 0."
         }
       ],
       "claim": {
         "agent": "freebuff",
         "device": "freebuff-cloud",
         "branch": "freebuff/e28858df085837b27b42784e",
-        "at": "2027-01-02T13:49:12Z",
-        "expires": "2027-01-02T17:49:12Z"
+        "at": "2027-01-02T13:58:45Z",
+        "expires": "2027-01-02T17:58:46Z"
       }
     }
   ]
