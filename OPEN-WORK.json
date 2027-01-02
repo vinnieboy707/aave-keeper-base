@@ -6369,6 +6369,28 @@
         "at": "2027-01-02T07:44:54Z",
         "expires": "2027-01-02T11:44:54Z"
       }
+    },
+    {
+      "id": "backfill-cursor-resume-and-failed-status",
+      "title": "backfill cursor resume and failed status",
+      "state": "open",
+      "opened": "2027-01-02T08:05:31Z",
+      "next": "Apply db/liquidation_oracle_v1.sql in Supabase; run backfill on host",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2027-01-02T08:05:31Z",
+          "note": "freebuff: scripts/backfill-liquidations.ts reads keeper.liquidation_backfill_cursor, resumes at to_block+1, writes running progress after each chunk (drops inserted before the cursor moves), marks complete at the end, and marks failed at the last scanned block when a chain scan aborts. Indicators now build from all stored liquidated drops for the chain. Added src/backfill-cursor.ts and 9 tests."
+        }
+      ],
+      "claim": {
+        "agent": "freebuff",
+        "device": "freebuff-cloud",
+        "branch": "freebuff/36af70ae62a2d22cad8bde5c",
+        "at": "2027-01-02T08:05:31Z",
+        "expires": "2027-01-02T12:05:31Z"
+      }
     }
   ]
 }

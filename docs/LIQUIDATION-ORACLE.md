@@ -119,6 +119,11 @@ Historical drops are backfilled with `npm run liquidations:backfill`
 logs, writes `liquidated` drop rows with block and PT time, scores every
 unscored drop, and stores per-chain indicators in
 `keeper.liquidation_indicators`. Re-running is safe: `event_key` is unique.
+Each chain's progress is stored in `keeper.liquidation_backfill_cursor`
+(`from_block`, last scanned `to_block`, `status`). A re-run resumes at
+`to_block + 1` and does not re-scan the whole range; `--from-block` restarts at
+that block. A scan that aborts is marked `failed` at its last scanned block, so
+the next run resumes there too.
 
 Per-chain indicators (counts, account and liquidator mixes, collateral and debt
 asset mixes, hour-of-day distribution) are recomputed on every oracle run and
