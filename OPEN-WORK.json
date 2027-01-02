@@ -4887,6 +4887,10 @@
         {
           "at": "2027-01-02T01:55:56Z",
           "note": "freebuff: Resynced the vocabulary canon after the old duplicate handoff log was removed from the squashed push commit; repaired merge integration for alert bypass, hub/webhook transport fallback, definitions and criticality entries"
+        },
+        {
+          "at": "2027-01-02T01:56:56Z",
+          "note": "freebuff: Resynced vocabulary canon after releasing the finished item claim so the pushed tree passes check:vocabulary"
         }
       ],
       "estimateMin": 45,
