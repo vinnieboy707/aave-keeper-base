@@ -75,7 +75,7 @@ chain ──► discovery ──► watchlist ──► opportunity ──► po
 | `maxHealthFactor` | 1.00 | evaluate (not liquidatable above) |
 | `minHealthFactor` | 0.5 | evaluate (below is suspect data) |
 | `maxSlippageBps` | 100 | evaluate, against the opportunity's own slippage |
-| `minBonusBps` | 300 | evaluate |
+| `minBonusBps` | 0 | policy load (no bonus floor; loose-profit rule) |
 | `maxGasUsd` | 60 | evaluate; `route-plan` gate; `caps` |
 | `tipShareBps` / `maxTipShareBps` | 2000 / 8000 | `competition`, `gas-bid` |
 | `tipEscalationStepBps` | 2000 | `gas-bid` ladder |

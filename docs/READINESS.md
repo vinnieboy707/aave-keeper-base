@@ -104,7 +104,7 @@ A skipped check counts apart from a PASS. The mainnet live gate requires
 | 2 | `payout verification required` | A send without a `Liquidated` event is a failure |
 | 3 | `tip share is inside its cap` | The tip share is at or below its policy cap |
 | 4 | `flash funding required` | Live sends must use a flash loan |
-| 5 | `bonus floor set` | The minimum bonus floor is above zero |
+| 5 | `bonus floor set` | No bonus floor is set (`minBonusBps` 0, loose-profit rule); a positive floor fails |
 | 6 | `gas ceiling set` | The gas ceiling in USD is above zero |
 | 7 | `alert configuration` | At least one alert channel is configured; `keeper status`, `status:mainnet` and `gate:100` pass the baked mainnet ntfy pair to preflight |
 | 8 | `sanctions list` | The screening list is present and hashed |

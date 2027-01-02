@@ -167,11 +167,12 @@ test('screening off means no list is required', () => {
   assert.equal(decision.allowed, true, decision.reason);
 });
 
-test('rejects a bonus thinner than minBonusBps', () => {
-  const decision = evaluate(policy, opportunity({ bonusBps: policy.minBonusBps - 1 }), freshState(now), context);
-  assert.equal(decision.allowed, false);
-  assert.equal(decision.rule, 'minBonusBps');
-  assert.match(decision.reason ?? '', /bonus/);
+test('the loose-profit rule takes a thin-bonus trade when net is above zero', () => {
+  // Chenzo, 2027-01-02: any trade that nets above zero is taken. A 1 bps bonus
+  // with a positive net after gas and swap cost must be allowed.
+  const decision = evaluate(policy, opportunity({ bonusBps: 1, netUsd: 0.0001 }), freshState(now), context);
+  assert.equal(policy.minBonusBps, 0);
+  assert.equal(decision.allowed, true, decision.reason);
 });
 
 test('rejects gas above maxGasUsd even when the trade is profitable', () => {
@@ -181,7 +182,7 @@ test('rejects gas above maxGasUsd even when the trade is profitable', () => {
 });
 
 test('the shipped policy enforces every new money rule', () => {
-  assert.ok(policy.minBonusBps > 0, 'a zero bonus floor would accept any collateral');
+  assert.equal(policy.minBonusBps, 0, 'the loose-profit rule forbids a bonus floor (Chenzo, 2027-01-02)');
   assert.ok(policy.maxGasUsd > 0 && policy.maxGasUsd <= 300, 'gas ceiling must be a real limit');
   assert.ok(policy.tipShareBps > 0 && policy.tipShareBps <= policy.maxTipShareBps);
   assert.ok(policy.maxTipShareBps <= 10_000);

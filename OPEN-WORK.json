@@ -2,6 +2,23 @@
   "version": 1,
   "items": [
     {
+      "id": "loose-profit-rule-take-any-net-above-zero",
+      "title": "loose-profit-rule-take-any-net-above-zero",
+      "state": "done",
+      "opened": "2027-01-02T09:52:59Z",
+      "next": "None for repo work; Arbitrum keeper live and operator funded; remaining: phone alert channel, phone keeper start on Arbitrum, a borrower below HF 1.00, Base operator short 0.000052843336145266 ETH.",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2027-01-02T09:53:08Z",
+          "note": "freebuff: Loose-profit rule (Chenzo 2027-01-02): policy.json minBonusBps 0, loadPolicy refuses positive minBonusBps, evaluate no longer refuses on bonus, sizeTrade takes a size below the measured ticket when net is above zero; readiness row 5 passes only at 0; docs and registers updated."
+        }
+      ],
+      "closed": "2027-01-02T09:53:08Z",
+      "proof": "red: minBonusBps 300 fails 5 tests; green: minBonusBps 0 passes 47; Arbitrum preflight 39/40 (only cloud alert channel)"
+    },
+    {
       "id": "kit-1-0-0-audit-all-flags-its-own-test-fixture",
       "title": "Kit 1.0.0: audit --all flags its own test fixture",
       "state": "done",

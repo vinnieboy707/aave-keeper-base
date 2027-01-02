@@ -113,14 +113,14 @@
     {
       "id": "P-minBonusBps",
       "kind": "parameter",
-      "plain": "minBonusBps is 300",
+      "plain": "minBonusBps is 0 (no bonus floor; loose-profit rule)",
       "source": {
         "file": "policy.json",
         "line": 12
       },
-      "quote": "\"minBonusBps\": 300,",
+      "quote": "\"minBonusBps\": 0,",
       "link": "policy.json#L12",
-      "test": "tests/policy.test.ts :: rejects a bonus thinner than minBonusBps"
+      "test": "tests/policy.test.ts :: the loose-profit rule takes a thin-bonus trade when net is above zero"
     },
     {
       "id": "P-maxGasUsd",

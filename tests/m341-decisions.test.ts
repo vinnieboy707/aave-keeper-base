@@ -126,7 +126,7 @@ test('m341 slice cap: sizeTrade binds slice-cap and never exceeds the cap', () =
   assert.ok(capUsd > verdict.debtUsd);
 });
 
-test('m341 slice cap: a slice cap below the ticket refuses instead of oversizing', () => {
+test('m341 slice cap: a slice cap below the ticket is taken when net is above zero', () => {
   const verdict = sizeTrade({
     limits: {
       protocolMaxUsd: 5_000_000,
@@ -147,10 +147,12 @@ test('m341 slice cap: a slice cap below the ticket refuses instead of oversizing
       l1FeeUsd: 0,
     },
   });
-  assert.equal(verdict.ok, false);
-  if (verdict.ok) return;
+  // Loose-profit rule (Chenzo, 2027-01-02): the ticket is not a minimum size.
+  assert.equal(verdict.ok, true, verdict.ok ? '' : verdict.reason);
+  if (!verdict.ok) return;
   assert.equal(verdict.binding, 'slice-cap');
-  assert.match(verdict.reason, /below the .* ticket/);
+  assert.equal(verdict.debtUsd, 5_000);
+  assert.ok(verdict.netUsd > 0, `net ${verdict.netUsd}`);
 });
 
 test('m341 slice cap: keeper passes policy slice caps into MarketReader', () => {

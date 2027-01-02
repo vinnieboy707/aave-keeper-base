@@ -553,8 +553,8 @@ export function policyLimitRows(policy: PolicyLimitInput): PreflightRow[] {
     },
     {
       name: 'bonus floor set',
-      ok: policy.minBonusBps > 0,
-      detail: `${policy.minBonusBps} bps`,
+      ok: policy.minBonusBps === 0,
+      detail: `${policy.minBonusBps} bps (no bonus floor; the loose-profit rule takes any trade netting above zero)`,
     },
     {
       name: 'gas ceiling set',
