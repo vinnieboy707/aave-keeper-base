@@ -1,6 +1,6 @@
 {
   "schema": "rate-budget-locations/v1",
-  "generatedAt": "2027-01-02T01:48:02.889Z",
+  "generatedAt": "2027-01-02T10:19:08.194Z",
   "hosts": {
     "base-drpc": [
       ".env.example:22",
@@ -65,7 +65,8 @@
       "src/price-ping.ts:297",
       "src/rpc-pool.ts:8",
       "src/rpc-pool.ts:75",
-      "src/rpc-pool.ts:137"
+      "src/rpc-pool.ts:137",
+      "src/scout-radar.ts:705"
     ],
     "eth-drpc": [
       ".env.example:29",
@@ -116,14 +117,16 @@
       "src/flash.ts:109",
       "src/phone-command.ts:23",
       "src/phone-command.ts:24",
-      "src/price-ping.ts:296"
+      "src/price-ping.ts:296",
+      "src/scout-radar.ts:698"
     ],
     "arbitrum-drpc": [
       "config/opportunity-radar.json:164",
       "config/rate-budget.json:75",
       "config/scout-targets.json:478",
       "scripts/venue-matrix.ts:156",
-      "src/price-ping.ts:298"
+      "src/price-ping.ts:298",
+      "src/scout-radar.ts:712"
     ],
     "tenderly-eth": [
       ".env.example:31",
@@ -162,7 +165,8 @@
       "src/borrowers.ts:27",
       "src/chain.ts:199",
       "src/chains.ts:198",
-      "src/pool-liquidity.ts:134"
+      "src/pool-liquidity.ts:134",
+      "src/scout-radar.ts:699"
     ],
     "tenderly-base": [
       ".env.example:23",
@@ -172,7 +176,8 @@
       "scripts/rate-budget.ts:72",
       "scripts/venue-lender-matrix.ts:79",
       "src/chain.ts:207",
-      "src/config.ts:196"
+      "src/config.ts:196",
+      "src/scout-radar.ts:706"
     ],
     "flashbots-eth": [
       ".env.example:30",
@@ -189,6 +194,7 @@
       "src/chain.ts:215",
       "src/chains.ts:198",
       "src/phone-command.ts:23",
+      "src/scout-radar.ts:701",
       "src/write-path.ts:8",
       "src/write-path.ts:25",
       "src/write-path.ts:28"
@@ -199,7 +205,8 @@
       "scripts/host-latency.mjs:490",
       "scripts/venue-lender-matrix.ts:75",
       "src/chain.ts:239",
-      "src/chains.ts:198"
+      "src/chains.ts:198",
+      "src/scout-radar.ts:702"
     ],
     "tatum-base": [
       ".env.example:25",
@@ -216,13 +223,15 @@
       "scripts/host-latency.mjs:346",
       "scripts/venue-lender-matrix.ts:82",
       "src/chain.ts:247",
-      "src/config.ts:196"
+      "src/config.ts:196",
+      "src/scout-radar.ts:709"
     ],
     "blockreq-base": [
       ".env.example:38",
       "config/rate-budget.json:229",
       "scripts/host-latency.mjs:377",
-      "src/chain.ts:263"
+      "src/chain.ts:263",
+      "src/scout-radar.ts:708"
     ],
     "publicnode-eth": [
       ".env.example:32",
@@ -327,7 +336,8 @@
       "src/first-send-rehearsal.ts:174",
       "src/flash.ts:105",
       "src/multichain.ts:35",
-      "src/phone-finish.ts:193"
+      "src/phone-finish.ts:193",
+      "src/scout-radar.ts:700"
     ],
     "publicnode-base": [
       ".env.example:24",
@@ -385,7 +395,8 @@
       "src/config.ts:196",
       "src/multichain.ts:34",
       "src/rpc-pool.ts:77",
-      "src/rpc-pool.ts:138"
+      "src/rpc-pool.ts:138",
+      "src/scout-radar.ts:707"
     ],
     "publicnode-arbitrum-one": [
       ".env.example:36",
@@ -416,7 +427,8 @@
       "src/chain.ts:287",
       "src/chains.ts:239",
       "src/chains.ts:244",
-      "src/multichain.ts:36"
+      "src/multichain.ts:36",
+      "src/scout-radar.ts:713"
     ],
     "publicnode-arbitrum": [
       ".env.example:37",
@@ -430,7 +442,8 @@
       "scripts/venue-lender-matrix.ts:87",
       "src/chain.ts:295",
       "src/chains.ts:239",
-      "src/chains.ts:244"
+      "src/chains.ts:244",
+      "src/scout-radar.ts:714"
     ],
     "publicnode-optimism": [
       "config/opportunity-radar.json:83",
@@ -552,7 +565,8 @@
       "src/chains.ts:225",
       "src/chains.ts:238",
       "src/chains.ts:244",
-      "src/flash.ts:112"
+      "src/flash.ts:112",
+      "src/scout-radar.ts:715"
     ],
     "official-base": [
       ".env.example:40",
@@ -658,7 +672,7 @@
       "scripts/winning-contracts-scan.mjs:87",
       "src/api-clients.ts:18",
       "src/api-clients.ts:176",
-      "src/scout-radar.ts:314"
+      "src/scout-radar.ts:315"
     ],
     "basescan-web": [
       ".env.example:351",
@@ -713,8 +727,8 @@
       "src/api-clients.ts:15",
       "src/api-clients.ts:273",
       "src/api-clients.ts:294",
-      "src/scout-radar.ts:143",
-      "src/scout-radar.ts:325"
+      "src/scout-radar.ts:144",
+      "src/scout-radar.ts:326"
     ],
     "jupiter-v2": [
       "config/rate-budget.json:944",
@@ -777,8 +791,8 @@
       "scripts/host-latency.mjs:781",
       "scripts/host-latency.mjs:783",
       "scripts/host-latency.mjs:784",
-      "src/scout-radar.ts:358",
-      "src/scout-radar.ts:360"
+      "src/scout-radar.ts:359",
+      "src/scout-radar.ts:361"
     ],
     "supabase-rest": [
       "config/rate-budget.json:1084",
