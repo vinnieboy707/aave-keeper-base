@@ -115,6 +115,16 @@ describe('mainnet live tonight guards', () => {
     }
   });
 
+  it('stop-old-keeper ignores a keeper process whose cwd is unreadable or in another repo', () => {
+    const result = spawnSync(
+      process.execPath,
+      ['--input-type=module', '-e', "import { belongsToRepo } from './scripts/stop-old-keeper.mjs'; console.log(JSON.stringify([belongsToRepo(undefined, process.cwd()), belongsToRepo('/tmp/other-chat', process.cwd()), belongsToRepo(process.cwd(), process.cwd())]));"],
+      { cwd: ROOT, encoding: 'utf8' },
+    );
+    assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
+    assert.deepEqual(JSON.parse(result.stdout.trim()), [false, false, true], 'only a readable cwd equal to the repo root is this repo');
+  });
+
   it('stop-old-keeper deletes pm2 keeper apps and checks pm2 jlist', () => {
     const dir = mkdtempSync(join(tmpdir(), 'fake-pm2-'));
     const bin = join(dir, 'bin');

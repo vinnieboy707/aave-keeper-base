@@ -9,10 +9,17 @@
 import { existsSync, readFileSync, readdirSync, readlinkSync, unlinkSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
 
 const ROOT = process.cwd();
 const dry = process.argv.includes('--dry-run');
 const self = process.pid;
+
+/** A process belongs to this repo only when its cwd is readable and equals the repo root. */
+export function belongsToRepo(cwd, root) {
+  if (typeof cwd !== 'string' || cwd.trim() === '') return false;
+  return resolve(cwd) === resolve(root);
+}
 
 export function isKeeperProcess(cmdline) {
   if (typeof cmdline !== 'string' || cmdline.trim() === '') return false;
@@ -52,7 +59,8 @@ function keeperPids() {
     const n = Number(pid);
     if (n === self || n <= 1) continue;
     const cwd = procCwd(n);
-    if (cwd !== undefined && resolve(cwd) !== resolve(ROOT)) continue;
+    // strict: an unreadable cwd belongs to another user or chat, never this repo
+    if (!belongsToRepo(cwd, ROOT)) continue;
     if (isKeeperProcess(procCmdline(n))) found.set(n, 'raw');
   }
   const files = [process.env.KEEPER_LOCK_FILE || 'state/keeper.lock', process.env.KEEPER_PID_FILE || 'state/keeper.pid'];
@@ -86,6 +94,7 @@ function stopPm2() {
   return { names, failures };
 }
 
+function main() {
 const pm2 = stopPm2();
 const failures = [...pm2.failures];
 let pids = keeperPids();
@@ -137,4 +146,6 @@ if (failures.length > 0) {
   for (const line of failures) console.error(line);
   process.exit(1);
 }
+}
 
+if (process.argv[1] !== undefined && import.meta.url === pathToFileURL(process.argv[1]).href) main();

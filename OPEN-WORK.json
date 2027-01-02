@@ -6456,14 +6456,18 @@
         {
           "at": "2027-01-02T10:47:40Z",
           "note": "freebuff: Fixed tests/m325-reference-route-audit.test.ts dashboard server check to allocate a free loopback port from the OS instead of a fixed pid-derived port that collided with a parallel chat (EADDRINUSE 41670)"
+        },
+        {
+          "at": "2027-01-02T11:03:08Z",
+          "note": "freebuff: Fixed stop-old-keeper.mjs: an unreadable /proc/<pid>/cwd no longer counts as this repo, so it never tries to kill another chat's keeper (EPERM); exported belongsToRepo with a regression test; stats 3410 tests in 309 files"
         }
       ],
       "claim": {
         "agent": "freebuff",
         "device": "freebuff-cloud",
         "branch": "freebuff/e28858df085837b27b42784e",
-        "at": "2027-01-02T10:47:40Z",
-        "expires": "2027-01-02T14:47:40Z"
+        "at": "2027-01-02T11:03:08Z",
+        "expires": "2027-01-02T15:03:08Z"
       }
     }
   ]
