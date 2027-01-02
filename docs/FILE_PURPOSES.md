@@ -4,7 +4,7 @@
 
 Repository purpose: Autonomous Aave V3 liquidation keeper with flash-loan funding, policy enforcement, dry-run by default, and on-chain payout to the cold owner.
 
-Counts: 2071 active, 0 unused (archived), 6 orphaned, 0 duplicate, 0 missing; 0 external.
+Counts: 2075 active, 0 unused (archived), 6 orphaned, 0 duplicate, 0 missing; 0 external.
 
 Status key: active = referenced and used; unused = dead and archived under archive/; orphaned = defined here with no caller or reader; duplicate = copy of another file or repo; missing = expected but absent.
 
@@ -211,7 +211,7 @@ Status key: active = referenced and used; unused = dead and archived under archi
 | `deploy/systemd/keeper.service` | Systemd unit keeper.service for aave-keeper-base. | active | used: referenced by the repository. |
 | `deploy/termux/deploy-base.sh` | The one-line phone Base deploy: contracts/FlashLiquidator.sol on chain 8453. | active | used: referenced by the repository. |
 | `deploy/termux/finish-mainnet.sh` | One-line phone command: check the mainnet keeper and finish its four steps. | active | used: referenced by the repository. |
-| `deploy/termux/install-autostart.sh` | Installs the boot script, keeper supervisor and PM2 save/resurrect. | active | used: referenced by the repository. |
+| `deploy/termux/install-autostart.sh` | Installs the boot script, wake lock, keeper supervisor and PM2 save/resurrect. | active | used: referenced by the repository. |
 | `deploy/termux/install-boot.sh` | Writes ~/.termux/boot/start-keeper.sh so Termux:Boot starts the keeper on boot. | active | used: referenced by the repository. |
 | `deploy/termux/install.sh` | Installs the `keeper` command on PATH for this checkout. | active | used: referenced by the repository. |
 | `deploy/termux/keeper-cli.sh` | The phone keeper command runner. Invoked by the keeper shim on PATH. | active | used: referenced by the repository. |
@@ -1289,7 +1289,6 @@ Status key: active = referenced and used; unused = dead and archived under archi
 | `handoff/log/20261231T035233863Z-freebuff-freebuff-cloud-2ea9ae.md` | Markdown document 20261231 T035233863 Z freebuff freebuff cloud 2ea9ae for aave-keeper-base. | active | used: referenced by the repository. |
 | `handoff/log/20261231T140657193Z-freebuff-freebuff-cloud-464784.md` | Markdown document 20261231 T140657193 Z freebuff freebuff cloud 464784 for aave-keeper-base. | active | used: referenced by the repository. |
 | `handoff/log/20261231T211937590Z-freebuff-freebuff-cloud-fd0134.md` | Markdown document 20261231 T211937590 Z freebuff freebuff cloud fd0134 for aave-keeper-base. | active | used: referenced by the repository. |
-| `handoff/log/20261231T221116133Z-freebuff-freebuff-cloud-9d17b2.md` | Markdown document 20261231 T221116133 Z freebuff freebuff cloud 9d17b2 for aave-keeper-base. | active | used: referenced by the repository. |
 | `handoff/log/20261231T222919586Z-freebuff-freebuff-cloud-5639bf.md` | Markdown document 20261231 T222919586 Z freebuff freebuff cloud 5639bf for aave-keeper-base. | active | used: referenced by the repository. |
 | `handoff/log/20261231T231816346Z-freebuff-freebuff-cloud-5f4738.md` | Markdown document 20261231 T231816346 Z freebuff freebuff cloud 5f4738 for aave-keeper-base. | active | used: referenced by the repository. |
 | `handoff/log/20261231T232752425Z-freebuff-freebuff-cloud-65e9d9.md` | Markdown document 20261231 T232752425 Z freebuff freebuff cloud 65e9d9 for aave-keeper-base. | active | used: referenced by the repository. |
@@ -1299,6 +1298,11 @@ Status key: active = referenced and used; unused = dead and archived under archi
 | `handoff/log/20270101T024928997Z-freebuff-freebuff-cloud-fcff70.md` | Markdown document 20270101 T024928997 Z freebuff freebuff cloud fcff70 for aave-keeper-base. | active | used: referenced by the repository. |
 | `handoff/log/20270101T220121947Z-freebuff-freebuff-cloud-cd525a.md` | Markdown document 20270101 T220121947 Z freebuff freebuff cloud cd525a for aave-keeper-base. | active | used: referenced by the repository. |
 | `handoff/log/20270102T013441053Z-freebuff-freebuff-cloud-ea8241.md` | Markdown document 20270102 T013441053 Z freebuff freebuff cloud ea8241 for aave-keeper-base. | active | used: referenced by the repository. |
+| `handoff/log/20270102T015556340Z-freebuff-freebuff-cloud-66adc7.md` | Markdown document 20270102 T015556340 Z freebuff freebuff cloud 66adc7 for aave-keeper-base. | active | used: referenced by the repository. |
+| `handoff/log/20270102T015656095Z-freebuff-freebuff-cloud-f70251.md` | Markdown document 20270102 T015656095 Z freebuff freebuff cloud f70251 for aave-keeper-base. | active | used: referenced by the repository. |
+| `handoff/log/20270102T040309454Z-freebuff-freebuff-cloud-8c4f16.md` | Markdown document 20270102 T040309454 Z freebuff freebuff cloud 8c4f16 for aave-keeper-base. | active | used: referenced by the repository. |
+| `handoff/log/20270102T040817847Z-freebuff-freebuff-cloud-ff4f5a.md` | Markdown document 20270102 T040817847 Z freebuff freebuff cloud ff4f5a for aave-keeper-base. | active | used: referenced by the repository. |
+| `handoff/log/20270102T041338389Z-freebuff-freebuff-cloud-c5d6ba.md` | Markdown document 20270102 T041338389 Z freebuff freebuff cloud c5d6ba for aave-keeper-base. | active | used: referenced by the repository. |
 | `incomplete-contract-pieces/README.md` | Directory overview for incomplete-contract-pieces. | active | used: referenced by the repository. |
 | `incomplete-contract-pieces/audited-parallel-design/FlashLiquidator.audit.t.sol` | Solidity source Flash Liquidator.audit.t for aave-keeper-base. | active | used: referenced by the repository. |
 | `incomplete-contract-pieces/audited-parallel-design/FlashLiquidator.sol` | Solidity source Flash Liquidator for aave-keeper-base. | active | used: referenced by the repository. |

@@ -21,13 +21,11 @@
  *      docs/FREEBUFF-CLI.md, docs/REBUILD.md and docs/TERMUX.md has one
  *      Machine tag on the line above it: PHONE (Termux), LAPTOP (Ubuntu
  *      Terminal) or BOTH (same command on either);
- *   5. pkg install or termux-api appears only under a PHONE tag;
- *   6. every script under deploy/termux/ and every npm script that uses pkg or
- *      termux-api starts with the Termux-only guard that prints the exact
- *      phone-only message and exits non-zero;
- *   7. no command block in the docs, no file under deploy/, scripts/, src/ or
- *      .github/workflows/, and no npm script calls or installs a wake lock:
- *      the Termux wake lock was removed as worthless and must not come back.
+ *   5. pkg install, termux-api or termux-wake-lock appears only under a PHONE
+ *      tag;
+ *   6. every script under deploy/termux/ and every npm script that uses pkg,
+ *      termux-api or termux-wake-lock starts with the Termux-only guard that
+ *      prints the exact phone-only message and exits non-zero.
  *
  * The module exports the scanners to scripts/docs-check.mjs. Run it alone with
  * `npm run check:commands`; it exits 1 and prints file:line for each break.
@@ -54,12 +52,6 @@ export const MACHINE_TAGGED_DOCS = [
   'docs/REBUILD.md',
   'docs/TERMUX.md',
 ];
-
-/** A wake lock call, install or schedule is forbidden everywhere in code. */
-const WAKE_LOCK_COMMAND = /\btermux-wake-(?:un)?lock\b|\bwake[-_ ]?lock\b/i;
-const WAKE_LOCK_SCAN_DIRS = ['deploy', 'scripts', 'src', '.github/workflows', 'cloud-brain'];
-const WAKE_LOCK_SCAN_EXTENSIONS = /\.(?:sh|bash|ts|mjs|cjs|js|json|ya?ml)$/i;
-const WAKE_LOCK_SCAN_SKIP = new Set(['scripts/command-line-check.mjs']);
 
 /** Every markdown document that can hold a command: README, AGENTS and docs/. */
 export function docFiles(root) {
@@ -117,19 +109,13 @@ export function checkCommandLines(files, root = process.cwd()) {
       if (line.includes('!')) {
         failures.push(`${where}: \`!\` in a phone command; Termux history expansion breaks it`);
       }
-      const wakeLock = WAKE_LOCK_COMMAND.exec(line);
-      if (wakeLock !== null) {
-        failures.push(
-          `${where}: wake lock command "${wakeLock[0]}" is forbidden; the wake lock was removed as worthless`,
-        );
-      }
     });
   }
   return { failures, blocks };
 }
 
 /** Termux-only tools that may never sit under a LAPTOP or BOTH tag. */
-const TERMUX_ONLY_COMMAND = /\bpkg install\b|\btermux-api\b/;
+const TERMUX_ONLY_COMMAND = /\bpkg install\b|\btermux-api\b|\btermux-wake-lock\b/;
 
 /**
  * Rule 4 and 5: every command block in the five machine-tagged docs has one
@@ -195,7 +181,8 @@ export function checkMachineTags(files, root = process.cwd()) {
 
 /**
  * Rule 6: every script under deploy/termux/ starts with the Termux-only guard,
- * and every npm script that uses pkg or termux-api starts with the same guard.
+ * and every npm script that uses pkg, termux-api or termux-wake-lock starts
+ * with the same guard.
  */
 export function checkTermuxGuards(root = process.cwd()) {
   const failures = [];
@@ -241,7 +228,7 @@ export function checkTermuxGuards(root = process.cwd()) {
       failures.push(`package.json: cannot read scripts: ${message}`);
       console.error(`package.json: cannot read scripts: ${message}`);
     }
-    const termuxNpm = /(?:^|[;&|(\s])pkg\s+(?:install|update)\b|\btermux-api\b/;
+    const termuxNpm = /(?:^|[;&|(\s])pkg\s+(?:install|update)\b|\btermux-api\b|\btermux-wake-lock\b/;
     for (const [name, value] of Object.entries(scriptsMap)) {
       if (typeof value !== 'string') continue;
       const useIndex = value.search(termuxNpm);
@@ -263,61 +250,6 @@ export function checkTermuxGuards(root = process.cwd()) {
   return { failures, scripts };
 }
 
-function walkScriptFiles(dir, out = []) {
-  if (!existsSync(dir)) return out;
-  for (const name of readdirSync(dir).sort()) {
-    const full = join(dir, name);
-    if (statSync(full).isDirectory()) walkScriptFiles(full, out);
-    else out.push(full);
-  }
-  return out;
-}
-
-/**
- * Rule 7: no script, source file or npm script may call, install or schedule a
- * wake lock. The Termux wake lock is removed as worthless.
- */
-export function checkWakeLockBan(root = process.cwd()) {
-  const failures = [];
-  let files = 0;
-  for (const dir of WAKE_LOCK_SCAN_DIRS) {
-    for (const file of walkScriptFiles(join(root, ...dir.split('/')))) {
-      const rel = posix.relative(root, file).split('\\').join('/');
-      if (WAKE_LOCK_SCAN_SKIP.has(rel) || !WAKE_LOCK_SCAN_EXTENSIONS.test(rel)) continue;
-      files += 1;
-      const lines = readFileSync(file, 'utf8').split('\n');
-      lines.forEach((line, index) => {
-        const match = WAKE_LOCK_COMMAND.exec(line);
-        if (match === null) return;
-        failures.push(
-          `${rel}:${index + 1}: wake lock "${match[0]}" is forbidden; the wake lock was removed as worthless`,
-        );
-      });
-    }
-  }
-  const pkgPath = join(root, 'package.json');
-  if (existsSync(pkgPath)) {
-    try {
-      const parsed = JSON.parse(readFileSync(pkgPath, 'utf8'));
-      const scriptsMap = parsed !== null && typeof parsed === 'object' && parsed.scripts !== null && typeof parsed.scripts === 'object'
-        ? parsed.scripts
-        : {};
-      for (const [name, value] of Object.entries(scriptsMap)) {
-        if (typeof value !== 'string') continue;
-        const match = WAKE_LOCK_COMMAND.exec(value);
-        if (match === null) continue;
-        failures.push(
-          `package.json scripts.${name}: wake lock "${match[0]}" is forbidden; the wake lock was removed as worthless`,
-        );
-      }
-    } catch (error) {
-      const message = error instanceof Error ? error.message : String(error);
-      failures.push(`package.json: cannot read scripts: ${message}`);
-    }
-  }
-  return { failures, files };
-}
-
 const entry = process.argv[1];
 if (entry !== undefined && import.meta.url === pathToFileURL(entry).href) {
   const root = process.cwd();
@@ -325,14 +257,13 @@ if (entry !== undefined && import.meta.url === pathToFileURL(entry).href) {
   const commands = checkCommandLines(files, root);
   const tags = checkMachineTags(files, root);
   const guards = checkTermuxGuards(root);
-  const wakeLocks = checkWakeLockBan(root);
-  const failures = [...commands.failures, ...tags.failures, ...guards.failures, ...wakeLocks.failures];
+  const failures = [...commands.failures, ...tags.failures, ...guards.failures];
   if (failures.length > 0) {
     console.error(`phone command lint failed: ${failures.length} problem(s)\n`);
     for (const failure of failures) console.error(`  - ${failure}`);
     process.exit(1);
   }
   console.log(
-    `phone commands OK: ${commands.blocks} command block(s) in ${files.length} document(s); every line is single-line with no heredoc or !; ${tags.blocks} machine-tagged block(s) valid; ${guards.scripts} Termux-guarded script(s); ${wakeLocks.files} script file(s) free of a wake lock`,
+    `phone commands OK: ${commands.blocks} command block(s) in ${files.length} document(s); every line is single-line with no heredoc or !; ${tags.blocks} machine-tagged block(s) valid; ${guards.scripts} Termux-guarded script(s)`,
   );
 }

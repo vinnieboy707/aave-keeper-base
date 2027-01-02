@@ -19,7 +19,7 @@ rollback. Never put a key, password or token in a command line or in this file.
 | `deploy/termux/deploy-base.sh` | Phone Base deploy wrapper: stage row refresh, offline plan and `npm run deploy:contract -- --confirm` from the phone secret file | `cd "$HOME/aave-keeper-base" && git revert --no-edit <m351 commit>` |
 | `scripts/finish-mainnet.ts` | The Node wiring behind `finish-mainnet.sh`, the same live finish steps | `cd "$HOME/aave-keeper-base" && keeper stop && rm -f "$HOME/.config/aave-keeper/secrets.env"` |
 | `deploy/termux/install.sh` | The `keeper` command shim at `$PREFIX/bin/keeper` or `$HOME/.local/bin/keeper` | `BIN_DIR="${PREFIX:+$PREFIX/bin}"; rm -f "${BIN_DIR:-$HOME/.local/bin}/keeper"` |
-| `deploy/termux/install-autostart.sh` | Boot script, PM2 supervisor and `pm2 save` | `pm2 delete aave-keeper-supervisor && pm2 save && rm -f "$HOME/.termux/boot/start-keeper.sh"` |
+| `deploy/termux/install-autostart.sh` | Boot script, wake lock, PM2 supervisor and `pm2 save` | `pm2 delete aave-keeper-supervisor && pm2 save && rm -f "$HOME/.termux/boot/start-keeper.sh" && termux-wake-unlock` |
 | `deploy/termux/install-boot.sh` | `~/.termux/boot/start-keeper.sh` for Termux:Boot | `rm -f "$HOME/.termux/boot/start-keeper.sh"` |
 | `deploy/termux/keeper-supervisor.sh` | The phone auto-restart loop started by PM2 or the boot script | `pkill -f deploy/termux/keeper-supervisor.sh; pm2 delete aave-keeper-supervisor; rm -f "$HOME/.termux/boot/start-keeper.sh"` |
 | `deploy/termux/keeper-cli.sh` | The runner behind the `keeper` shim | `BIN_DIR="${PREFIX:+$PREFIX/bin}"; rm -f "${BIN_DIR:-$HOME/.local/bin}/keeper"` |

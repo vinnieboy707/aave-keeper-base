@@ -173,7 +173,7 @@ build` proves the keeper still emits to `dist/`. Neither replaces `verify`.
 | No weakening `strict` or the extra flags, no new `exclude`, no relaxed test config | The compiler is a gate, not a suggestion |
 | No empty `catch`; record, rethrow, or write `// strict: <reason>` | Silence is how failures become incidents |
 | No secret in a file, a command, a log or a reply | Keys live in the secret store, never the tree |
-| Every terminal command names its machine | Write `Machine: PHONE (Termux)`, `Machine: LAPTOP (Ubuntu Terminal)` or `Machine: BOTH (same command on either)` beside the command. A Termux-only command (`pkg`, `termux-api`) never appears without the PHONE tag. | A phone command fails on the laptop and hides which machine it is for |
+| Every terminal command names its machine | Write `Machine: PHONE (Termux)`, `Machine: LAPTOP (Ubuntu Terminal)` or `Machine: BOTH (same command on either)` beside the command. A Termux-only command (`pkg`, `termux-api`, `termux-wake-lock`) never appears without the PHONE tag. | A phone command fails on the laptop and hides which machine it is for |
 | Every command pushed through the terminal pickup box names its device, and a secret is never sent through the box | A pickup command row names `laptop` or `phone-termux`, and no command row, note, output or refusal log holds a private key, token or service key. | Each machine runs only its own commands, and a key never lands in the command table |
 | `DRY_RUN` stays the default; no signed transaction without explicit authorization | This is a money system |
 | Money limits change in `policy.json` plus a test, never in prose | The policy digest is printed by every gate |

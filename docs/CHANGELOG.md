@@ -1,14 +1,5 @@
 # Changelog
 
-## 2027-01-01 - Remove the worthless Termux wake lock (spec version 43)
-
-spec-version: 43
-spec-sha256: 9dc31c1a842104bac7218851df46c336b0be6a057a1b5af1bf51a0909993a26b
-
-- **No wake lock.** Deleted every `termux-wake-lock` call and the `termux-api` install that existed only for it from `deploy/termux/install-autostart.sh` and `deploy/termux/install-boot.sh`; both scripts keep their Termux-only guard. Removed the wake-lock commands from `docs/START-HERE.md`, `docs/REBUILD.md`, `docs/TERMUX.md`, `docs/TERMINALS.md`, `docs/RUNBOOK.md`, `docs/ROLLBACK.md`, `docs/FILE_PURPOSES.md`, `docs/MAINNET-GO-NO-GO.md` and `AGENTS.md`.
-- **Gate and tests.** `scripts/command-line-check.mjs` adds `checkWakeLockBan` and bans a wake lock in any doc command block, any file under `deploy/`, `scripts/`, `src/`, `.github/workflows/` or `cloud-brain/`, and any npm script; `scripts/docs-check.mjs` calls it. `tests/keeper-command.test.ts` and `tests/terminals.test.ts` now assert the wake lock is absent and the gate rejects it when it comes back.
-- **Proofs.** Red then green with exit codes: `node scripts/command-line-check.mjs` and `node scripts/docs-check.mjs` exit 1 with a planted wake-lock script and exit 0 after removal; `tests/keeper-command.test.ts` and `tests/terminals.test.ts` exit 1 with the wake lock planted and exit 0 on the clean tree. No money moved, no key read, no send, no deploy.
-
 ## 2026-12-30 - Audit follow-up: live readiness values, fire guardrails on live sender and funding message (spec version 43)
 
 spec-version: 43

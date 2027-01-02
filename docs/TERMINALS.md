@@ -6,8 +6,8 @@ or `Machine: BOTH (same command on either)`.
 
 | Machine | App | Shell | Install tool | Paste key | What only works there |
 | --- | --- | --- | --- | --- | --- |
-| LAPTOP (Ubuntu Terminal) | Ubuntu desktop Terminal: GNOME Terminal on 24.04, Ptyxis on 25.10 and later | bash | `apt`, or the repo's npm scripts | `Ctrl+Shift+V`, or right-click then Paste. `Ctrl+V` is not paste: it types the next key literally. | Read-only checks and npm scripts. It has no `pkg` and no `termux-api`. |
-| PHONE (Termux) | Termux on Android | bash | `pkg` (`pkg install -y git nodejs-lts termux-api`) | Long-press, then Paste | `pkg` and `termux-api`, the boot script, PM2 and the live keeper. Home is `/data/data/com.termux/files/home`. |
+| LAPTOP (Ubuntu Terminal) | Ubuntu desktop Terminal: GNOME Terminal on 24.04, Ptyxis on 25.10 and later | bash | `apt`, or the repo's npm scripts | `Ctrl+Shift+V`, or right-click then Paste. `Ctrl+V` is not paste: it types the next key literally. | Read-only checks and npm scripts. It has no `pkg`, no `termux-api` and no `termux-wake-lock`. |
+| PHONE (Termux) | Termux on Android | bash | `pkg` (`pkg install -y git nodejs-lts termux-api`) | Long-press, then Paste | `pkg`, `termux-api` and `termux-wake-lock` (keeps the screen and process alive), the boot script, PM2 and the live keeper. Home is `/data/data/com.termux/files/home`. |
 
 Both shells understand `$HOME`, so `cd "$HOME/aave-keeper-base"` works on both
 machines.

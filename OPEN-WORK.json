@@ -6347,6 +6347,36 @@
         "at": "2027-01-01T02:49:28Z",
         "expires": "2027-01-01T06:49:28Z"
       }
+    },
+    {
+      "id": "revert-the-termux-wake-lock-removal-commit-f689e",
+      "title": "Revert the Termux wake-lock removal commit f689ebbf",
+      "state": "open",
+      "opened": "2027-01-02T04:02:52Z",
+      "next": "Push the revert commit to main and report the hash.",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2027-01-02T04:03:09Z",
+          "note": "freebuff: Reverted commit f689ebbf on top of current main; restored wake-lock call in deploy/termux scripts, gate and tests and docs."
+        },
+        {
+          "at": "2027-01-02T04:08:17Z",
+          "note": "freebuff: Reverted f689ebbf and regenerated FILE_PURPOSES.md and the vocabulary canon so the tree matches the scan."
+        },
+        {
+          "at": "2027-01-02T04:13:38Z",
+          "note": "freebuff: Regenerated FILE_PURPOSES.md and the vocabulary canon after the revert so every generated index matches the tree."
+        }
+      ],
+      "claim": {
+        "agent": "freebuff",
+        "device": "freebuff-cloud",
+        "branch": "revert-wakelock-f689ebbf",
+        "at": "2027-01-02T04:13:38Z",
+        "expires": "2027-01-02T08:13:38Z"
+      }
     }
   ]
 }
