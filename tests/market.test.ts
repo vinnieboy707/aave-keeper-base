@@ -652,7 +652,8 @@ describe('sizing from measured depth', () => {
     assert.doesNotThrow(() => refuseOversized(opp));
   });
 
-  it('refuses a pool thinner than the measured ticket, and names the limit', async () => {
+  it('takes a pool thinner than the measured ticket when net is above zero', async () => {
+    // Loose-profit rule (Chenzo, 2027-01-02): the ticket is not a minimum size.
     const { client } = fake({
       healthFactor: 0.5,
       reserves: [
@@ -660,14 +661,18 @@ describe('sizing from measured depth', () => {
         { asset: WETH, symbol: 'cbETH', decimals: 18, bonusBps: 10_500, priceUsd: 2_000, collateral: 1_000n * 10n ** 18n, debt: 0n },
       ],
       pool: '0x00000000000000000000000000000000000000f2' as Address,
-      // Half of 8,000 is 4,000: below cbETH's 10,000 ticket, so the pool, not the
-      // ticket, is now the thing that is too small.
+      // Half of 8,000 is 4,000: below cbETH's 10,000 ticket, still worth taking
+      // while its net after gas is above zero.
       exitHeld: 8_000_000_000n,
       vaultHeld: 60_000_000_000_000n,
     });
     const reader = marketReader(client, 5_000_000);
     reader.setPathAllowlist(allowlistFor(WETH_USDC_PATH));
-    assert.equal(await reader.assess(USER), undefined);
+    const opp = await reader.assess(USER);
+    assert.ok(opp !== undefined);
+    assert.equal(opp.binding, 'measured-depth');
+    assert.ok(opp.debtToCoverUsd > 0 && opp.debtToCoverUsd <= 4_000, 'sized ' + opp.debtToCoverUsd);
+    assert.ok(opp.netUsd > 0, 'net ' + opp.netUsd);
   });
 
   it('measures each route separately, so a re-route cannot reuse the old pool depth', async () => {

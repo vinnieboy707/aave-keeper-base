@@ -168,7 +168,7 @@ test('screening off means no list is required', () => {
 });
 
 test('the loose-profit rule takes a thin-bonus trade when net is above zero', () => {
-  // Chenzo, 2027-01-02: any trade that nets above zero is taken. A 1 bps bonus
+  // Chenzo, 2027-01-02, a trade that nets above zero is taken. A 1 bps bonus
   // with a positive net after gas and swap cost must be allowed.
   const decision = evaluate(policy, opportunity({ bonusBps: 1, netUsd: 0.0001 }), freshState(now), context);
   assert.equal(policy.minBonusBps, 0);

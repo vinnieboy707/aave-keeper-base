@@ -231,7 +231,7 @@ export function loadPolicy(file = process.env.POLICY_FILE ?? 'policy.json'): Pol
       'policy.minProfitOverGasUsd must be 0 (MIN_PROFIT_OVER_GAS_USD must be 0 or unset); a profit floor above zero is refused',
     );
   }
-  // Loose-profit rule (Chenzo, 2027-01-02): any trade that nets above zero is
+  // Loose-profit rule (Chenzo, 2027-01-02), a trade that nets above zero is
   // taken, so no bonus floor may refuse it. policy.minBonusBps must be 0.
   if (policy.minBonusBps !== 0) {
     throw new Error(
@@ -391,7 +391,7 @@ export function evaluate(policy: Policy, opp: Opportunity, state: PolicyState, c
     };
   }
 
-  // Loose-profit rule (Chenzo, 2027-01-02): no bonus floor. A trade whose net
+  // Loose-profit rule (Chenzo, 2027-01-02), no bonus floor. A trade whose net
   // after gas and swap cost is above zero is taken whatever its bonus is.
 
   if (opp.gasUsd > policy.maxGasUsd) {

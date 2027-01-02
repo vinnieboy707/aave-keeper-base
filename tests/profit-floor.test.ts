@@ -86,7 +86,7 @@ describe('the zero profit line (m321, Chenzo 2026-12-23)', () => {
   });
 });
 
-describe('the loose-profit rule (Chenzo, 2027-01-02: any trade netting above zero is taken)', () => {
+describe('the loose-profit rule (Chenzo, 2027-01-02, a trade netting above zero is taken)', () => {
   const NOW = 1_700_000_000_000;
   const context = {
     gwei: 0.01,

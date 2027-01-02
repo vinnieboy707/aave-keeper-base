@@ -2,23 +2,6 @@
   "version": 1,
   "items": [
     {
-      "id": "loose-profit-rule-take-any-net-above-zero",
-      "title": "loose-profit-rule-take-any-net-above-zero",
-      "state": "done",
-      "opened": "2027-01-02T09:52:59Z",
-      "next": "None for repo work; Arbitrum keeper live and operator funded; remaining: phone alert channel, phone keeper start on Arbitrum, a borrower below HF 1.00, Base operator short 0.000052843336145266 ETH.",
-      "route": "not started",
-      "owner": "freebuff",
-      "progress": [
-        {
-          "at": "2027-01-02T09:53:08Z",
-          "note": "freebuff: Loose-profit rule (Chenzo 2027-01-02): policy.json minBonusBps 0, loadPolicy refuses positive minBonusBps, evaluate no longer refuses on bonus, sizeTrade takes a size below the measured ticket when net is above zero; readiness row 5 passes only at 0; docs and registers updated."
-        }
-      ],
-      "closed": "2027-01-02T09:53:08Z",
-      "proof": "red: minBonusBps 300 fails 5 tests; green: minBonusBps 0 passes 47; Arbitrum preflight 39/40 (only cloud alert channel)"
-    },
-    {
       "id": "kit-1-0-0-audit-all-flags-its-own-test-fixture",
       "title": "Kit 1.0.0: audit --all flags its own test fixture",
       "state": "done",
@@ -4913,6 +4896,27 @@
       "estimateMin": 45,
       "closed": "2027-01-02T01:34:40Z",
       "proof": "Red exit 1 for webhook update, success doubling, mismatch reset and failed-read-never-zero, then green exit 0. Merged 2027-01-02 tree: npm test exit 0 with all 3405 tests passed in 309 files; npm run test:relay exit 0 with all 29 tests passed; strict lint clean (eslint max-warnings 0), strict TypeScript clean (typecheck exit 0), strict Python clean (python3 -X dev -W error on file_purposes.py and agents_rules.py, exit 0), check:stats exit 0, check:strict exit 0, check:docs exit 0, check:rate-budget exit 0; live GitHub seed 135 used / 5000 limit / 4865 left."
+    },
+    {
+      "id": "loose-profit-rule-take-any-net-above-zero",
+      "title": "loose-profit-rule-take-any-net-above-zero",
+      "state": "done",
+      "opened": "2027-01-02T09:52:59Z",
+      "next": "None; remaining items need only Chenzo key, money, signature, decision or outside live fact",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2027-01-02T09:53:08Z",
+          "note": "freebuff: Loose-profit rule (Chenzo 2027-01-02): policy.json minBonusBps 0, loadPolicy refuses positive minBonusBps, evaluate no longer refuses on bonus, sizeTrade takes a size below the measured ticket when net is above zero; readiness row 5 passes only at 0; docs and registers updated."
+        },
+        {
+          "at": "2027-01-02T10:46:45Z",
+          "note": "freebuff: Loose-profit follow-up: updated market thin-pool test to take a positive-net trade, fixed the comment wording that strict-check read as an untyped escape, updated docs/canon/policies.md, docs/policies/REGISTER.md, regenerated docs/NAMES.md, docs/FILE_PURPOSES.md, docs/MAP.md and data/api-map.json, resynced vocabulary canon, fixed OPEN-WORK proof and next text."
+        }
+      ],
+      "closed": "2027-01-02T09:53:08Z",
+      "proof": "Red: minBonusBps 300 fails 5 tests (exit 1); green: minBonusBps 0 passes 47 tests (exit 0); typecheck exit 0; check:stats exit 0; check:docs exit 0; check:proof-register exit 0; check:controls exit 0; check:criticality exit 0; check:spec exit 0; strict lint clean; strict TypeScript clean; strict Python clean; Arbitrum preflight 39/40 at 01:41:40 PST (only cloud alert channel)"
     },
     {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
