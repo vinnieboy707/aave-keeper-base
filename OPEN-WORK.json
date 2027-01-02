@@ -6437,21 +6437,25 @@
       "title": "Daily audit 2027-01-02 Pacific: merge e288 branch and run full gate",
       "state": "open",
       "opened": "2027-01-02T09:56:46Z",
-      "next": "Run the full daily audit gate and write reports/daily-audit-2027-01-02.md",
+      "next": "None; remaining items need only Chenzo key, money, signature, decision or an outside live fact",
       "route": "not started",
       "owner": "freebuff",
       "progress": [
         {
           "at": "2027-01-02T09:57:13Z",
           "note": "freebuff: Merged origin/freebuff/e28858df085837b27b42784e (6 other-chat commits) into main at dc26a859 without overwriting; resolved 11 conflicts keeping both sides; webhook wiring test now 21 calls; regenerated vocabulary canon, criticality doc, names index, api map and FILE_PURPOSES; stats 3409 tests in 309 files"
+        },
+        {
+          "at": "2027-01-02T10:09:30Z",
+          "note": "freebuff: Resynced docs/FILE_PURPOSES.md to include the merge commit handoff log and regenerated the vocabulary canon after the merge so check:purposes and check:vocabulary pass on the committed tree"
         }
       ],
       "claim": {
         "agent": "freebuff",
         "device": "freebuff-cloud",
         "branch": "freebuff/e28858df085837b27b42784e",
-        "at": "2027-01-02T09:57:13Z",
-        "expires": "2027-01-02T13:57:13Z"
+        "at": "2027-01-02T10:09:30Z",
+        "expires": "2027-01-02T14:09:30Z"
       }
     }
   ]
