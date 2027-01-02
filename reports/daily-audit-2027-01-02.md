@@ -8,7 +8,7 @@
 
 - Report date: 2027-01-02 (Pacific time, America/Los_Angeles)
 - Audit started: 2027-01-02 01:47:50 PST
-- Report written: 2027-01-02 03:47 PST
+- Report written: 2027-01-02 03:47 PST, updated 2027-01-02 04:15 PST
 - Repository: vinnieboy707/aave-keeper-base
 - Working branch before push: freebuff/e28858df085837b27b42784e
 - Tree at audit start: origin/main at dc26a859
@@ -32,6 +32,8 @@ Follow-up commits on the merged tree:
 - `4f61da10` fixed a dashboard-server test port collision (`EADDRINUSE`): the test now asks the OS for a free loopback port.
 - `53cef1b9` fixed `scripts/stop-old-keeper.mjs`: an unreadable `/proc/<pid>/cwd` no longer counts as this repo, so it never tries to kill another chat's keeper (kill EPERM). Added regression test `belongsToRepo` in `tests/phone-live-tonight.test.ts`.
 - `a49c406f` removed a stray strict marker comment that broke `check:strict`.
+- `26b2e2ed` added this report.
+- `6acc7321` merged `origin/main` at `fe757217` (3 commits from another chat: `49909ff8` loose-profit rule, `96a15873` canon resync, `fe757217` loose-profit follow-up tests and generated docs) into the audit tree without overwriting. Conflicts in `data/stats.json`, `docs/FILE_PURPOSES.md` and the vocabulary canon were resolved and regenerated. The unit count is 3415 tests in 309 files after this merge.
 
 
 &nbsp;
@@ -56,6 +58,22 @@ All times are California time (PST, America/Los_Angeles). Commands were run in t
 | `npm run verify` | 03:14:26 | 03:19:22 | 0 | PASS |
 | `npm run verify:strict` | 03:19:22 | 03:30:07 | 0 | PASS |
 | `npm run check:all` | 03:30:07 | 03:42:54 | 0 | PASS (includes verify:strict, file_purposes --check and check:conformance) |
+
+First gate run above was on the committed tree `a49c406f`. After the second merge (`6acc7321`) the quick checks were rerun and the full gate was rerun on the final tree:
+
+| Command (final tree `6acc7321`) | Start (PST) | End (PST) | Exit code | Result |
+| --- | --- | --- | --- | --- |
+| `npm run audit:verify` | 03:51:05 | 03:51:05 | 0 | PASS |
+| `npm run ledger:verify` | 03:51:05 | 03:51:05 | 0 | PASS |
+| `npm run check:stats` | 03:51:05 | 03:51:06 | 0 | PASS: 3415 tests in 309 files |
+| `npm run check:complete` | 03:51:05 | 03:51:06 | 0 | PASS |
+| `npm run check:profit-track` | 03:51:06 | 03:51:06 | 0 | PASS |
+| `npm run check:known-errors` | 03:51:06 | 03:51:06 | 0 | PASS |
+| `python3 scripts/file_purposes.py --check` | 03:51:06 | 03:51:10 | 0 | PASS |
+| `npm run check:docs` | 03:51:10 | 03:51:11 | 0 | PASS |
+| Docs-freshness tests | 03:51:11 | 03:51:14 | 0 | PASS |
+| `npm run reconcile` | 03:51:14 | 03:51:17 | 1 | NOT MATCHED, expected against an unopened ledger |
+| `npm run check:all` | 04:00:55 | 04:13:59 | 0 | PASS (rerun after the runner restart cut the first attempt short) |
 
 
 &nbsp;
