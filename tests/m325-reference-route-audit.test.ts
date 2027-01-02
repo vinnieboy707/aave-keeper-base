@@ -10,6 +10,7 @@ import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { createServer } from 'node:net';
 import { dirname, join, relative, resolve } from 'node:path';
 import { describe, it } from 'node:test';
 import { ERRORS_PATH } from '../deploy/relay/errors-route.js';
@@ -23,6 +24,22 @@ import {
 } from '../src/chains.js';
 
 const ROOT = process.cwd();
+
+/** Ask the OS for a free loopback port so parallel runs never share a fixed port. */
+async function freePort(): Promise<number> {
+  return await new Promise((resolvePort, reject) => {
+    const server = createServer();
+    server.once('error', reject);
+    server.listen(0, '127.0.0.1', () => {
+      const address = server.address();
+      const port = typeof address === 'object' && address !== null ? address.port : 0;
+      server.close(() => {
+        if (port > 0) resolvePort(port);
+        else reject(new Error('could not allocate a free port'));
+      });
+    });
+  });
+}
 const SOURCE_DIRS = ['src', 'scripts', 'cloud-brain/src', 'cloud-brain/scripts', 'cloud-brain/test', 'deploy', 'tests'];
 const REFERENCE_FILES = [
   'config/chains/ethereum.json',
@@ -299,7 +316,7 @@ describe('m325 file references and duplicates', () => {
 
   it('the dashboard server answers every documented route, with auth and a 404 fallback', async () => {
     const token = 'd'.repeat(40);
-    const port = 41000 + (process.pid % 2000);
+    const port = await freePort();
     const base = `http://127.0.0.1:${port}`;
     const child = spawn(process.execPath, ['--import', 'tsx', 'scripts/serve.ts'], {
       cwd: ROOT,

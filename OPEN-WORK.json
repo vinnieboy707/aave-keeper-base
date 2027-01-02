@@ -6452,14 +6452,18 @@
         {
           "at": "2027-01-02T10:19:52Z",
           "note": "freebuff: Regenerated config/rate-budget-locations.json from the codebase after the merge added scout-radar RPC host lines; check:rate-budget now passes with 835 locations"
+        },
+        {
+          "at": "2027-01-02T10:47:40Z",
+          "note": "freebuff: Fixed tests/m325-reference-route-audit.test.ts dashboard server check to allocate a free loopback port from the OS instead of a fixed pid-derived port that collided with a parallel chat (EADDRINUSE 41670)"
         }
       ],
       "claim": {
         "agent": "freebuff",
         "device": "freebuff-cloud",
         "branch": "freebuff/e28858df085837b27b42784e",
-        "at": "2027-01-02T10:19:52Z",
-        "expires": "2027-01-02T14:19:52Z"
+        "at": "2027-01-02T10:47:40Z",
+        "expires": "2027-01-02T14:47:40Z"
       }
     }
   ]
