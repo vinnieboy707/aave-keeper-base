@@ -573,6 +573,11 @@
       "kind": "setting"
     },
     {
+      "name": "LIQUIDATION_ORACLE_INTERVAL_MS",
+      "required": false,
+      "kind": "setting"
+    },
+    {
       "name": "LIVE",
       "required": false,
       "kind": "runtime"

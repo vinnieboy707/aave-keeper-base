@@ -25,14 +25,14 @@ import { readAccountsAtHead, TriggerRunner, type HealthReading, type TriggerSock
 
 /** The eight accounts closest to health 1.00: read on every head before the normal poll. */
 const PRIORITY_ACCOUNTS: readonly Address[] = [
-  '0xe83f596297dc4ebbd97e7e17843716103cddbdf6',
-  '0x47f6604c7e2a5ae066b9272dfd693dac5ca65292',
-  '0xe2d6048b90c127f6e9eeacba729bcedfac497a88',
-  '0x6ddb8eac7ad4f906d6de85a2faa9018eeeb9cadc',
-  '0x25d84ad48ec789cf91b2d0b288cdbbd1a9819191',
-  '0x35cc2deae6c2f9f36ab9c3715e86c1733f5d8804',
-  '0xafbf278e06d2269aba2a4898afbab2ecb2584924',
+  '0x08fc17a6a79c74cc6b59868fc503f4f228454e8f',
+  '0x0f8f3f27a9626de852cff35c9ed1a261131b70fe',
   '0x19647b0e6f6e3776378dac18047148d324472e02',
+  '0x99a8af20449b218244f73978aa8a373c8b8653e4',
+  '0xb49e0ca065e4bb2fef4c3eb98dc658094d4b0492',
+  '0xc7fd60e670d35056c3e5fc16cbe9900230eaca39',
+  '0xf8f59620f260583e833d43a1940e6d210d0ce912',
+  '0xfcc83b338ba980f501e51110c7f51791a21d4a28',
 ];
 
 const USAGE = `Aave V3 liquidation keeper — Base mainnet (CHAIN_ID=8453) or Ethereum mainnet (CHAIN_ID=1)

@@ -1,6 +1,6 @@
 # Test red proofs
 
-524 guard proofs, recorded on 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29 and 30 December 2026. For each guard, break the
+527 guard proofs, recorded on 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29 and 30 December 2026. For each guard, break the
 guarded thing, run its test, record the red line, restore the file, and run the
 test green again. The tree is clean after each restore.
 

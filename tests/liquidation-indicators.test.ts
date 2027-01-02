@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks liquidation indicators.test for aave-keeper-base.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {

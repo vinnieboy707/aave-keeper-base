@@ -1,5 +1,13 @@
 # Changelog
 
+## 2027-01-02 - Liquidation oracle indicators, historical backfill and hardened RPC reads (spec version 43)
+
+spec-version: 43
+spec-sha256: 46ed84d9fdb1c3ce8c9e1f520d2f9014ca00fce96b5e71ef2fdf56a996c8176d
+
+- **Indicators and backfill.** Added `src/liquidation-indicators.ts`, `scripts/backfill-liquidations.ts`, `src/backfill-cursor.ts` and `src/backfill-rpc.ts`: per-chain liquidation indicators feed the prediction rule, the backfill resumes from `keeper.liquidation_backfill_cursor`, retries across RPC hosts, splits refused log ranges, and marks the cursor failed when a chain scan aborts.
+- **Spec and docs.** Added the Arbitrum danger-list account to `spec/keeper.spec.json` `docAddresses`, refreshed status, controls, criticality, layout and vocabulary docs, and recorded the new spec hash here.
+
 ## 2027-01-01 - Remove the worthless Termux wake lock (spec version 43)
 
 spec-version: 43

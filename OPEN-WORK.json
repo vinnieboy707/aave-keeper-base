@@ -6391,6 +6391,28 @@
         "at": "2027-01-02T08:05:31Z",
         "expires": "2027-01-02T12:05:31Z"
       }
+    },
+    {
+      "id": "harden-backfill-rpc-reads",
+      "title": "harden backfill RPC reads",
+      "state": "open",
+      "opened": "2027-01-02T08:05:53Z",
+      "next": "Apply db/liquidation_oracle_v1.sql in Supabase and run backfill on host",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2027-01-02T08:27:37Z",
+          "note": "freebuff: Backfill resumes from keeper.liquidation_backfill_cursor and hardens RPC reads: src/backfill-rpc.ts adds host fallback with retries and log-range splitting (min 10 blocks); backfill uses all callHosts for head, logs and block time. Cleared stale repo gates from the oracle work (criticality, env canon, rate-budget bypass, spec docAddresses, vocabulary terms, proof/known-error rows, service lists, watchlist counts, priority accounts) and synced generated docs."
+        }
+      ],
+      "claim": {
+        "agent": "freebuff",
+        "device": "freebuff-cloud",
+        "branch": "freebuff/36af70ae62a2d22cad8bde5c",
+        "at": "2027-01-02T08:27:37Z",
+        "expires": "2027-01-02T12:27:37Z"
+      }
     }
   ]
 }

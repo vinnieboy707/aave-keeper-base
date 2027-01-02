@@ -4631,6 +4631,10 @@
     {
       "address": "0xC6962004f452bE9203591991D15f6b388e09E8D0",
       "why": "Arbitrum One Uniswap V3 WETH/USDC 0.05% pool in config/chains/arbitrum.json (also provider id 4 there); code read 22,142 B at block 535,337,098, 2026-12-21T10:48:02Z."
+    },
+    {
+      "address": "0x954b9cfb8055fcfcc74b2252d4b2b9827dfb44bb",
+      "why": "Arbitrum danger-list account named in the live-state section of docs/LIQUIDATION-ORACLE.md, read by scripts/liquidation-oracle.ts at block 538823433 on 2027-01-02."
     }
   ],
   "docClaims": [

@@ -200,9 +200,9 @@ function validateWatchlistText(text: string, expectedCount: number): string[] {
   return errors;
 }
 
-test('the mainnet watchlist pins 97 unique entries with every required field', () => {
+test('the mainnet watchlist pins 122 unique entries with every required field', () => {
   const text = readFileSync('data/liquidation-scout/watchlist.json', 'utf8');
-  assert.deepEqual(validateWatchlistText(text, 97), []);
+  assert.deepEqual(validateWatchlistText(text, 122), []);
 });
 
 test('the watchlist validator rejects a missing required field, a dropped count and a duplicate address', () => {

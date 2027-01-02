@@ -4,7 +4,7 @@
 
 Repository purpose: Autonomous Aave V3 liquidation keeper with flash-loan funding, policy enforcement, dry-run by default, and on-chain payout to the cold owner.
 
-Counts: 2080 active, 0 unused (archived), 6 orphaned, 0 duplicate, 0 missing; 0 external.
+Counts: 2090 active, 0 unused (archived), 6 orphaned, 0 duplicate, 0 missing; 0 external.
 
 Status key: active = referenced and used; unused = dead and archived under archive/; orphaned = defined here with no caller or reader; duplicate = copy of another file or repo; missing = expected but absent.
 
@@ -1305,6 +1305,9 @@ Status key: active = referenced and used; unused = dead and archived under archi
 | `handoff/log/20270102T013441053Z-freebuff-freebuff-cloud-ea8241.md` | Markdown document 20270102 T013441053 Z freebuff freebuff cloud ea8241 for aave-keeper-base. | active | used: referenced by the repository. |
 | `handoff/log/20270102T015556340Z-freebuff-freebuff-cloud-66adc7.md` | Markdown document 20270102 T015556340 Z freebuff freebuff cloud 66adc7 for aave-keeper-base. | active | used: referenced by the repository. |
 | `handoff/log/20270102T015656095Z-freebuff-freebuff-cloud-f70251.md` | Markdown document 20270102 T015656095 Z freebuff freebuff cloud f70251 for aave-keeper-base. | active | used: referenced by the repository. |
+| `handoff/log/20270102T022407547Z-freebuff-freebuff-cloud-59cefd.md` | Markdown document 20270102 T022407547 Z freebuff freebuff cloud 59cefd for aave-keeper-base. | active | used: referenced by the repository. |
+| `handoff/log/20270102T074454523Z-freebuff-freebuff-cloud-8ec808.md` | Markdown document 20270102 T074454523 Z freebuff freebuff cloud 8ec808 for aave-keeper-base. | active | used: referenced by the repository. |
+| `handoff/log/20270102T080531447Z-freebuff-freebuff-cloud-84b6c4.md` | Markdown document 20270102 T080531447 Z freebuff freebuff cloud 84b6c4 for aave-keeper-base. | active | used: referenced by the repository. |
 | `incomplete-contract-pieces/README.md` | Directory overview for incomplete-contract-pieces. | active | used: referenced by the repository. |
 | `incomplete-contract-pieces/audited-parallel-design/FlashLiquidator.audit.t.sol` | Solidity source Flash Liquidator.audit.t for aave-keeper-base. | active | used: referenced by the repository. |
 | `incomplete-contract-pieces/audited-parallel-design/FlashLiquidator.sol` | Solidity source Flash Liquidator for aave-keeper-base. | active | used: referenced by the repository. |
@@ -1356,6 +1359,7 @@ Status key: active = referenced and used; unused = dead and archived under archi
 | `scripts/audit-repair.ts` | Operator script that seals a broken audit chain whole and starts a new anchored chain. | active | used: referenced by the repository. |
 | `scripts/audit-seal.ts` | Operator script that runs audit seal for aave-keeper-base. | active | used: referenced by the repository. |
 | `scripts/audit-verify.ts` | Operator script that runs audit verify for aave-keeper-base. | active | used: referenced by the repository. |
+| `scripts/backfill-liquidations.ts` | Backfill historical LiquidationCall events into keeper.liquidation_drops across Ethereum, Base and Arbitrum, score them, and store per-chain indicators. | active | used: referenced by the repository. |
 | `scripts/balance.ts` | Operator script that runs balance for aave-keeper-base. | active | used: referenced by the repository. |
 | `scripts/bidder.ts` | Operator script that runs bidder for aave-keeper-base. | active | used: referenced by the repository. |
 | `scripts/borrower-buckets-enrich.mjs` | Operator script that runs borrower buckets enrich for aave-keeper-base. | active | used: referenced by the repository. |
@@ -1576,6 +1580,8 @@ Status key: active = referenced and used; unused = dead and archived under archi
 | `src/arbitrage-playbooks.ts` | Per-chain arbitrage playbooks, bottleneck facts, small-bot edges and the. | active | used: referenced by the repository. |
 | `src/arbitrage.ts` | Arbitrage: the second opportunity source, beside liquidations. | active | used: referenced by the repository. |
 | `src/attempts.ts` | Every real or dry-run send attempt, and the failed-attempt rule. | active | used: referenced by the repository. |
+| `src/backfill-cursor.ts` | Pure cursor and range logic for scripts/backfill-liquidations.ts so a re-run resumes from the last scanned block. | active | used: referenced by the repository. |
+| `src/backfill-rpc.ts` | Hardened RPC read helpers for scripts/backfill-liquidations.ts: host fallback with retries and log-range splitting. | active | used: referenced by the repository. |
 | `src/balance-report.ts` | Pure parts of the balance report: target parsing, the status word and the. | active | used: referenced by the repository. |
 | `src/bidder.ts` | The bidder: how much priority fee a single trade may pay to be first. | active | used: referenced by the repository. |
 | `src/block-heartbeat.ts` | Block heartbeat scheduler. | active | used: referenced by the repository. |
@@ -1660,6 +1666,7 @@ Status key: active = referenced and used; unused = dead and archived under archi
 | `src/ledger.ts` | The books: an append-only, double-entry ledger of everything that moves. | active | used: referenced by the repository. |
 | `src/lender-rules.ts` | Lender rules, pair rows and the rule-filtered scan over both directions. | active | used: referenced by the repository. |
 | `src/limit.ts` | Bounded concurrency, in one place. | active | used: referenced by the repository. |
+| `src/liquidation-indicators.ts` | Pure per-chain liquidation indicators from recorded drops and the rule adjustment they feed into the prediction rule. | active | used: referenced by the repository. |
 | `src/liquidation-math.ts` | Exact integer sizing for a liquidation, independent of the keeper's float. | active | used: referenced by the repository. |
 | `src/liquidation-oracle.ts` | Pure prediction, drop detection and scorecard rules for the always-on liquidation oracle. | active | used: referenced by the repository. |
 | `src/liquidation-score.ts` | Liquidation target scoring (m335), from the m330 weighted model. | active | used: referenced by the repository. |
@@ -1816,6 +1823,8 @@ Status key: active = referenced and used; unused = dead and archived under archi
 | `tests/audit-m307-m309.test.ts` | Test file that checks audit m307 m309.test for aave-keeper-base. | active | used: referenced by the repository. |
 | `tests/audit-open-faults.test.ts` | Test file that checks audit open faults.test for aave-keeper-base. | active | used: referenced by the repository. |
 | `tests/audit-repair.test.ts` | Test file that proves a broken audit chain is sealed byte-for-byte and verifies after repair. | active | used: referenced by the repository. |
+| `tests/backfill-cursor.test.ts` | Test file that checks backfill cursor.test for aave-keeper-base. | active | used: referenced by the repository. |
+| `tests/backfill-rpc.test.ts` | Test file that checks backfill rpc.test for aave-keeper-base. | active | used: referenced by the repository. |
 | `tests/backlog-lessons.test.ts` | Test file that checks backlog lessons.test for aave-keeper-base. | active | used: referenced by the repository. |
 | `tests/balance-report.test.ts` | Test file that checks balance report.test for aave-keeper-base. | active | used: referenced by the repository. |
 | `tests/bidder.test.ts` | Test file that checks bidder.test for aave-keeper-base. | active | used: referenced by the repository. |
@@ -1940,6 +1949,7 @@ Status key: active = referenced and used; unused = dead and archived under archi
 | `tests/lender-chain-matrix.test.ts` | Test file that checks lender chain matrix.test for aave-keeper-base. | active | used: referenced by the repository. |
 | `tests/lender-rules.test.ts` | Test file that checks lender rules.test for aave-keeper-base. | active | used: referenced by the repository. |
 | `tests/limits.test.ts` | Test file that checks limits.test for aave-keeper-base. | active | used: referenced by the repository. |
+| `tests/liquidation-indicators.test.ts` | Test file that checks liquidation indicators.test for aave-keeper-base. | active | used: referenced by the repository. |
 | `tests/liquidation-math.test.ts` | Test file that checks liquidation math.test for aave-keeper-base. | active | used: referenced by the repository. |
 | `tests/liquidation-oracle.test.ts` | Rules, scorecard and miss-feedback regression tests for the liquidation oracle. | active | used: referenced by the repository. |
 | `tests/liquidation-score.test.ts` | Test file that checks liquidation score.test for aave-keeper-base. | active | used: referenced by the repository. |

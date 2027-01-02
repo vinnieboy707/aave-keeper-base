@@ -24,6 +24,7 @@ import { computeChainIndicators, type LiquidationEventInput } from '../src/liqui
 import { scoreDrop, type OracleRule } from '../src/liquidation-oracle.js';
 import { DEFAULT_ORACLE_RULE } from '../src/liquidation-oracle.js';
 import { advanceCursor, resolveBackfillRange, type BackfillCursor, type BackfillCursorStatus } from '../src/backfill-cursor.js';
+import { readRangeWithSplit, readWithHostFallback } from '../src/backfill-rpc.js';
 
 const LIQUIDATION_EVENT = parseAbiItem(
   'event LiquidationCall(address indexed collateralAsset, address indexed debtAsset, address indexed user, uint256 debtToCover, uint256 liquidatedCollateralAmount, address liquidator, bool receiveAToken)',
@@ -95,6 +96,13 @@ function makeClient(spec: ChainSpec, host: string) {
   return createPublicClient({ chain: spec.viem as typeof mainnet, transport: http(host, { timeout: 20_000, retryCount: 1 }) });
 }
 
+/** One client per configured RPC host; reads fall through the list on failure. */
+function makeClients(spec: ChainSpec, hosts: readonly string[]) {
+  const byHost = new Map<string, ReturnType<typeof makeClient>>();
+  for (const host of hosts) byHost.set(host, makeClient(spec, host));
+  return byHost;
+}
+
 async function main(): Promise<void> {
   const cfg = supabaseCfg();
   const chainFilter = arg('chain');
@@ -111,13 +119,18 @@ async function main(): Promise<void> {
     const targets = evmScoutTargets(spec.chainId);
     const pool = requireConfirmed(targets.lending.pool, 'lending.pool', targets.chain).address as Address;
     const hosts = targets.rpc.callHosts as readonly string[];
-    const client = makeClient(spec, hosts[0]!);
+    const clientsByHost = makeClients(spec, hosts);
+    const clientFor = (host: string) => {
+      const client = clientsByHost.get(host);
+      if (client === undefined) throw new Error(`no RPC client for host ${host}`);
+      return client;
+    };
 
     let rangeFrom: number | null = null;
     let scannedTo: number | null = null;
     let dropRows: Array<Record<string, unknown>> = [];
     try {
-      const head = await client.getBlockNumber();
+      const head = await readWithHostFallback(`${spec.name} head block`, hosts, (host) => clientFor(host).getBlockNumber());
       const headNumber = Number(head);
       const toBlock = toBlockArg !== null ? Number(toBlockArg) : headNumber;
       const days = daysArg !== null ? Number(daysArg) : spec.defaultDays;
@@ -153,7 +166,15 @@ async function main(): Promise<void> {
       let scanned = 0;
       for (let from = fromBlock; from <= toBlock; from += chunkSize) {
         const to = Math.min(toBlock, from + chunkSize - 1);
-        const logs = await client.getLogs({ address: pool, event: LIQUIDATION_EVENT, fromBlock: BigInt(from), toBlock: BigInt(to), strict: false });
+        const logs = await readRangeWithSplit({
+          from,
+          to,
+          minBlocks: 10,
+          read: (rangeFrom, rangeTo) =>
+            readWithHostFallback(`${spec.name} LiquidationCall logs ${rangeFrom}..${rangeTo}`, hosts, (host) =>
+              clientFor(host).getLogs({ address: pool, event: LIQUIDATION_EVENT, fromBlock: BigInt(rangeFrom), toBlock: BigInt(rangeTo), strict: false }),
+            ),
+        });
         const chunkRows: Array<Record<string, unknown>> = [];
         for (const log of logs) {
           const account = log.args.user?.toLowerCase();
@@ -162,7 +183,9 @@ async function main(): Promise<void> {
           const blockNumber = Number(log.blockNumber);
           let blockMs = blockTimeCache.get(blockNumber);
           if (blockMs === undefined) {
-            const blockInfo = await client.getBlock({ blockNumber: BigInt(blockNumber) });
+            const blockInfo = await readWithHostFallback(`${spec.name} block ${blockNumber}`, hosts, (host) =>
+              clientFor(host).getBlock({ blockNumber: BigInt(blockNumber) }),
+            );
             blockMs = Number(blockInfo.timestamp) * 1000;
             blockTimeCache.set(blockNumber, blockMs);
           }

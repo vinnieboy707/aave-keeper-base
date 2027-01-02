@@ -5,10 +5,10 @@
 
 | Measure | Value |
 | --- | --- |
-| Modules | 323 |
-| Exported functions | 1292 |
-| Calls mapped | 6582 |
-| Tested by a call | 1292 |
+| Modules | 329 |
+| Exported functions | 1309 |
+| Calls mapped | 6656 |
+| Tested by a call | 1309 |
 | Untested | 0 |
 
 ## What the map records
@@ -533,6 +533,32 @@
 | `mainnetSweepGate` | 374 | `input: MainnetSweepInput` | MainnetSweepDecision (partial) · keys: `allowlistBlocked`, `capBlocksPassingQuote`, `decision`, `expectedBonusAfterProtocolUsd`, `feeTierPenaltyBps`, `floorGapBps`, `floorSizeUsd`, `guard`, `maxGasGweiForFloor`, `overCapByUsd`, `pass`, `preFixedEdgeBps`, `protocolFeeBonusMatches`, `reasons`, `sizeBelowFloorSize` | none | `abs`, `mainnetAttemptGate`, `max`, `push`, `toFixed` | yes |
 | `mainnetCurrentFloorGate` | 678 | `input: MainnetCurrentFloorInput` | MainnetCurrentFloorDecision · keys: `allowlistBlocked`, `capOk`, `costsUsd`, `decision`, `edgeBps`, `feeTierPenaltyBps`, `fixedCostsUsd`, `floorBreakEvenSizeUsd`, `floorOk`, `floorReason`, `floorRule`, `floorUsd`, `gasCapBlocks`, `gasCapOk`, `gasGwei`, `grossProfitUsd`, `guard`, `lossShareOfFixedAndSlippage`, `lossUsd`, `maxGasGweiForFloor`, `minProfitOverGasUsd`, `netBps`, `netUsd`, `netValueUsd`, `overCapByUsd`, `pass`, `profitBeforeGasUsd`, `protocolFeeBonusMatches`, `quoteOutShortfallUsd`, `reasons`, `requiredNetUsd`, `sizeBelowFloorSize`, `sizeOverCapBlocks`, `sizeUsd`, `sourceReportedNetUsd`, `variableCostsUsd` | none | `abs`, `isFinite`, `max`, `profitFloorVerdict`, `push`, `requiredNetProfitUsd`, `toFixed` | yes |
 | `writeAttempt` | 804 | `input: AttemptInput`, `options: WriteAttemptOptions` (optional) | AttemptRecord (partial) | none | `appendAudit`, `appendFileSync`, `attemptOutcome`, `auditEvent`, `dirname`, `expectedNetUsdFromAttempt`, `losAngelesTime`, `mkdirSync`, `nonEmpty`, `profitRowFromAttempt`, `stringify`, `toISOString` | yes |
+
+## `src/backfill-cursor.ts`
+
+| Function | Line | Inputs | Returns | Writes | Calls | Test |
+| --- | --- | --- | --- | --- | --- | --- |
+| `resolveBackfillRange` | 47 | `input: {
+  defaultFrom: number;
+  requestedFrom: number | null;
+  toBlock: number;
+  cursor: BackfillCursor | null;
+}` | BackfillRange · keys: `fromBlock`, `resumed`, `toBlock` | none | `Number`, `floor`, `isFinite`, `max` | yes |
+| `advanceCursor` | 73 | `input: {
+  chain: string;
+  chainId: number;
+  fromBlock: number;
+  lastScannedBlock: number;
+  status: BackfillCursorStatus;
+  nowMs?: number;
+}` | BackfillCursorUpdate · keys: `chain`, `chain_id`, `from_block`, `status`, `to_block`, `updated_at` | none | `now`, `toISOString` | yes |
+
+## `src/backfill-rpc.ts`
+
+| Function | Line | Inputs | Returns | Writes | Calls | Test |
+| --- | --- | --- | --- | --- | --- | --- |
+| `readWithHostFallback` | 22 | `what: string`, `hosts: readonly string[]`, `call: (host: string) => Promise<T>`, `options: HostFallbackOptions` (optional) | Promise<T> (partial) | none | `call`, `firstLine`, `floor`, `join`, `max`, `push`, `setTimeout`, `sleep` | yes |
+| `readRangeWithSplit` | 59 | `input: RangeSplitInput<T>` | Promise<T[]> (partial) | none | `concat`, `floor`, `max`, `read`, `readRangeWithSplit` | yes |
 
 ## `src/balance-report.ts`
 
@@ -1468,6 +1494,14 @@
 | --- | --- | --- | --- | --- | --- | --- |
 | `mapLimit` | 10 | `items: readonly T[]`, `limit: number`, `fn: (item: T) => Promise<R>` | Promise<R[]> (partial) | none | `all`, `fn`, `from`, `max`, `min` | yes |
 
+## `src/liquidation-indicators.ts`
+
+| Function | Line | Inputs | Returns | Writes | Calls | Test |
+| --- | --- | --- | --- | --- | --- | --- |
+| `computeChainIndicators` | 73 | `chain: string`, `events: readonly LiquidationEventInput[]`, `window: { fromBlock: number | null; toBlock: number | null; fromMs: number | null; toMs: number | null }` (optional) | ChainIndicators · keys: `chain`, `collateralAssets`, `debtAssets`, `distinctAccounts`, `distinctLiquidators`, `hourDistribution`, `totalLiquidations`, `windowFromBlock`, `windowFromMs`, `windowToBlock`, `windowToMs` | none | `add`, `countBy`, `filter`, `finite`, `from`, `getUTCHours`, `map`, `toLowerCase`, `trim` | yes |
+| `applyIndicatorFeedback` | 127 | `indicators: ChainIndicators`, `base: OracleRule` (optional) | RuleWithIndicators · keys: `feedback`, `rule` | none | `floor`, `join`, `max`, `min`, `push`, `round` | yes |
+| `indicatorSummaryText` | 179 | `indicators: ChainIndicators` | string (partial) | none | `join`, `map`, `slice` | yes |
+
 ## `src/liquidation-math.ts`
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
@@ -1496,6 +1530,20 @@
   closeFactorBps: bigint;
 }` | bigint (partial) | none | `BigInt`, `Number`, `floor` | yes |
 | `sizeLiquidation` | 166 | `input: SizingInput` | Sizing · keys: `bonusBps`, `debtToCoverUsd8`, `seizedAmount`, `seizedUsd8` | none | `BigInt` | yes |
+
+## `src/liquidation-oracle.ts`
+
+| Function | Line | Inputs | Returns | Writes | Calls | Test |
+| --- | --- | --- | --- | --- | --- | --- |
+| `computeTrend` | 197 | `history: readonly OracleSample[]`, `rule: OracleRule` (optional) | TrendReading · keys: `fallPerHour`, `firstHealth`, `lastHealth`, `ok`, `reason`, `samples`, `windowHours` | none | `isFinite`, `max`, `recentSamples` | yes |
+| `predictionConfidence` | 257 | `input: { health: number; samples: number; windowHours: number; fallPerHour: number }`, `rule: OracleRule` (optional) | number (partial) | none | `clamp01`, `max`, `round` | yes |
+| `buildPrediction` | 271 | `input: AccountPredictionInput`, `rule: OracleRule` (optional) | PredictionOutcome · keys: `prediction`, `reason` | none | `computeTrend`, `finite`, `formatLosAngelesTime`, `isFinite`, `predictionConfidence`, `round`, `toLowerCase` | yes |
+| `crossedBelowOne` | 324 | `previousHealth: number | null | undefined`, `currentHealth: number` | boolean (partial) | none | `finite` | yes |
+| `deriveRuleWithFeedback` | 341 | `scoreRows: readonly Pick<ScoreRow, 'score' | 'missReason'>[]`, `base: OracleRule` (optional) | RuleWithFeedback · keys: `feedback`, `rule` | none | `join`, `max`, `min`, `push`, `round` | yes |
+| `missReasonForDrop` | 375 | `drop: Pick<OracleDropInput, 'chain' | 'account' | 'block'>`, `history: readonly OracleSample[]`, `rule: OracleRule` (optional) | string (partial) | none | `buildPrediction`, `filter`, `finite`, `sort` | yes |
+| `scoreDrop` | 411 | `drop: OracleDropInput`, `predictions: readonly ScoredPrediction[]`, `rule: OracleRule` (optional) | ScoreRow · keys: `account`, `actualDropAtMs`, `chain`, `dropBlock`, `dropKey`, `dropTimePt`, `leadTimeHours`, `missReason`, `predictedDropAtMs`, `predictedHoursToDrop`, `predictionBlock`, `predictionId`, `predictionTimePt`, `ruleVersion`, `score` | none | `abs`, `filter`, `formatLosAngelesTime`, `max`, `round`, `sort`, `toLowerCase` | yes |
+| `summarizeAccuracy` | 472 | `rows: readonly Pick<ScoreRow, 'score' | 'leadTimeHours' | 'missReason'>[]` | OracleAccuracy · keys: `averageLeadHoursHit`, `averageLeadHoursMatched`, `early`, `hitRate`, `hitSamples`, `hits`, `late`, `matchedSamples`, `missReasons`, `misses`, `total` | none | `filter`, `map`, `mean`, `round` | yes |
+| `confidenceLabel` | 502 | `confidence: number` | 'high' \| 'medium' \| 'low' (partial) | none | none | yes |
 
 ## `src/liquidation-score.ts`
 
@@ -3000,6 +3048,12 @@
 | `parseLedger` | 64 | `text: string` | KnownErrorRow[] (partial) | none | `indexOf`, `push`, `replace`, `slice`, `tableRows`, `test`, `trim` | yes |
 | `hasTestTitle` | 87 | `source: string`, `title: string` | boolean (partial) | none | `includes`, `replace` | yes |
 | `validateKnownErrors` | 98 | `input: ValidationInput` | { problems: string[]; orphans: string[] } · keys: `orphans`, `problems` | none | `Number`, `String`, `add`, `exec`, `fail`, `has`, `hasTestTitle`, `isInteger`, `push`, `readFile`, `trim` | yes |
+
+## `scripts/liquidation-oracle.ts`
+
+| Function | Line | Inputs | Returns | Writes | Calls | Test |
+| --- | --- | --- | --- | --- | --- | --- |
+| `dangerListText` | 747 | `outcomes: readonly Pick<ChainOutcome, 'chain' | 'danger'>[]` | string (partial) | none | `join`, `map`, `reduce` | yes |
 
 ## `scripts/phone-live.ts`
 

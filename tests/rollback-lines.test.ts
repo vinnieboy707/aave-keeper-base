@@ -39,6 +39,7 @@ const REQUIRED_PATHS = [
   'deploy/systemd/aave-keeper-jobs.timer',
   'deploy/systemd/aave-keeper-crossing-watch.service',
   'deploy/systemd/aave-keeper-crossing-watch.timer',
+  'deploy/systemd/aave-keeper-liquidation-oracle.service',
   'scripts/db-migrate.ts',
   'scripts/db-sync.ts',
   'scripts/supabase-sync.ts',

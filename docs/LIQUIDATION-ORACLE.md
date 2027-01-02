@@ -123,7 +123,9 @@ Each chain's progress is stored in `keeper.liquidation_backfill_cursor`
 (`from_block`, last scanned `to_block`, `status`). A re-run resumes at
 `to_block + 1` and does not re-scan the whole range; `--from-block` restarts at
 that block. A scan that aborts is marked `failed` at its last scanned block, so
-the next run resumes there too.
+the next run resumes there too. RPC reads try every configured call host with
+retries, and a refused log range is split in half down to 10 blocks before the
+chain is marked failed.
 
 Per-chain indicators (counts, account and liquidator mixes, collateral and debt
 asset mixes, hour-of-day distribution) are recomputed on every oracle run and

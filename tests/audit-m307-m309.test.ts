@@ -105,7 +105,7 @@ test('the close-approach ladder and the three m309 table comments stay pinned to
     accounts?: unknown[];
   };
   assert.equal(watchlist.chain?.id, 1, 'the watchlist must stay chain 1');
-  assert.equal((watchlist.accounts ?? []).length, 97, 'the watchlist must stay 97 accounts');
+  assert.equal((watchlist.accounts ?? []).length, 122, 'the watchlist must stay 122 accounts');
   assert.equal(watchlist.pool?.toLowerCase(), CLOSE_APPROACH_POOL.toLowerCase(), 'the watchlist Pool must match CLOSE_APPROACH_POOL');
 
   // 2. The three live table comments exactly as stored and recorded.

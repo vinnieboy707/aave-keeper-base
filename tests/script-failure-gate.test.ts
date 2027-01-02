@@ -86,6 +86,8 @@ const SAFE_SCRIPTS: ReadonlyArray<readonly [string, readonly string[]]> = [
 
 /** Every other script in scripts/, with the reason it is not run in a test. */
 const SKIPPED: Readonly<Record<string, string>> = {
+  'backfill-liquidations.ts': 'needs Supabase and RPC writes; its cursor and RPC fallback rules are covered by tests/backfill-cursor.test.ts and tests/backfill-rpc.test.ts',
+  'liquidation-oracle.ts': 'needs Supabase and multi-chain RPC reads; its rules, scorecard, feedback and indicators are covered by tests/liquidation-oracle.test.ts and tests/liquidation-indicators.test.ts',
   'rate-monitor.ts': 'webhook-first rate monitor CLI: --seed and --verify need provider network reads and keys; ranking, webhook apply and widening schedule rules are covered by tests/rate-monitor.test.ts',
   'aave-history-scan.ts': 'needs Etherscan V2 and Tenderly network reads and writes the scan checkpoint and manifest',
   'aave-health-sweep.ts': 'needs mainnet RPC, Etherscan V2 and Tenderly network reads and writes health checkpoints, manifest and proof page; the offline guard is tests/aave-health-sweep.test.ts',

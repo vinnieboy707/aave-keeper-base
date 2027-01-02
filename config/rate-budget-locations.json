@@ -1,6 +1,6 @@
 {
   "schema": "rate-budget-locations/v1",
-  "generatedAt": "2027-01-02T01:48:02.889Z",
+  "generatedAt": "2027-01-02T08:23:47.498Z",
   "hosts": {
     "base-drpc": [
       ".env.example:22",
@@ -855,7 +855,7 @@
       "src/model-fallback.ts:73"
     ],
     "openai": [
-      ".env.example:472",
+      ".env.example:474",
       "config/rate-budget.json:1312",
       "scripts/host-latency.mjs:911",
       "scripts/host-latency.mjs:912",
@@ -870,8 +870,8 @@
       "src/model-fallback.ts:87"
     ],
     "telegram": [
-      "config/rate-budget-bypass.json:555",
-      "config/rate-budget-bypass.json:558",
+      "config/rate-budget-bypass.json:506",
+      "config/rate-budget-bypass.json:509",
       "config/rate-budget.json:1367",
       "scripts/host-latency.mjs:921",
       "scripts/host-latency.mjs:922",
@@ -919,7 +919,7 @@
       "src/cross-chain-radar.ts:1532"
     ],
     "zeroex-crosschain": [
-      ".env.example:560",
+      ".env.example:562",
       "config/rate-budget.json:1486",
       "src/cross-chain-bridges.ts:19",
       "src/cross-chain-bridges.ts:20",
@@ -931,7 +931,7 @@
       "src/cross-chain-radar.ts:1516"
     ],
     "across-api": [
-      ".env.example:561",
+      ".env.example:563",
       "config/rate-budget.json:1514",
       "src/cross-chain-bridges.ts:22",
       "src/cross-chain-bridges.ts:346",

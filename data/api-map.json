@@ -9511,6 +9511,175 @@
       ]
     },
     {
+      "path": "src/backfill-cursor.ts",
+      "sha256": "6ac9cca44ba70467981f95d5d907a1c5e0a5716a9da80e475286e991b18d0815",
+      "lines": 90,
+      "imports": [],
+      "functions": [
+        {
+          "module": "src/backfill-cursor.ts",
+          "name": "resolveBackfillRange",
+          "line": 47,
+          "params": [
+            {
+              "name": "input",
+              "type": "{\n  defaultFrom: number;\n  requestedFrom: number | null;\n  toBlock: number;\n  cursor: BackfillCursor | null;\n}",
+              "optional": false
+            }
+          ],
+          "returns": "BackfillRange",
+          "returnKeys": [
+            "fromBlock",
+            "resumed",
+            "toBlock"
+          ],
+          "complete": true,
+          "calls": [
+            "Number",
+            "floor",
+            "isFinite",
+            "max"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/backfill-liquidations.ts"
+          ]
+        },
+        {
+          "module": "src/backfill-cursor.ts",
+          "name": "advanceCursor",
+          "line": 73,
+          "params": [
+            {
+              "name": "input",
+              "type": "{\n  chain: string;\n  chainId: number;\n  fromBlock: number;\n  lastScannedBlock: number;\n  status: BackfillCursorStatus;\n  nowMs?: number;\n}",
+              "optional": false
+            }
+          ],
+          "returns": "BackfillCursorUpdate",
+          "returnKeys": [
+            "chain",
+            "chain_id",
+            "from_block",
+            "status",
+            "to_block",
+            "updated_at"
+          ],
+          "complete": true,
+          "calls": [
+            "now",
+            "toISOString"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/backfill-liquidations.ts"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "src/backfill-rpc.ts",
+      "sha256": "75beb0d2edcb547f5706614d6f064d7db71c628a997cd558900143829304393e",
+      "lines": 74,
+      "imports": [],
+      "functions": [
+        {
+          "module": "src/backfill-rpc.ts",
+          "name": "readWithHostFallback",
+          "line": 22,
+          "params": [
+            {
+              "name": "what",
+              "type": "string",
+              "optional": false
+            },
+            {
+              "name": "hosts",
+              "type": "readonly string[]",
+              "optional": false
+            },
+            {
+              "name": "call",
+              "type": "(host: string) => Promise<T>",
+              "optional": false
+            },
+            {
+              "name": "options",
+              "type": "HostFallbackOptions",
+              "optional": true,
+              "default": "{}"
+            }
+          ],
+          "returns": "Promise<T>",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "call",
+            "firstLine",
+            "floor",
+            "join",
+            "max",
+            "push",
+            "setTimeout",
+            "sleep"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "READ_FAILED: ${what}: all ${hosts.length} host(s) failed (${failures.join('; ')})",
+            "READ_FAILED: ${what}: no RPC host configured"
+          ],
+          "callers": [
+            "scripts/backfill-liquidations.ts"
+          ]
+        },
+        {
+          "module": "src/backfill-rpc.ts",
+          "name": "readRangeWithSplit",
+          "line": 59,
+          "params": [
+            {
+              "name": "input",
+              "type": "RangeSplitInput<T>",
+              "optional": false
+            }
+          ],
+          "returns": "Promise<T[]>",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "concat",
+            "floor",
+            "max",
+            "read",
+            "readRangeWithSplit"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/backfill-liquidations.ts"
+          ]
+        }
+      ]
+    },
+    {
       "path": "src/balance-report.ts",
       "sha256": "b473efebff85b46f851054eeebc02eb36faecd4f9ab1c0a1c2f4ec3357fdb992",
       "lines": 132,
@@ -16188,6 +16357,7 @@
           "callers": [
             "scripts/aave-health-sweep.ts",
             "scripts/aave-history-scan.ts",
+            "scripts/backfill-liquidations.ts",
             "scripts/daily-ops.ts",
             "scripts/db-sync.ts",
             "scripts/deploy-gate.ts",
@@ -16200,6 +16370,7 @@
             "scripts/status.ts",
             "src/aave-health-sweep.ts",
             "src/aave-history-scan.ts",
+            "src/backfill-cursor.ts",
             "src/borrowers.ts",
             "src/hidden-input.ts",
             "src/holdings.ts",
@@ -22130,6 +22301,7 @@
           "refusals": [],
           "callers": [
             "scripts/aave-health-sweep.ts",
+            "scripts/liquidation-oracle.ts",
             "src/aave-health-sweep.ts",
             "src/close-approach.ts",
             "src/crossing-eta.ts",
@@ -22312,7 +22484,9 @@
           "refusals": [],
           "callers": [
             "scripts/aave-health-sweep.ts",
+            "scripts/backfill-liquidations.ts",
             "scripts/crossing-watch.ts",
+            "scripts/liquidation-oracle.ts",
             "scripts/opportunity-radar.ts",
             "scripts/price-shock.ts",
             "scripts/reliquidation-focus.ts",
@@ -22322,6 +22496,7 @@
             "src/close-approach.ts",
             "src/crossing-eta.ts",
             "src/crossing-watch.ts",
+            "src/liquidation-oracle.ts",
             "src/watch-near-alerts.ts"
           ]
         },
@@ -23694,7 +23869,7 @@
     },
     {
       "path": "src/index.ts",
-      "sha256": "2c8a949f1e047671329aee546e0bd97cd332184e244412470061ab0103c0a283",
+      "sha256": "1d41c9812b8638691b283534958545604666ddbd08c7747743c4544006f83279",
       "lines": 530,
       "imports": [
         {
@@ -24502,6 +24677,7 @@
             "scripts/audit-repair.ts",
             "scripts/audit-seal.ts",
             "scripts/audit-verify.ts",
+            "scripts/backfill-liquidations.ts",
             "scripts/balance.ts",
             "scripts/bidder.ts",
             "scripts/caps-check.ts",
@@ -24539,6 +24715,7 @@
             "scripts/latency.ts",
             "scripts/ledger-open.ts",
             "scripts/ledger-verify.ts",
+            "scripts/liquidation-oracle.ts",
             "scripts/loop.ts",
             "scripts/loops-check.ts",
             "scripts/make-a-trade.ts",
@@ -24609,6 +24786,7 @@
             "src/arb-spray.ts",
             "src/arbitrage.ts",
             "src/attempts.ts",
+            "src/backfill-cursor.ts",
             "src/balance-report.ts",
             "src/block-heartbeat.ts",
             "src/borrowers.ts",
@@ -27517,6 +27695,154 @@
       ]
     },
     {
+      "path": "src/liquidation-indicators.ts",
+      "sha256": "c8a02892ff95e1287e9a89bc8a9123287c32484730c52c908f3b3fc9fe6309fb",
+      "lines": 184,
+      "imports": [
+        {
+          "local": "DEFAULT_ORACLE_RULE",
+          "imported": "DEFAULT_ORACLE_RULE",
+          "from": "./liquidation-oracle.js"
+        },
+        {
+          "local": "OracleRule",
+          "imported": "OracleRule",
+          "from": "./liquidation-oracle.js"
+        }
+      ],
+      "functions": [
+        {
+          "module": "src/liquidation-indicators.ts",
+          "name": "computeChainIndicators",
+          "line": 73,
+          "params": [
+            {
+              "name": "chain",
+              "type": "string",
+              "optional": false
+            },
+            {
+              "name": "events",
+              "type": "readonly LiquidationEventInput[]",
+              "optional": false
+            },
+            {
+              "name": "window",
+              "type": "{ fromBlock: number | null; toBlock: number | null; fromMs: number | null; toMs: number | null }",
+              "optional": true,
+              "default": "{\n    fromBlock: null,\n    toBlock: null,\n    fromMs: null,\n    toMs: null,\n  }"
+            }
+          ],
+          "returns": "ChainIndicators",
+          "returnKeys": [
+            "chain",
+            "collateralAssets",
+            "debtAssets",
+            "distinctAccounts",
+            "distinctLiquidators",
+            "hourDistribution",
+            "totalLiquidations",
+            "windowFromBlock",
+            "windowFromMs",
+            "windowToBlock",
+            "windowToMs"
+          ],
+          "complete": true,
+          "calls": [
+            "add",
+            "countBy",
+            "filter",
+            "finite",
+            "from",
+            "getUTCHours",
+            "map",
+            "toLowerCase",
+            "trim"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/backfill-liquidations.ts",
+            "scripts/liquidation-oracle.ts"
+          ]
+        },
+        {
+          "module": "src/liquidation-indicators.ts",
+          "name": "applyIndicatorFeedback",
+          "line": 127,
+          "params": [
+            {
+              "name": "indicators",
+              "type": "ChainIndicators",
+              "optional": false
+            },
+            {
+              "name": "base",
+              "type": "OracleRule",
+              "optional": true,
+              "default": "DEFAULT_ORACLE_RULE"
+            }
+          ],
+          "returns": "RuleWithIndicators",
+          "returnKeys": [
+            "feedback",
+            "rule"
+          ],
+          "complete": true,
+          "calls": [
+            "floor",
+            "join",
+            "max",
+            "min",
+            "push",
+            "round"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/liquidation-oracle.ts"
+          ]
+        },
+        {
+          "module": "src/liquidation-indicators.ts",
+          "name": "indicatorSummaryText",
+          "line": 179,
+          "params": [
+            {
+              "name": "indicators",
+              "type": "ChainIndicators",
+              "optional": false
+            }
+          ],
+          "returns": "string",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "join",
+            "map",
+            "slice"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/liquidation-oracle.ts"
+          ]
+        }
+      ]
+    },
+    {
       "path": "src/liquidation-math.ts",
       "sha256": "b8525ac0369f9b8b3257f7c7a111e2526ecb084101dccfe187d958da9ee4c3de",
       "lines": 184,
@@ -27690,6 +28016,375 @@
             "scripts/replay.ts",
             "src/money-journey.ts"
           ]
+        }
+      ]
+    },
+    {
+      "path": "src/liquidation-oracle.ts",
+      "sha256": "690394e14ab55a17aa03ad5b9a6dd3badc5115f0a6103d6efebe096a20eb9347",
+      "lines": 507,
+      "imports": [
+        {
+          "local": "formatLosAngelesTime",
+          "imported": "formatLosAngelesTime",
+          "from": "./health-exact.js"
+        }
+      ],
+      "functions": [
+        {
+          "module": "src/liquidation-oracle.ts",
+          "name": "computeTrend",
+          "line": 197,
+          "params": [
+            {
+              "name": "history",
+              "type": "readonly OracleSample[]",
+              "optional": false
+            },
+            {
+              "name": "rule",
+              "type": "OracleRule",
+              "optional": true,
+              "default": "DEFAULT_ORACLE_RULE"
+            }
+          ],
+          "returns": "TrendReading",
+          "returnKeys": [
+            "fallPerHour",
+            "firstHealth",
+            "lastHealth",
+            "ok",
+            "reason",
+            "samples",
+            "windowHours"
+          ],
+          "complete": true,
+          "calls": [
+            "isFinite",
+            "max",
+            "recentSamples"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/liquidation-oracle.ts",
+          "name": "predictionConfidence",
+          "line": 257,
+          "params": [
+            {
+              "name": "input",
+              "type": "{ health: number; samples: number; windowHours: number; fallPerHour: number }",
+              "optional": false
+            },
+            {
+              "name": "rule",
+              "type": "OracleRule",
+              "optional": true,
+              "default": "DEFAULT_ORACLE_RULE"
+            }
+          ],
+          "returns": "number",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "clamp01",
+            "max",
+            "round"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/liquidation-oracle.ts",
+          "name": "buildPrediction",
+          "line": 271,
+          "params": [
+            {
+              "name": "input",
+              "type": "AccountPredictionInput",
+              "optional": false
+            },
+            {
+              "name": "rule",
+              "type": "OracleRule",
+              "optional": true,
+              "default": "DEFAULT_ORACLE_RULE"
+            }
+          ],
+          "returns": "PredictionOutcome",
+          "returnKeys": [
+            "prediction",
+            "reason"
+          ],
+          "complete": true,
+          "calls": [
+            "computeTrend",
+            "finite",
+            "formatLosAngelesTime",
+            "isFinite",
+            "predictionConfidence",
+            "round",
+            "toLowerCase"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/liquidation-oracle.ts"
+          ]
+        },
+        {
+          "module": "src/liquidation-oracle.ts",
+          "name": "crossedBelowOne",
+          "line": 324,
+          "params": [
+            {
+              "name": "previousHealth",
+              "type": "number | null | undefined",
+              "optional": false
+            },
+            {
+              "name": "currentHealth",
+              "type": "number",
+              "optional": false
+            }
+          ],
+          "returns": "boolean",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "finite"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/liquidation-oracle.ts"
+          ]
+        },
+        {
+          "module": "src/liquidation-oracle.ts",
+          "name": "deriveRuleWithFeedback",
+          "line": 341,
+          "params": [
+            {
+              "name": "scoreRows",
+              "type": "readonly Pick<ScoreRow, 'score' | 'missReason'>[]",
+              "optional": false
+            },
+            {
+              "name": "base",
+              "type": "OracleRule",
+              "optional": true,
+              "default": "DEFAULT_ORACLE_RULE"
+            }
+          ],
+          "returns": "RuleWithFeedback",
+          "returnKeys": [
+            "feedback",
+            "rule"
+          ],
+          "complete": true,
+          "calls": [
+            "join",
+            "max",
+            "min",
+            "push",
+            "round"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/liquidation-oracle.ts"
+          ]
+        },
+        {
+          "module": "src/liquidation-oracle.ts",
+          "name": "missReasonForDrop",
+          "line": 375,
+          "params": [
+            {
+              "name": "drop",
+              "type": "Pick<OracleDropInput, 'chain' | 'account' | 'block'>",
+              "optional": false
+            },
+            {
+              "name": "history",
+              "type": "readonly OracleSample[]",
+              "optional": false
+            },
+            {
+              "name": "rule",
+              "type": "OracleRule",
+              "optional": true,
+              "default": "DEFAULT_ORACLE_RULE"
+            }
+          ],
+          "returns": "string",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "buildPrediction",
+            "filter",
+            "finite",
+            "sort"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/liquidation-oracle.ts"
+          ]
+        },
+        {
+          "module": "src/liquidation-oracle.ts",
+          "name": "scoreDrop",
+          "line": 411,
+          "params": [
+            {
+              "name": "drop",
+              "type": "OracleDropInput",
+              "optional": false
+            },
+            {
+              "name": "predictions",
+              "type": "readonly ScoredPrediction[]",
+              "optional": false
+            },
+            {
+              "name": "rule",
+              "type": "OracleRule",
+              "optional": true,
+              "default": "DEFAULT_ORACLE_RULE"
+            }
+          ],
+          "returns": "ScoreRow",
+          "returnKeys": [
+            "account",
+            "actualDropAtMs",
+            "chain",
+            "dropBlock",
+            "dropKey",
+            "dropTimePt",
+            "leadTimeHours",
+            "missReason",
+            "predictedDropAtMs",
+            "predictedHoursToDrop",
+            "predictionBlock",
+            "predictionId",
+            "predictionTimePt",
+            "ruleVersion",
+            "score"
+          ],
+          "complete": true,
+          "calls": [
+            "abs",
+            "filter",
+            "formatLosAngelesTime",
+            "max",
+            "round",
+            "sort",
+            "toLowerCase"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/backfill-liquidations.ts",
+            "scripts/liquidation-oracle.ts"
+          ]
+        },
+        {
+          "module": "src/liquidation-oracle.ts",
+          "name": "summarizeAccuracy",
+          "line": 472,
+          "params": [
+            {
+              "name": "rows",
+              "type": "readonly Pick<ScoreRow, 'score' | 'leadTimeHours' | 'missReason'>[]",
+              "optional": false
+            }
+          ],
+          "returns": "OracleAccuracy",
+          "returnKeys": [
+            "averageLeadHoursHit",
+            "averageLeadHoursMatched",
+            "early",
+            "hitRate",
+            "hitSamples",
+            "hits",
+            "late",
+            "matchedSamples",
+            "missReasons",
+            "misses",
+            "total"
+          ],
+          "complete": true,
+          "calls": [
+            "filter",
+            "map",
+            "mean",
+            "round"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/liquidation-oracle.ts"
+          ]
+        },
+        {
+          "module": "src/liquidation-oracle.ts",
+          "name": "confidenceLabel",
+          "line": 502,
+          "params": [
+            {
+              "name": "confidence",
+              "type": "number",
+              "optional": false
+            }
+          ],
+          "returns": "'high' | 'medium' | 'low'",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
         }
       ]
     },
@@ -28276,6 +28971,7 @@
             "src/arb-spray-ping.ts",
             "src/arb-spray.ts",
             "src/arbitrage.ts",
+            "src/backfill-rpc.ts",
             "src/chain.ts",
             "src/close-approach.ts",
             "src/gap-watch.ts",
@@ -50780,6 +51476,8 @@
             "table name is not a plain identifier: ${table}"
           ],
           "callers": [
+            "scripts/backfill-liquidations.ts",
+            "scripts/liquidation-oracle.ts",
             "scripts/supabase-sync.ts",
             "src/integrity.ts",
             "src/rate-budget.ts"
@@ -50876,6 +51574,8 @@
           },
           "refusals": [],
           "callers": [
+            "scripts/backfill-liquidations.ts",
+            "scripts/liquidation-oracle.ts",
             "scripts/supabase-sync.ts",
             "src/integrity.ts"
           ]
@@ -54079,6 +54779,7 @@
             "scripts/arb-spray-ping.ts",
             "scripts/arb-spray.ts",
             "scripts/arbitrage-scan.ts",
+            "scripts/backfill-liquidations.ts",
             "scripts/bidder.ts",
             "scripts/crossing-watch.ts",
             "scripts/daily-ops.ts",
@@ -54142,6 +54843,8 @@
             "src/keeper.ts",
             "src/l1-fee.ts",
             "src/latency.ts",
+            "src/liquidation-indicators.ts",
+            "src/liquidation-oracle.ts",
             "src/liquidation-score.ts",
             "src/loan-source.ts",
             "src/market.ts",
@@ -58269,6 +58972,134 @@
           "local": "verifyAuditChain",
           "imported": "verifyAuditChain",
           "from": "../src/policy.js"
+        }
+      ],
+      "functions": []
+    },
+    {
+      "path": "scripts/backfill-liquidations.ts",
+      "sha256": "819be6ca92883aecf3e3a884031f77363c22c062d17d48859226d79b2a478379",
+      "lines": 367,
+      "imports": [
+        {
+          "local": "createPublicClient",
+          "imported": "createPublicClient",
+          "from": "viem"
+        },
+        {
+          "local": "http",
+          "imported": "http",
+          "from": "viem"
+        },
+        {
+          "local": "parseAbiItem",
+          "imported": "parseAbiItem",
+          "from": "viem"
+        },
+        {
+          "local": "Address",
+          "imported": "Address",
+          "from": "viem"
+        },
+        {
+          "local": "arbitrum",
+          "imported": "arbitrum",
+          "from": "viem/chains"
+        },
+        {
+          "local": "base",
+          "imported": "base",
+          "from": "viem/chains"
+        },
+        {
+          "local": "mainnet",
+          "imported": "mainnet",
+          "from": "viem/chains"
+        },
+        {
+          "local": "evmScoutTargets",
+          "imported": "evmScoutTargets",
+          "from": "../src/scout-targets.mjs"
+        },
+        {
+          "local": "requireConfirmed",
+          "imported": "requireConfirmed",
+          "from": "../src/scout-targets.mjs"
+        },
+        {
+          "local": "formatLosAngelesTime",
+          "imported": "formatLosAngelesTime",
+          "from": "../src/health-exact.js"
+        },
+        {
+          "local": "getRows",
+          "imported": "getRows",
+          "from": "../src/supabase.js"
+        },
+        {
+          "local": "postRows",
+          "imported": "postRows",
+          "from": "../src/supabase.js"
+        },
+        {
+          "local": "SupabaseConfig",
+          "imported": "SupabaseConfig",
+          "from": "../src/supabase.js"
+        },
+        {
+          "local": "computeChainIndicators",
+          "imported": "computeChainIndicators",
+          "from": "../src/liquidation-indicators.js"
+        },
+        {
+          "local": "LiquidationEventInput",
+          "imported": "LiquidationEventInput",
+          "from": "../src/liquidation-indicators.js"
+        },
+        {
+          "local": "scoreDrop",
+          "imported": "scoreDrop",
+          "from": "../src/liquidation-oracle.js"
+        },
+        {
+          "local": "OracleRule",
+          "imported": "OracleRule",
+          "from": "../src/liquidation-oracle.js"
+        },
+        {
+          "local": "DEFAULT_ORACLE_RULE",
+          "imported": "DEFAULT_ORACLE_RULE",
+          "from": "../src/liquidation-oracle.js"
+        },
+        {
+          "local": "advanceCursor",
+          "imported": "advanceCursor",
+          "from": "../src/backfill-cursor.js"
+        },
+        {
+          "local": "resolveBackfillRange",
+          "imported": "resolveBackfillRange",
+          "from": "../src/backfill-cursor.js"
+        },
+        {
+          "local": "BackfillCursor",
+          "imported": "BackfillCursor",
+          "from": "../src/backfill-cursor.js"
+        },
+        {
+          "local": "BackfillCursorStatus",
+          "imported": "BackfillCursorStatus",
+          "from": "../src/backfill-cursor.js"
+        },
+        {
+          "local": "readRangeWithSplit",
+          "imported": "readRangeWithSplit",
+          "from": "../src/backfill-rpc.js"
+        },
+        {
+          "local": "readWithHostFallback",
+          "imported": "readWithHostFallback",
+          "from": "../src/backfill-rpc.js"
         }
       ],
       "functions": []
@@ -63036,6 +63867,217 @@
         }
       ],
       "functions": []
+    },
+    {
+      "path": "scripts/liquidation-oracle.ts",
+      "sha256": "23ce913d8156b122526cd1aba1b1affa32c383ed8d1af49fe6a4e48e89bfbe99",
+      "lines": 963,
+      "imports": [
+        {
+          "local": "existsSync",
+          "imported": "existsSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "readFileSync",
+          "imported": "readFileSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "join",
+          "imported": "join",
+          "from": "node:path"
+        },
+        {
+          "local": "createPublicClient",
+          "imported": "createPublicClient",
+          "from": "viem"
+        },
+        {
+          "local": "http",
+          "imported": "http",
+          "from": "viem"
+        },
+        {
+          "local": "parseAbi",
+          "imported": "parseAbi",
+          "from": "viem"
+        },
+        {
+          "local": "parseAbiItem",
+          "imported": "parseAbiItem",
+          "from": "viem"
+        },
+        {
+          "local": "Address",
+          "imported": "Address",
+          "from": "viem"
+        },
+        {
+          "local": "arbitrum",
+          "imported": "arbitrum",
+          "from": "viem/chains"
+        },
+        {
+          "local": "base",
+          "imported": "base",
+          "from": "viem/chains"
+        },
+        {
+          "local": "mainnet",
+          "imported": "mainnet",
+          "from": "viem/chains"
+        },
+        {
+          "local": "evmScoutTargets",
+          "imported": "evmScoutTargets",
+          "from": "../src/scout-targets.mjs"
+        },
+        {
+          "local": "requireConfirmed",
+          "imported": "requireConfirmed",
+          "from": "../src/scout-targets.mjs"
+        },
+        {
+          "local": "formatLosAngelesTime",
+          "imported": "formatLosAngelesTime",
+          "from": "../src/health-exact.js"
+        },
+        {
+          "local": "formatScaled",
+          "imported": "formatScaled",
+          "from": "../src/health-exact.js"
+        },
+        {
+          "local": "getRows",
+          "imported": "getRows",
+          "from": "../src/supabase.js"
+        },
+        {
+          "local": "postRows",
+          "imported": "postRows",
+          "from": "../src/supabase.js"
+        },
+        {
+          "local": "SupabaseConfig",
+          "imported": "SupabaseConfig",
+          "from": "../src/supabase.js"
+        },
+        {
+          "local": "buildPrediction",
+          "imported": "buildPrediction",
+          "from": "../src/liquidation-oracle.js"
+        },
+        {
+          "local": "crossedBelowOne",
+          "imported": "crossedBelowOne",
+          "from": "../src/liquidation-oracle.js"
+        },
+        {
+          "local": "DEFAULT_ORACLE_RULE",
+          "imported": "DEFAULT_ORACLE_RULE",
+          "from": "../src/liquidation-oracle.js"
+        },
+        {
+          "local": "deriveRuleWithFeedback",
+          "imported": "deriveRuleWithFeedback",
+          "from": "../src/liquidation-oracle.js"
+        },
+        {
+          "local": "missReasonForDrop",
+          "imported": "missReasonForDrop",
+          "from": "../src/liquidation-oracle.js"
+        },
+        {
+          "local": "scoreDrop",
+          "imported": "scoreDrop",
+          "from": "../src/liquidation-oracle.js"
+        },
+        {
+          "local": "summarizeAccuracy",
+          "imported": "summarizeAccuracy",
+          "from": "../src/liquidation-oracle.js"
+        },
+        {
+          "local": "OracleRule",
+          "imported": "OracleRule",
+          "from": "../src/liquidation-oracle.js"
+        },
+        {
+          "local": "OracleSample",
+          "imported": "OracleSample",
+          "from": "../src/liquidation-oracle.js"
+        },
+        {
+          "local": "PredictionRecord",
+          "imported": "PredictionRecord",
+          "from": "../src/liquidation-oracle.js"
+        },
+        {
+          "local": "ScoreRow",
+          "imported": "ScoreRow",
+          "from": "../src/liquidation-oracle.js"
+        },
+        {
+          "local": "ScoredPrediction",
+          "imported": "ScoredPrediction",
+          "from": "../src/liquidation-oracle.js"
+        },
+        {
+          "local": "applyIndicatorFeedback",
+          "imported": "applyIndicatorFeedback",
+          "from": "../src/liquidation-indicators.js"
+        },
+        {
+          "local": "computeChainIndicators",
+          "imported": "computeChainIndicators",
+          "from": "../src/liquidation-indicators.js"
+        },
+        {
+          "local": "indicatorSummaryText",
+          "imported": "indicatorSummaryText",
+          "from": "../src/liquidation-indicators.js"
+        },
+        {
+          "local": "ChainIndicators",
+          "imported": "ChainIndicators",
+          "from": "../src/liquidation-indicators.js"
+        },
+        {
+          "local": "LiquidationEventInput",
+          "imported": "LiquidationEventInput",
+          "from": "../src/liquidation-indicators.js"
+        }
+      ],
+      "functions": [
+        {
+          "module": "scripts/liquidation-oracle.ts",
+          "name": "dangerListText",
+          "line": 747,
+          "params": [
+            {
+              "name": "outcomes",
+              "type": "readonly Pick<ChainOutcome, 'chain' | 'danger'>[]",
+              "optional": false
+            }
+          ],
+          "returns": "string",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "join",
+            "map",
+            "reduce"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        }
+      ]
     },
     {
       "path": "scripts/live-analysis.ts",
