@@ -1133,4 +1133,19 @@ describe('the installed keeper command', () => {
     const boot = readFileSync('deploy/termux/install-boot.sh', 'utf8');
     assert.match(boot, /pm2 resurrect/);
   });
+
+  it('keeps --restart-delay and --cwd as PM2 options on the oracle line', () => {
+    const script = 'deploy/termux/install-autostart.sh';
+    const body = readFileSync(script, 'utf8');
+    const line = body.split('\n').find((row) => row.includes('ORACLE_NAME') && row.includes('pm2 start'));
+    assert.ok(line !== undefined, 'the oracle PM2 start line must exist');
+    const parts = line.split(' -- ');
+    const pm2Part = parts[0] ?? '';
+    assert.match(pm2Part, /--restart-delay\s+10000/, '--restart-delay must be a PM2 option before --');
+    assert.match(pm2Part, /--cwd\s+"\$ROOT"/, '--cwd must be a PM2 option before --');
+    const scriptPart = parts.slice(1).join(' -- ');
+    assert.doesNotMatch(scriptPart, /--restart-delay/, '--restart-delay must not be passed to the oracle script');
+    assert.doesNotMatch(scriptPart, /--cwd/, '--cwd must not be passed to the oracle script');
+    assert.match(scriptPart, /--loop/, 'the oracle loop flag must still be passed to the script');
+  });
 });

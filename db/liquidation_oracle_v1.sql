@@ -74,6 +74,9 @@ create table if not exists keeper.liquidation_drops (
   health          numeric(30, 18),
   debt_usd        numeric(38, 8),
   previous_health numeric(30, 18),
+  collateral_asset text,
+  debt_asset       text,
+  liquidator       text,
   source          text not null,
   created_at      timestamptz not null default now()
 );
@@ -121,3 +124,40 @@ comment on table keeper.liquidation_scorecard is
   'Durable scorecard: each drop matched to the latest earlier prediction and scored HIT, EARLY, LATE or MISS with the miss reason. Survives restarts and local state loss.';
 comment on table keeper.liquidation_oracle_cursor is
   'Last LiquidationCall block scanned per chain so a restart resumes without a gap.';
+
+create table if not exists keeper.liquidation_indicators (
+  id                    bigserial primary key,
+  chain                 text not null,
+  computed_at           timestamptz not null,
+  window_from_block     bigint,
+  window_to_block       bigint,
+  window_from_ms        bigint,
+  window_to_ms          bigint,
+  total_liquidations    integer not null default 0,
+  distinct_accounts     integer not null default 0,
+  distinct_liquidators  integer not null default 0,
+  collateral_assets     jsonb not null default '[]'::jsonb,
+  debt_assets           jsonb not null default '[]'::jsonb,
+  hour_distribution     jsonb not null default '[]'::jsonb,
+  adjustments           jsonb not null default '[]'::jsonb,
+  rule_version          text not null,
+  source                text not null,
+  created_at            timestamptz not null default now()
+);
+
+create index if not exists liquidation_indicators_chain_idx
+  on keeper.liquidation_indicators (chain, computed_at desc);
+
+create table if not exists keeper.liquidation_backfill_cursor (
+  chain       text primary key,
+  chain_id    integer not null,
+  from_block  bigint not null,
+  to_block    bigint not null,
+  status      text not null,
+  updated_at  timestamptz not null default now()
+);
+
+comment on table keeper.liquidation_indicators is
+  'Per-chain liquidation indicators (counts, account/liquidator mixes, asset mixes, hour distribution) computed from keeper.liquidation_drops; feeds the prediction rule.';
+comment on table keeper.liquidation_backfill_cursor is
+  'Last historical block range scanned by scripts/backfill-liquidations.ts per chain.';

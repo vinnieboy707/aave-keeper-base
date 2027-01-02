@@ -41,9 +41,11 @@ Defined in `db/liquidation_oracle_v1.sql` and created in Supabase project
 | --- | --- |
 | `keeper.liquidation_reads` | chain, account, block, read time PT, health, debt, collateral, failed |
 | `keeper.liquidation_predictions` | chain, account, block, time PT, health, debt, mixes, trend, estimated drop time, confidence, rule |
-| `keeper.liquidation_drops` | chain, account, block, time PT, event key, kind, health, tx, log index |
+| `keeper.liquidation_drops` | chain, account, block, time PT, event key, kind, health, tx, log index, collateral/debt asset, liquidator |
 | `keeper.liquidation_scorecard` | drop id, prediction id, score, predicted and actual drop time, lead hours, miss reason |
 | `keeper.liquidation_oracle_cursor` | chain, last scanned block, updated time |
+| `keeper.liquidation_indicators` | chain, computed time, window, counts, account/liquidator mixes, asset mixes, hour distribution, adjustments, rule |
+| `keeper.liquidation_backfill_cursor` | chain, scanned block range, status, updated time |
 
 All writes go through `service_role` with the `keeper` profile; there is no
 local scorecard file.
@@ -111,6 +113,19 @@ It cycles the three chains every 60 seconds by default
 not stop the loop. `npm run liquidations:oracle` runs one pass and exits 1 if
 any chain is degraded. `npm run liquidations:oracle -- --report` prints the
 accuracy report from Supabase without chain reads.
+
+Historical drops are backfilled with `npm run liquidations:backfill`
+(`--chain`, `--days`, `--from-block`, `--to-block`); it scans `LiquidationCall`
+logs, writes `liquidated` drop rows with block and PT time, scores every
+unscored drop, and stores per-chain indicators in
+`keeper.liquidation_indicators`. Re-running is safe: `event_key` is unique.
+
+Per-chain indicators (counts, account and liquidator mixes, collateral and debt
+asset mixes, hour-of-day distribution) are recomputed on every oracle run and
+stored in `keeper.liquidation_indicators`. They feed back into the prediction
+rule through `src/liquidation-indicators.ts`: a high liquidation count widens
+the danger zone, a dense window lowers the fall floor, and ten or more
+drops lengthen the history window. Each change is named in the rule version.
 
 On a systemd host, enable `deploy/systemd/aave-keeper-liquidation-oracle.service`
 (`Restart=always`, `StartLimitIntervalSec=0`). On the phone,

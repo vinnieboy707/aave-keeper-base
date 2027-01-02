@@ -40,6 +40,13 @@ import {
   type ScoreRow,
   type ScoredPrediction,
 } from '../src/liquidation-oracle.js';
+import {
+  applyIndicatorFeedback,
+  computeChainIndicators,
+  indicatorSummaryText,
+  type ChainIndicators,
+  type LiquidationEventInput,
+} from '../src/liquidation-indicators.js';
 
 const LIQUIDATION_EVENT = parseAbiItem(
   'event LiquidationCall(address indexed collateralAsset, address indexed debtAsset, address indexed user, uint256 debtToCover, uint256 liquidatedCollateralAmount, address liquidator, bool receiveAToken)',
@@ -127,6 +134,7 @@ interface ChainOutcome {
   predictions: number;
   drops: number;
   scored: number;
+  indicators: ChainIndicators | null;
   error: string | null;
 }
 
@@ -295,6 +303,9 @@ interface DbDropRow {
   occurred_at: string;
   time_pt: string;
   previous_health: string | number | null;
+  collateral_asset: string | null;
+  debt_asset: string | null;
+  liquidator: string | null;
 }
 
 interface DbScoreRow {
@@ -304,7 +315,7 @@ interface DbScoreRow {
 }
 
 function newOutcome(chain: string): ChainOutcome {
-  return { chain, ok: true, checked: 0, read: 0, failed: 0, danger: 0, predictions: 0, drops: 0, scored: 0, error: null };
+  return { chain, ok: true, checked: 0, read: 0, failed: 0, danger: 0, predictions: 0, drops: 0, scored: 0, indicators: null, error: null };
 }
 
 async function runChain(cfg: SupabaseConfig, spec: ChainSpec, cachedRule: OracleRule, failures: Failure[]): Promise<ChainOutcome> {
@@ -684,6 +695,50 @@ async function runChain(cfg: SupabaseConfig, spec: ChainSpec, cachedRule: Oracle
     }
     outcome.scored = await insert(cfg, 'liquidation_scorecard', scoreRows);
   }
+  // 9. Per-chain indicators from every recorded drop, stored durably and reported.
+  try {
+    const indicatorEvents: LiquidationEventInput[] = allDrops.map((drop) => ({
+      chain: drop.chain,
+      account: drop.account,
+      block: Number(drop.block),
+      occurredAtMs: Date.parse(drop.occurred_at),
+      collateralAsset: drop.collateral_asset,
+      debtAsset: drop.debt_asset,
+      liquidator: drop.liquidator,
+      receiveAToken: null,
+    }));
+    const blocks = allDrops.map((drop) => Number(drop.block)).filter((value) => Number.isFinite(value));
+    const ms = allDrops.map((drop) => Date.parse(drop.occurred_at)).filter((value) => Number.isFinite(value));
+    const indicators = computeChainIndicators(spec.name, indicatorEvents, {
+      fromBlock: blocks.length > 0 ? Math.min(...blocks) : null,
+      toBlock: blocks.length > 0 ? Math.max(...blocks) : null,
+      fromMs: ms.length > 0 ? Math.min(...ms) : null,
+      toMs: ms.length > 0 ? Math.max(...ms) : null,
+    });
+    outcome.indicators = indicators;
+    await insert(cfg, 'liquidation_indicators', [
+      {
+        chain: indicators.chain,
+        computed_at: iso(readAtMs),
+        window_from_block: indicators.windowFromBlock,
+        window_to_block: indicators.windowToBlock,
+        window_from_ms: indicators.windowFromMs,
+        window_to_ms: indicators.windowToMs,
+        total_liquidations: indicators.totalLiquidations,
+        distinct_accounts: indicators.distinctAccounts,
+        distinct_liquidators: indicators.distinctLiquidators,
+        collateral_assets: indicators.collateralAssets,
+        debt_assets: indicators.debtAssets,
+        hour_distribution: indicators.hourDistribution,
+        adjustments: [],
+        rule_version: cachedRule.version,
+        source: 'scripts/liquidation-oracle.ts',
+      },
+    ]);
+    console.log(`liquidation-oracle indicators: ${indicatorSummaryText(indicators)}`);
+  } catch (error) {
+    console.error(`liquidation-oracle ${spec.name} indicators FAILED: ${firstLine(error)}`);
+  }
   if (outcome.failed > 0) outcome.ok = false;
   if (insertedPredictions !== predictions.length) outcome.ok = false;
   return outcome;
@@ -720,6 +775,10 @@ function printReport(
       `liquidation-oracle ${item.chain}: ${item.ok ? 'OK' : 'FAILED'} checked=${item.checked} read=${item.read} failed=${item.failed} danger=${item.danger} predictions=${item.predictions} drops=${item.drops} scored=${item.scored}${item.error === null ? '' : ` error=${item.error}`}`,
     );
   }
+  const indicatorLines = outcomes
+    .map((item) => (item.indicators === null ? null : `liquidation-oracle chain_indicators: ${indicatorSummaryText(item.indicators)}`))
+    .filter((line): line is string => line !== null);
+  for (const line of indicatorLines) console.log(line);
   if (failures.length > 0) {
     console.log(`liquidation-oracle failed reads: ${failures.length} (first: ${failures[0]?.chain}/${failures[0]?.account ?? 'chain'} ${failures[0]?.error ?? ''})`);
   }
@@ -729,12 +788,68 @@ async function scorecardRows(cfg: SupabaseConfig): Promise<DbScoreRow[]> {
   return readTable<DbScoreRow>(cfg, `liquidation_scorecard?select=drop_key,score,miss_reason&order=id.asc&limit=${READ_LIMIT}`);
 }
 
+async function loadIndicators(cfg: SupabaseConfig, chains: readonly string[]): Promise<Map<string, ChainIndicators>> {
+  const result = new Map<string, ChainIndicators>();
+  for (const chain of chains) {
+    const drops = await readTable<DbDropRow>(
+      cfg,
+      `liquidation_drops?select=event_key,chain,account,kind,block,occurred_at,collateral_asset,debt_asset,liquidator&chain=eq.${chain}&order=block.asc&limit=${READ_LIMIT}`,
+    );
+    const events: LiquidationEventInput[] = drops.map((drop) => ({
+      chain: drop.chain,
+      account: drop.account,
+      block: Number(drop.block),
+      occurredAtMs: Date.parse(drop.occurred_at),
+      collateralAsset: drop.collateral_asset,
+      debtAsset: drop.debt_asset,
+      liquidator: drop.liquidator,
+      receiveAToken: null,
+    }));
+    const blocks = drops.map((drop) => Number(drop.block)).filter((value) => Number.isFinite(value));
+    const ms = drops.map((drop) => Date.parse(drop.occurred_at)).filter((value) => Number.isFinite(value));
+    const indicators = computeChainIndicators(chain, events, {
+      fromBlock: blocks.length > 0 ? Math.min(...blocks) : null,
+      toBlock: blocks.length > 0 ? Math.max(...blocks) : null,
+      fromMs: ms.length > 0 ? Math.min(...ms) : null,
+      toMs: ms.length > 0 ? Math.max(...ms) : null,
+    });
+    result.set(chain, indicators);
+  }
+  return result;
+}
+
 async function runOnce(cfg: SupabaseConfig, chainFilter: string | null, reportOnly: boolean): Promise<number> {
   const priorScores = await scorecardRows(cfg);
-  const { rule, feedback } = deriveRuleWithFeedback(
+  const missFeedback = deriveRuleWithFeedback(
     priorScores.map((row) => ({ score: row.score, missReason: row.miss_reason })),
     DEFAULT_ORACLE_RULE,
   );
+  const chainNames = CHAINS.filter((spec) => chainFilter === null || spec.name === chainFilter).map((spec) => spec.name);
+  const indicatorsByChain = await loadIndicators(cfg, chainNames);
+  // Apply indicators on top of the miss-feedback rule, per chain aggregate (use the first chain's indicators for a shared rule; keep separate adjustments named).
+  let rule = missFeedback.rule;
+  const indicatorAdjustments: string[] = [];
+  for (const chain of chainNames) {
+    const indicators = indicatorsByChain.get(chain);
+    if (indicators === undefined) continue;
+    const adjusted = applyIndicatorFeedback(indicators, rule);
+    // Only widen, never narrow, across chains.
+    rule = {
+      ...rule,
+      dangerZone: Math.max(rule.dangerZone, adjusted.rule.dangerZone),
+      minFallPerHour: Math.min(rule.minFallPerHour, adjusted.rule.minFallPerHour),
+      maxHistoryHours: Math.max(rule.maxHistoryHours, adjusted.rule.maxHistoryHours),
+    };
+    indicatorAdjustments.push(...adjusted.feedback.adjustments.map((a) => `${chain}:${a}`));
+  }
+  rule = {
+    ...rule,
+    version:
+      indicatorAdjustments.length === 0
+        ? missFeedback.rule.version
+        : `${missFeedback.rule.version}+indicators(${indicatorAdjustments.join(',')})`,
+  };
+  const feedback = missFeedback.feedback;
   const outcomes: ChainOutcome[] = [];
   const failures: Failure[] = [];
   if (!reportOnly) {
@@ -790,7 +905,7 @@ async function runOnce(cfg: SupabaseConfig, chainFilter: string | null, reportOn
       ruleVersion: row.rule_version,
     })),
   );
-  printReport(outcomes, fullAccuracy, rule, feedback.adjustments, failures);
+  printReport(outcomes, fullAccuracy, rule, [...feedback.adjustments, ...indicatorAdjustments], failures);
   if (reportOnly) return 0;
   return outcomes.every((item) => item.ok) ? 0 : 1;
 }
