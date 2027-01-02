@@ -651,7 +651,7 @@ function checkSecretsAndKeys(root: string, checks: Checks, extra: string[]): voi
   const requiredMissing = required.filter((name) => (process.env[name] ?? '').trim() === '');
   const keyNames = [
     'ETHERSCAN_API_KEY', 'PRIVATE_KEY', 'KEYSTORE_FILE', 'GITHUB_TOKEN', 'SUPABASE_URL', 'SUPABASE_SECRET_KEY',
-    'SUPABASE_SERVICE_ROLE_KEY', 'ONEINCH_API', 'UNISWAP_API_KEY', 'ALERT_NTFY_URL', 'ALERT_NTFY_TOPIC', 'ALERT_WEBHOOK_URL',
+    'SUPABASE_SERVICE_PRIVATE', 'SUPABASE_SERVICE_ROLE_KEY', 'ONEINCH_API', 'UNISWAP_API_KEY', 'ALERT_NTFY_URL', 'ALERT_NTFY_TOPIC', 'ALERT_WEBHOOK_URL',
     'TELEGRAM_BOT_TOKEN', 'TELEGRAM_CHAT_ID', 'OPENROUTER_API_KEY', 'GROQ_API_KEY', 'GEMINI_API_KEY', 'CLOUDFLARE_API_TOKEN',
     'CLOUDFLARE_ACCOUNT_ID', 'COINMARKETCAP_API_KEY', 'CRYPTOCOMPARE_API_KEY', 'KEEPER_WEBHOOK_URL', 'KEEPER_WEBHOOK_TOKEN',
     'BRAIN_TOKEN', 'SOL_RPC',
@@ -676,7 +676,7 @@ async function checkSolomonRollup(checks: Checks, extra: string[]): Promise<void
   const readAt = dualTime(now).losAngeles;
   const since = new Date(now.getTime() - 24 * 3600 * 1000).toISOString();
   const hasUrl = ['SUPABASE_URL', 'NEXT_PUBLIC_SUPABASE_URL'].some((name) => (process.env[name] ?? '').trim() !== '');
-  const hasKey = ['SUPABASE_SECRET_KEY', 'SERVICE_ROLE_KEY', 'SUPABASE_SERVICE_ROLE_KEY', 'SUPABASE_SERVICE_KEY', 'SUPABASE_KEY'].some((name) => (process.env[name] ?? '').trim() !== '');
+  const hasKey = ['SUPABASE_SECRET_KEY', 'SUPABASE_SERVICE_PRIVATE', 'SERVICE_ROLE_KEY', 'SUPABASE_SERVICE_ROLE_KEY', 'SUPABASE_SERVICE_KEY', 'SUPABASE_KEY'].some((name) => (process.env[name] ?? '').trim() !== '');
   if (!hasUrl || !hasKey) {
     const reason = !hasUrl ? 'SUPABASE_URL is not set' : 'a Supabase key (SUPABASE_SECRET_KEY or SUPABASE_SERVICE_ROLE_KEY) is not set';
     checks.fail('solomon error rollup', `FAILED ${reason}; public.error_log could not be read at ${readAt}`);

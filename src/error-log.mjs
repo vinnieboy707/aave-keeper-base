@@ -29,7 +29,7 @@ export const ERROR_COLUMNS = Object.freeze([
 ]);
 
 const URL_NAMES = ['SUPABASE_URL', 'NEXT_PUBLIC_SUPABASE_URL'];
-const KEY_NAMES = ['SUPABASE_SECRET_KEY', 'SERVICE_ROLE_KEY', 'SUPABASE_SERVICE_ROLE_KEY', 'SUPABASE_SERVICE_KEY', 'SUPABASE_KEY'];
+const KEY_NAMES = ['SUPABASE_SECRET_KEY', 'SUPABASE_SERVICE_PRIVATE', 'SERVICE_ROLE_KEY', 'SUPABASE_SERVICE_ROLE_KEY', 'SUPABASE_SERVICE_KEY', 'SUPABASE_KEY'];
 const SECRET_KEYS = /private[_-]?key|seed|mnemonic|signed[_-]?tx|raw[_-]?transaction|secret|token/i;
 const PLAIN = /^[a-z][a-z0-9_-]{0,62}$/;
 

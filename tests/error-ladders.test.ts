@@ -139,6 +139,16 @@ describe('one error path schema', () => {
     assert.equal(badSince.ok, false);
     assert.match(badSince.ok ? '' : badSince.reason, /bad-since/);
   });
+
+  it('reads errors when the Supabase key is named SUPABASE_SERVICE_PRIVATE', async () => {
+    const env = { SUPABASE_URL: 'https://example.supabase.co', SUPABASE_SERVICE_PRIVATE: 'private-key-name-only' };
+    const read = await readErrorsSince('2026-12-22T01:00:00Z', {
+      env,
+      fetchImpl: async () => ({ status: 200, text: async () => '[]' }),
+    });
+    assert.equal(read.ok, true, read.ok ? '' : read.reason);
+    if (read.ok) assert.equal(read.table, 'error_log');
+  });
 });
 
 describe('shared ladder vocabulary', () => {

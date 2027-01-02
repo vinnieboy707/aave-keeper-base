@@ -6506,6 +6506,28 @@
         "at": "2027-01-02T12:14:22Z",
         "expires": "2027-01-02T16:14:22Z"
       }
+    },
+    {
+      "id": "daily-ops-for-2027-01-02-california-date",
+      "title": "Daily ops for 2027-01-02 (California date)",
+      "state": "open",
+      "opened": "2027-01-02T13:31:58Z",
+      "next": "Chenzo starts the keeper so state/keeper.lock, heartbeat and logs exist; runs daily:audit, daily:profit-scan and daily:reconcile for 2027-01-02.",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2027-01-02T13:32:18Z",
+          "note": "freebuff: Ran npm run daily:ops for 2027-01-02 Pacific, wrote reports/daily-ops-2027-01-02.md, and added SUPABASE_SERVICE_PRIVATE to the error-log key names and the Solomon roll-up check with a regression test."
+        }
+      ],
+      "claim": {
+        "agent": "freebuff",
+        "device": "freebuff-cloud",
+        "branch": "freebuff/e28858df085837b27b42784e",
+        "at": "2027-01-02T13:32:18Z",
+        "expires": "2027-01-02T17:32:18Z"
+      }
     }
   ]
 }
