@@ -58,7 +58,11 @@ export interface Policy {
   minHealthFactor: number;
   /** Reject if the configured slippage assumption exceeds this. */
   maxSlippageBps: number;
-  /** Reject a collateral whose liquidation bonus is thinner than this. */
+  /**
+   * Removed bonus floor (loose-profit rule, Chenzo, 2027-01-02). Must be 0:
+   * no minimum bonus may refuse a trade whose net after gas and swap cost is
+   * above zero. Any positive value is refused at policy load.
+   */
   minBonusBps: number;
   /** Reject a trade whose estimated gas cost, in USD, exceeds this. */
   maxGasUsd: number;
@@ -227,6 +231,13 @@ export function loadPolicy(file = process.env.POLICY_FILE ?? 'policy.json'): Pol
       'policy.minProfitOverGasUsd must be 0 (MIN_PROFIT_OVER_GAS_USD must be 0 or unset); a profit floor above zero is refused',
     );
   }
+  // Loose-profit rule (Chenzo, 2027-01-02), a trade that nets above zero is
+  // taken, so no bonus floor may refuse it. policy.minBonusBps must be 0.
+  if (policy.minBonusBps !== 0) {
+    throw new Error(
+      'policy.minBonusBps must be 0; the loose-profit rule refuses a bonus floor that would stop a trade netting above zero',
+    );
+  }
 
   if (policy.maxDebtToCoverUsd > policy.maxDailyRepayUsd) {
     throw new Error('policy.maxDebtToCoverUsd cannot exceed policy.maxDailyRepayUsd');
@@ -380,13 +391,8 @@ export function evaluate(policy: Policy, opp: Opportunity, state: PolicyState, c
     };
   }
 
-  if (opp.bonusBps < policy.minBonusBps) {
-    return {
-      allowed: false,
-      rule: 'minBonusBps',
-      reason: `bonus ${opp.bonusBps} bps below policy.minBonusBps ${policy.minBonusBps}`,
-    };
-  }
+  // Loose-profit rule (Chenzo, 2027-01-02), no bonus floor. A trade whose net
+  // after gas and swap cost is above zero is taken whatever its bonus is.
 
   if (opp.gasUsd > policy.maxGasUsd) {
     return {

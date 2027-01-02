@@ -110,13 +110,13 @@ test('check 4 flash funding required: false fails the row', () => {
   assert.equal(policyLimitRows(GOOD_POLICY).find((entry) => entry.name === 'flash funding required')?.ok, true);
 });
 
-test('check 5 bonus floor set: zero fails and a positive floor passes', () => {
+test('check 5 bonus floor set: the loose-profit rule passes only with no bonus floor', () => {
   const row = policyLimitRows({ ...GOOD_POLICY, minBonusBps: 0 }).find((entry) => entry.name === 'bonus floor set');
   assert.ok(row !== undefined);
-  assert.equal(row.ok, false);
-  assert.equal(row.detail, '0 bps');
-  const good = policyLimitRows({ ...GOOD_POLICY, minBonusBps: 1 }).find((entry) => entry.name === 'bonus floor set');
-  assert.equal(good?.ok, true);
+  assert.equal(row.ok, true);
+  assert.match(row.detail, /0 bps \(no bonus floor/);
+  const bad = policyLimitRows({ ...GOOD_POLICY, minBonusBps: 1 }).find((entry) => entry.name === 'bonus floor set');
+  assert.equal(bad?.ok, false);
 });
 
 test('check 6 gas ceiling set: zero fails and a positive ceiling passes', () => {

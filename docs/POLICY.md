@@ -17,7 +17,7 @@ defaults silently — a policy file that cannot be fully parsed is fatal.
 | `maxHealthFactor` | Only act at or below this health factor; above 1.00 the position is not liquidatable yet | `1` |
 | `minHealthFactor` | Below this, the reading is treated as bad data | `0.5` |
 | `maxSlippageBps` | Cap on the configured slippage assumption | `100` |
-| `minBonusBps` | Refuse collateral whose liquidation bonus is thinner | `300` |
+| `minBonusBps` | Removed bonus floor (loose-profit rule, Chenzo 2027-01-02). Must be 0; no bonus floor may refuse a trade netting above zero | `0` |
 | `maxGasUsd` | Refuse a trade whose gas cost exceeds this many USD | `300` |
 | `tipShareBps` | Starting share of the profit headroom spent on the tip | `2000` |
 | `maxTipShareBps` | Ceiling on that share after escalation | `8000` |
@@ -176,7 +176,7 @@ above observed liquidation gas, and the dollar profit floor should do the filter
 
 ## Collateral bonus order (Chenzo, 2026-12-23)
 
-Chenzo's rule: no profit floor, and the liquidation bonus must be as high as possible, upward of 10% where available. When a borrower has more than one collateral, `assess` in `src/market.ts` reads each reserve's live liquidation bonus from `getReserveConfigurationData`, prices every debt/collateral pair through swap cost, gas, the existing floor and every safety gate and cap, then picks the highest bonus that still clears those costs (`rankByBonus`, bonus first, net as tie-break). The keeper's `actOn` sorts its viable targets with the same `rankByBonus`. The configured `minBonusBps` (300), `maxSlippageBps`, `maxGasUsd`, close factor, measured ticket, hard cap and lender capacity are unchanged; `minProfitOverGasUsd` is 0 and only active unfrozen collateral is ranked (m321).
+Chenzo's rule: no profit floor, and the liquidation bonus must be as high as possible, upward of 10% where available. When a borrower has more than one collateral, `assess` in `src/market.ts` reads each reserve's live liquidation bonus from `getReserveConfigurationData`, prices every debt/collateral pair through swap cost, gas, the existing floor and every safety gate and cap, then picks the highest bonus that still clears those costs (`rankByBonus`, bonus first, net as tie-break). The keeper's `actOn` sorts its viable targets with the same `rankByBonus`. The configured `minBonusBps` is `0` (no bonus floor; see the loose-profit rule below), while `maxSlippageBps`, `maxGasUsd`, close factor, hard cap and lender capacity are unchanged; `minProfitOverGasUsd` is 0 and only active unfrozen collateral is ranked (m321).
 
 A thin pool must not win on a big bonus. The measured-depth rule trusts a trade up to `DEPTH_SHARE_BPS` (5,000 = 50%) of the route's exit side. When a pool sits between the ticket and twice the ticket, the sizer raises the ceiling to the ticket, so the trade takes more than that safe share. `excessDepthImpactBps` in `src/sizing.ts` charges the excess share in bps of the trade as price impact; `sizeTrade` subtracts it from the bonus, so a trade of 83% of the pool on a 50% safe share pays 3,333 bps of impact and a 10% bonus is refused. A pool whose trade is inside the safe share pays no extra impact, and the cbETH 10,000 ticket in a 19,445 pool (51%) still clears its 7.50% bonus.
 
@@ -195,15 +195,38 @@ code font is the exact value of `decision.rule` for that refusal:
 6. `debtAssetNotAllowed`, then `collateralNotAllowed` — the two allowlists.
 7. `minHealthFactor` — the reading is more likely broken data than a market.
 8. `maxHealthFactor` — not liquidatable yet.
-9. `minBonusBps` — the bonus is thinner than the floor.
-10. `maxGasUsd` — the estimated gas for this trade is too high.
-11. `maxDebtToCoverUsd` — this repayment is larger than one send may be.
-12. `maxDailyRepayUsd` — the day's repay budget would be exceeded.
-13. `maxDailyGasUsd` — the day's gas budget would be exceeded.
-14. `minProfitOverGasUsd` — net after gas and swap cost is zero or below (the floor above zero is removed; the rule code stays).
-15. `maxGasPriceGwei` — the chain is too expensive right now.
-16. `maxSlippageBps` — the slippage assumption is wider than the cap.
-17. `cooldownMs` — too soon after the last send.
+9. `maxGasUsd` — the estimated gas for this trade is too high.
+10. `maxDebtToCoverUsd` — this repayment is larger than one send may be.
+11. `maxDailyRepayUsd` — the day's repay budget would be exceeded.
+12. `maxDailyGasUsd` — the day's gas budget would be exceeded.
+13. `minProfitOverGasUsd` — net after gas and swap cost is zero or below (the floor above zero is removed; the rule code stays).
+14. `maxGasPriceGwei` — the chain is too expensive right now.
+15. `maxSlippageBps` — the slippage assumption is wider than the cap.
+16. `cooldownMs` — too soon after the last send.
+
+There is no `minBonusBps` refusal in `evaluate()` (loose-profit rule, Chenzo,
+2027-01-02): a positive `minBonusBps` is refused at policy load instead.
+
+## Loose-profit rule (Chenzo, 2027-01-02)
+
+Chenzo: "Any trade that nets above zero is taken. Small wins count." Every gate,
+threshold or minimum size that stopped a send while the net after gas and swap
+cost was still above zero is removed:
+
+- `policy.minBonusBps` is `0`. Any positive value is refused at policy load
+  (`policy.minBonusBps must be 0`), and `evaluate()` no longer refuses on the
+  bonus size. A thin-bonus trade with net above zero is taken.
+- `sizeTrade()` in `src/sizing.ts` no longer refuses a size below the measured
+  ticket. A size below the ticket is taken whenever its net is above zero; the
+  zero-line check still refuses net zero or below. A missing ticket (`ticketUsd`
+  0, no measurement) is still refused.
+- The on-chain `minProfitBps` is 1 bps (owner set on Base and Arbitrum). It is
+  the lowest non-zero value; only an owner call can lower it to 0.
+
+The safety locks stay: gas floor, per-trade and daily wallet caps, gas price
+ceiling, fresh quote per attempt, same-transaction repayment, sanctions and
+allowlists, and the zero line (`netUsd > 0`). Readiness row 5 (`bonus floor
+set`) passes when `minBonusBps` is 0.
 
 Three checks run outside `evaluate()`, because each needs a live read at send time
 or a signature:

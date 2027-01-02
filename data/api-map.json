@@ -28706,8 +28706,8 @@
     },
     {
       "path": "src/market.ts",
-      "sha256": "85cc2714c5cae15b22d2ba17157bf44bdb8dbcfe45a49bafbf8a4cfb43b0625d",
-      "lines": 1966,
+      "sha256": "55dddb5947056b80f7775c551b678d306fa0494c1bb9ca8b02bd24de80cdf184",
+      "lines": 1967,
       "imports": [
         {
           "local": "decodeFunctionResult",
@@ -35624,8 +35624,8 @@
     },
     {
       "path": "src/policy.ts",
-      "sha256": "ef05be72ef5d179f8ce0b6ea625d29f693bd89481cf2e994bbf8eee15e0cfa5e",
-      "lines": 722,
+      "sha256": "02226f030ee7fe5d931015108023e3b63f12fefa0efc62513940179fa223027f",
+      "lines": 728,
       "imports": [
         {
           "local": "createHash",
@@ -35712,7 +35712,7 @@
         {
           "module": "src/policy.ts",
           "name": "utcDay",
-          "line": 137,
+          "line": 141,
           "params": [
             {
               "name": "now",
@@ -35738,7 +35738,7 @@
         {
           "module": "src/policy.ts",
           "name": "loadPolicy",
-          "line": 162,
+          "line": 166,
           "params": [
             {
               "name": "file",
@@ -35774,6 +35774,7 @@
             "policy.maxDebtToCoverUsd cannot exceed policy.maxDailyRepayUsd",
             "policy.maxPriorityFeeGwei cannot exceed policy.maxGasPriceGwei",
             "policy.maxTipShareBps cannot exceed 10000 (100% of the profit headroom)",
+            "policy.minBonusBps must be 0; the loose-profit rule refuses a bonus floor that would stop a trade netting above zero",
             "policy.minHealthFactor cannot exceed policy.maxHealthFactor (that band would refuse every position)",
             "policy.minProfitOverGasUsd must be 0 (MIN_PROFIT_OVER_GAS_USD must be 0 or unset); a profit floor above zero is refused",
             "policy.tipShareBps cannot exceed policy.maxTipShareBps"
@@ -35801,7 +35802,7 @@
         {
           "module": "src/policy.ts",
           "name": "policyDigest",
-          "line": 260,
+          "line": 271,
           "params": [
             {
               "name": "policy",
@@ -35834,7 +35835,7 @@
         {
           "module": "src/policy.ts",
           "name": "freshState",
-          "line": 264,
+          "line": 275,
           "params": [
             {
               "name": "now",
@@ -35873,7 +35874,7 @@
         {
           "module": "src/policy.ts",
           "name": "loadState",
-          "line": 276,
+          "line": 287,
           "params": [
             {
               "name": "file",
@@ -35924,7 +35925,7 @@
         {
           "module": "src/policy.ts",
           "name": "saveState",
-          "line": 296,
+          "line": 307,
           "params": [
             {
               "name": "state",
@@ -35962,7 +35963,7 @@
         {
           "module": "src/policy.ts",
           "name": "evaluate",
-          "line": 307,
+          "line": 318,
           "params": [
             {
               "name": "policy",
@@ -36025,7 +36026,7 @@
         {
           "module": "src/policy.ts",
           "name": "recordSend",
-          "line": 465,
+          "line": 471,
           "params": [
             {
               "name": "state",
@@ -36070,7 +36071,7 @@
         {
           "module": "src/policy.ts",
           "name": "recordSuccess",
-          "line": 474,
+          "line": 480,
           "params": [
             {
               "name": "state",
@@ -36101,7 +36102,7 @@
         {
           "module": "src/policy.ts",
           "name": "recordRaceLoss",
-          "line": 483,
+          "line": 489,
           "params": [
             {
               "name": "state",
@@ -36128,7 +36129,7 @@
         {
           "module": "src/policy.ts",
           "name": "recordFailure",
-          "line": 487,
+          "line": 493,
           "params": [
             {
               "name": "policy",
@@ -36165,7 +36166,7 @@
         {
           "module": "src/policy.ts",
           "name": "appendAudit",
-          "line": 586,
+          "line": 592,
           "params": [
             {
               "name": "event",
@@ -36219,7 +36220,7 @@
         {
           "module": "src/policy.ts",
           "name": "sealLegacyAudit",
-          "line": 610,
+          "line": 616,
           "params": [
             {
               "name": "file",
@@ -36265,7 +36266,7 @@
         {
           "module": "src/policy.ts",
           "name": "repairAuditChain",
-          "line": 648,
+          "line": 654,
           "params": [
             {
               "name": "file",
@@ -36310,7 +36311,7 @@
         {
           "module": "src/policy.ts",
           "name": "verifyAuditChain",
-          "line": 677,
+          "line": 683,
           "params": [
             {
               "name": "file",
@@ -36354,7 +36355,7 @@
         {
           "module": "src/policy.ts",
           "name": "killSwitchEngaged",
-          "line": 719,
+          "line": 725,
           "params": [
             {
               "name": "file",
@@ -41104,7 +41105,7 @@
     },
     {
       "path": "src/readiness.ts",
-      "sha256": "19bd8730a5445c63c259695b0c1fbf56c539ff67d034d3e1e99315bcba918c7f",
+      "sha256": "feb14b0beaf28a7f77c50c04f6d9613178a972a2852f82d9ae41488968cc46ef",
       "lines": 987,
       "imports": [
         {
@@ -49344,8 +49345,8 @@
     },
     {
       "path": "src/sizing.ts",
-      "sha256": "8d547a03296d2e738521ee6f12b34cf986f371f1e6e5febf57ded555165d2691",
-      "lines": 287,
+      "sha256": "ebe7492ba35932305f1d2220609f1354ddeb9828efc29b6e4f99faa67525ff08",
+      "lines": 277,
       "imports": [
         {
           "local": "DEFAULT_MIN_PROFIT_OVER_GAS_USD",
@@ -49559,7 +49560,7 @@
         {
           "module": "src/sizing.ts",
           "name": "sizeRefusalLine",
-          "line": 283,
+          "line": 273,
           "params": [
             {
               "name": "symbol",

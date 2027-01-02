@@ -50,7 +50,7 @@ rewrites it, and the gate fails on drift.
 | P-07 | T1 | Only positions at or below maxHealthFactor are acted on. | `src/policy.ts` — `rule: 'maxHealthFactor'` | `tests/policy.test.ts` | refuse |
 | P-08 | T1 | A health factor below minHealthFactor is treated as suspect data, not an opportunity. | `src/policy.ts` — `rule: 'minHealthFactor'` | `tests/policy.test.ts` | refuse |
 | P-09 | T1 | Slippage above maxSlippageBps is refused. | `src/policy.ts` — `rule: 'maxSlippageBps'` | `tests/policy.test.ts` | refuse |
-| P-10 | T1 | A collateral bonus below minBonusBps is refused. | `src/policy.ts` — `rule: 'minBonusBps'` | `tests/policy.test.ts` | refuse |
+| P-10 | T1 | Loose-profit rule (Chenzo, 2027-01-02): no bonus floor may refuse a trade netting above zero; minBonusBps must be 0 at policy load. | `src/policy.ts` — `policy.minBonusBps must be 0` | `tests/policy.test.ts` | refuse |
 | P-11 | T1 | Estimated gas above maxGasUsd is refused. | `src/policy.ts` — `rule: 'maxGasUsd'` | `tests/policy.test.ts` | refuse |
 | P-15 | T1 | A flash fee above maxFlashFeeBps fails payout verification. | `src/payout.ts` — `maxFlashFeeBps` | `tests/payout.test.ts` | failure |
 | P-17 | T1 | A sanctioned borrower is refused, and a missing list fails closed. | `src/policy.ts` — `rule: 'sanctionsUnavailable'` | `tests/policy.test.ts` | refuse |
@@ -59,7 +59,7 @@ rewrites it, and the gate fails on drift.
 | P-22 | T1 | Live mode refuses direct funding while requireFlashFunding is on. | `src/policy.ts` — `rule: 'requireFlashFunding'` | `tests/policy.test.ts` | refuse-start |
 | P-24 | T1 | The policy file version and every parameter are validated; nothing defaults. | `src/policy.ts` — `readNumber(source, 'version'` | `tests/policy.test.ts` | refuse-start |
 | P-BUNDLE-GATE | T1 | An entry with net above bundleAboveNetUsd (1000 USD) must use the same-block bundle; BUNDLE_SEND off or no pre-signed payload armed refuses the entry with rule bundleRequired and never falls back to the plain send. | `src/bundle.ts` — `export function bundleEntryGate` | `tests/m341-decisions.test.ts` | refuse |
-| P-SLICE | T1 | A collateral pool slice may not exceed the policy units cap (WETH 4000, weETH 2000, other 1000000), converted to debt USD with the oracle price and bonus; sizeTrade binds slice-cap and refuses a slice above the cap or below the ticket. | `src/sizing.ts` — `binding: 'slice-cap' as const` | `tests/m341-decisions.test.ts` | refuse |
+| P-SLICE | T1 | A collateral pool slice may not exceed the policy units cap (WETH 4000, weETH 2000, other 1000000), converted to debt USD with the oracle price and bonus; sizeTrade binds slice-cap, refuses a slice above the cap and takes a slice below the ticket when net is above zero (loose-profit rule). | `src/sizing.ts` — `binding: 'slice-cap' as const` | `tests/m341-decisions.test.ts` | refuse |
 | K-06 | T2 | Startup refuses a live signer that is not the configured operator. | `src/index.ts` — `assessLiveSigner` | `tests/signer.test.ts` | refuse-start |
 | P-12 | T2 | The initial tip is tipShareBps of the profit headroom, never the whole trade. | `src/keeper.ts` — `tipShareBps` | `tests/gas-bid.test.ts` | refuse |
 | P-13 | T2 | Escalation stops at maxTipShareBps, so a bidding war cannot spend the floor. | `src/keeper.ts` — `maxTipShareBps` | `tests/gas-bid.test.ts` | refuse |

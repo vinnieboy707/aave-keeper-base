@@ -16,7 +16,7 @@ This file is the machine-checked bridge between `policy.json` / keeper code valu
 | maxHealthFactor | 1 | POL-08 + A02-1 | STATED anchor (Aave liquidation eligibility below health factor 1) |
 | minHealthFactor | 0.5 | POL-09 | OPERATOR (bad-data floor) |
 | maxSlippageBps | 100 | POL-10 | OPERATOR (no vendor slippage cap) |
-| minBonusBps | 300 | POL-11 + A06-1 | OPERATOR (Aave bonus is bps above 100%; keeper minimum bonus is 300 bps) |
+| minBonusBps | 0 | POL-11 + A06-1 | OPERATOR (loose-profit rule, Chenzo 2027-01-02; no bonus floor; Aave bonus is bps above 100%) |
 | maxGasUsd | 300 | POL-12 | OPERATOR (no vendor per-trade gas cap) |
 | tipShareBps | 2000 | POL-13 | OPERATOR (internal bid share) |
 | maxTipShareBps | 8000 | POL-14 | OPERATOR (internal bid share ceiling) |

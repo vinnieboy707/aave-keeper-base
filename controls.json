@@ -140,11 +140,11 @@
       "id": "P-10",
       "trait": "money",
       "tier": 1,
-      "statement": "A collateral bonus below minBonusBps is refused.",
+      "statement": "Loose-profit rule (Chenzo, 2027-01-02): no bonus floor may refuse a trade netting above zero; minBonusBps must be 0 at policy load.",
       "policy": [
         "minBonusBps"
       ],
-      "enforcedIn": "src/policy.ts:rule: 'minBonusBps'",
+      "enforcedIn": "src/policy.ts:policy.minBonusBps must be 0",
       "evidence": "tests/policy.test.ts",
       "onFailure": "refuse"
     },
@@ -730,7 +730,7 @@
       "id": "P-SLICE",
       "trait": "money",
       "tier": 1,
-      "statement": "A collateral pool slice may not exceed the policy units cap (WETH 4000, weETH 2000, other 1000000), converted to debt USD with the oracle price and bonus; sizeTrade binds slice-cap and refuses a slice above the cap or below the ticket.",
+      "statement": "A collateral pool slice may not exceed the policy units cap (WETH 4000, weETH 2000, other 1000000), converted to debt USD with the oracle price and bonus; sizeTrade binds slice-cap, refuses a slice above the cap and takes a slice below the ticket when net is above zero (loose-profit rule).",
       "policy": [
         "maxSliceWethUnits",
         "maxSliceWeethUnits",

@@ -78,14 +78,23 @@ describe('sizeTrade', () => {
     assert.ok(verdict.debtUsd < 3_000_000);
   });
 
-  it('refuses when the depth limit is below the measured ticket, naming both numbers', () => {
+  it('takes a size below the measured ticket when the net is above zero', () => {
+    // Loose-profit rule (Chenzo, 2027-01-02): the ticket is not a minimum size.
     const verdict = sizeTrade({ limits: { ...LIMITS, depthUsd: 8_000 }, costs: COSTS });
+    assert.equal(verdict.ok, true, verdict.ok ? '' : verdict.reason);
+    if (!verdict.ok) return;
+    assert.equal(verdict.binding, 'measured-depth');
+    assert.equal(verdict.debtUsd, 4_000);
+    assert.ok(verdict.netUsd > 0, `net ${verdict.netUsd}`);
+    assert.equal(sizeRefusalLine('cbBTC', verdict), undefined);
+  });
+
+  it('still refuses a size below the ticket when the net is zero or below', () => {
+    const verdict = sizeTrade({ limits: { ...LIMITS, depthUsd: 8_000 }, costs: { ...COSTS, gasUsd: 500 } });
     assert.equal(verdict.ok, false);
     if (verdict.ok) return;
-    assert.equal(verdict.binding, 'measured-depth');
-    assert.match(verdict.reason, /measured-depth allows \$4,000/);
-    assert.match(verdict.reason, /\$100,000 ticket/);
-    assert.equal(sizeRefusalLine('cbBTC', verdict), `skipping cbBTC: ${verdict.reason}`);
+    assert.equal(verdict.binding, 'gas');
+    assert.match(verdict.reason, /zero or below/);
   });
 
   it('takes the protocol max when the position is smaller than the ticket', () => {

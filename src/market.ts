@@ -1703,8 +1703,9 @@ export class MarketReader {
         // The ticket is a floor on confidence, and a size the operator's own cap
         // or the lender cannot reach is a smaller trade, not a less safe one: a
         // slice below the ticket is still inside the measurement, so the floor
-        // moves with those two ceilings. Depth is different - a pool thinner than
-        // the measured ticket is a different market and is refused.
+        // moves with those two ceilings. Loose-profit rule (Chenzo, 2027-01-02):
+        // a pool thinner than the measured ticket is taken whenever its net
+        // after gas and swap cost is above zero.
         const ticketFloorUsd = Math.min(ticket.usd, hardCapUsd);
 
         // Price one path for this account. Both the allowlisted 0.01% pool and
@@ -1735,7 +1736,7 @@ export class MarketReader {
           // the ticket cannot be harmed by taking the ticket, and cbETH's measured
           // 10,000 sits at 51% of a 19,445 pool, so half of it would be a smaller
           // trade than the one that was measured. A pool thinner than the ticket
-          // keeps its shrunken ceiling and is refused below.
+          // keeps its shrunken ceiling and is taken while its net is above zero.
           const depthCeilingUsd = Math.max(
             (route.usd * this.depthShareBps) / 10_000,
             route.usd >= ticket.usd ? ticket.usd : 0,

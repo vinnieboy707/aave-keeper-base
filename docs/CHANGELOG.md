@@ -1,5 +1,14 @@
 # Changelog
 
+## 2027-01-02 - Loose-profit rule: take any trade that nets above zero (spec version 43)
+
+spec-version: 43
+spec-sha256: 9dc31c1a842104bac7218851df46c336b0be6a057a1b5af1bf51a0909993a26b
+
+- **What changed.** Chenzo's loose-profit rule (2027-01-02: "Any trade that nets above zero is taken. Small wins count."). `policy.json` sets `minBonusBps` to `0`; `loadPolicy()` refuses any positive value (`policy.minBonusBps must be 0`) and `evaluate()` no longer refuses on the bonus size. `sizeTrade()` in `src/sizing.ts` no longer refuses a size below the measured ticket; a size below the ticket is taken when its net after gas is above zero, and the zero-line check still refuses net zero or below. Readiness row 5 (`bonus floor set`) now passes only with `minBonusBps` 0. The safety locks stay: gas floor, per-trade and daily wallet caps, gas price ceiling, fresh quote per attempt, same-transaction repayment, sanctions and allowlists. The on-chain `minProfitBps` stays 1 bps on Base and Arbitrum.
+- **Proofs.** New tests in `tests/profit-floor.test.ts` (loose-profit rule: thin bonus taken, below-ticket size taken, zero-or-below and caps still refused), and updated tests in `tests/policy.test.ts`, `tests/sizing.test.ts`, `tests/m341-decisions.test.ts`, `tests/readiness-checks.test.ts`, `tests/market.test.ts` (thin-pool trade now taken). The canon, policy register, vocabulary canon, file purposes, integrity map and layout index are resynced. Stats 3,350 unit tests in 301 files. Docs updated: `docs/POLICY.md`, `docs/READINESS.md`, `docs/CONTROLS.md`, `docs/PROOF-REGISTER.md`, `docs/NAMES.md`, `docs/COMPETITION.md`, `docs/SYSTEM-MAP.md`, `docs/REFERENCE.md`.
+- **Live state (read 2027-01-02 01:34:44 PST).** Arbitrum operator `0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f` holds 0.006591062895006516 ETH at Arbitrum block 538,909,944 (`arb1.arbitrum.io`), above the 0.005 ETH floor; the universal FlashLiquidator `0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa` is live there (22,702 bytes, code hash `0xf44f099e913b3453b1ef3e83542684c4c107dbbb61cc898a2e04d63d3bf36815`, owner and operator match, unpaused, `minProfitBps` 1) at block 538,910,514. Base operator holds 0.004947156663854734 ETH at block 78,460,552, short 0.000052843336145266 ETH of the floor. Arbitrum preflight 39/40 at 01:41:40 PST (only the cloud alert channel fails). No ETH moved, no key printed, no transaction sent.
+
 ## 2026-12-30 - Audit follow-up: live readiness values, fire guardrails on live sender and funding message (spec version 43)
 
 spec-version: 43

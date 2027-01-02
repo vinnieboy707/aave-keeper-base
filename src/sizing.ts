@@ -250,19 +250,9 @@ export function sizeTrade(input: { limits: SizeLimits; costs: SizeCosts }): Size
     };
   }
 
-  // The ticket is a floor on confidence, not a ceiling on size. A position
-  // smaller than the ticket is still worth taking at its protocol max, because
-  // asking Aave for more than it allows is impossible. Any other limit below the
-  // ticket means the market or the operator has tightened under the measurement,
-  // and that is a refusal with both numbers in it.
-  if (size < limits.ticketUsd && chosen.binding !== 'protocol-max') {
-    return {
-      ok: false,
-      binding: chosen.binding,
-      reason: `${chosen.binding} allows ${usd(size)}, below the ${usd(limits.ticketUsd)} ticket that was measured safe`,
-    };
-  }
-
+  // Loose-profit rule (Chenzo, 2027-01-02): the ticket is not a minimum size.
+  // A size below the measured ticket is taken whenever its net after gas is
+  // above zero; the zero-line check below is the only size refusal.
   const gasCostUsd = costs.gasUsd + l1FeeUsd;
   const netUsd = (size * marginBps) / 10_000 - gasCostUsd;
   const floor = profitFloorVerdict({ netUsd, gasCostUsd, minProfitOverGasUsd });
