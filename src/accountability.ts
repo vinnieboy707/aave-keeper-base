@@ -70,7 +70,9 @@ export type Result<T = undefined> = ({ ok: true } & (T extends undefined ? unkno
 const URL_NAMES = ['SUPABASE_URL', 'NEXT_PUBLIC_SUPABASE_URL'] as const;
 const KEY_NAMES = ['SUPABASE_SERVICE_KEY', 'SUPABASE_SERVICE_ROLE_KEY', 'SUPABASE_SECRET_KEY', 'SUPABASE_KEY'] as const;
 const DEFAULT_TIMEOUT_MS = 5_000;
-const defaultFetch: AccountabilityFetch = (input, init) => fetch(input, init);
+import { budgetedFetch } from './rate-budget.js';
+
+const defaultFetch: AccountabilityFetch = (input, init) => budgetedFetch('supabase-rest', input, init);
 
 function firstSet(env: AccountabilityEnv, names: readonly string[]): string | undefined {
   for (const name of names) {

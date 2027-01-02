@@ -14,6 +14,7 @@
  *  - Reads only. Nothing here signs, sends, writes a chain or spends money.
  */
 import { formatPtTime } from './api-routes.js';
+import { budgetedFetch } from './rate-budget.js';
 
 export type IntegrationStatus =
   | 'CONNECTED_AND_USED'
@@ -323,7 +324,7 @@ export async function githubReadFile(input: GithubReadInput): Promise<GithubRead
   const now = input.now ?? (() => new Date());
   const stamp = now();
   const clock = { readAtUtc: stamp.toISOString(), readAtLosAngeles: formatPtTime(stamp) };
-  const doFetch = input.fetchImpl ?? fetch;
+  const doFetch = input.fetchImpl ?? ((url: string, init?: RequestInit) => budgetedFetch('github-api', url, init));
   const timeoutMs = Math.max(100, input.timeoutMs ?? 10_000);
   let response: Response;
   try {

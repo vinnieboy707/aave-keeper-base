@@ -4858,7 +4858,7 @@
       "title": "Remove the worthless Termux wake lock",
       "state": "done",
       "opened": "2027-01-01T21:26:17Z",
-      "next": "Delete every termux-wake-lock call, ban it in the command gate, update docs, run verify:strict, commit and push to main",
+      "next": "None; all done; remaining items need only Chenzo's key, money, signature, decision or an outside live fact.",
       "route": "not started",
       "owner": "freebuff",
       "progress": [
@@ -6297,6 +6297,47 @@
         "branch": "freebuff/2e101883ce68d824e4f50db3",
         "at": "2027-01-01T02:49:28Z",
         "expires": "2027-01-01T06:49:28Z"
+      }
+    },
+    {
+      "id": "rate-limit-webhook-alerts-and-receiver-for-agent",
+      "title": "Webhook-first rate monitor: ranking, seeded reads, webhook updates, widening verify",
+      "state": "done",
+      "opened": "2027-01-02T01:14:25Z",
+      "next": "Remaining needs Chenzo's key and an outside live fact: deploy the /rate-limit route to the live Cloudflare relay and set ALERT_WEBHOOK_URL or KEEPER_WEBHOOK_URL with RELAY_KEEPER_TOKEN; add SUPABASE_ACCESS_TOKEN and CLOUDFLARE_API_TOKEN for provider usage seeds and hooks.",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2027-01-02T01:34:40Z",
+          "note": "freebuff: Built webhook-first rate monitor: call log ranking by host and endpoint, seeded baseline (snapshot plus one GitHub /rate_limit call), provider webhook updates with zero provider calls, per-host store with source/last event/next verify/skipped counts, widening 1m-to-24h verify schedule with reset on webhook change/mismatch/429, relay /rate-limit receiver with agent fan-out, and red/green proofs"
+        }
+      ],
+      "estimateMin": 45,
+      "closed": "2027-01-02T01:34:40Z",
+      "proof": "Red exit 1 for webhook update, success doubling, mismatch reset and failed-read-never-zero, then green exit 0. Merged 2027-01-02 tree: npm test exit 0 with all 3405 tests passed in 309 files; npm run test:relay exit 0 with all 29 tests passed; strict lint clean (eslint max-warnings 0), strict TypeScript clean (typecheck exit 0), strict Python clean (python3 -X dev -W error on file_purposes.py and agents_rules.py, exit 0), check:stats exit 0, check:strict exit 0, check:docs exit 0, check:rate-budget exit 0; live GitHub seed 135 used / 5000 limit / 4865 left."
+    },
+    {
+      "id": "live-rate-budget-usage-host-locations-supabase-t",
+      "title": "Live rate-budget usage, host locations, Supabase table and bypass checks",
+      "state": "open",
+      "opened": "2026-12-31T22:11:10Z",
+      "next": "Set SUPABASE_URL and SUPABASE_SECRET_KEY to push live usage rows; review bypass register for operator scripts and Cloud Brain Worker; no money moved",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-31T22:11:16Z",
+          "note": "freebuff: Added live rate-budget usage storage in Supabase (db/rate_budget_v1.sql), per-host file:line locations (config/rate-budget-locations.json), bypass register (config/rate-budget-bypass.json), bypass and location checks, Supabase writer and CLI table; routed shared src callers through budgetedFetch; 4 new tests with red/green exit codes 1/0"
+        }
+      ],
+      "estimateMin": 30,
+      "claim": {
+        "agent": "freebuff",
+        "device": "freebuff-cloud",
+        "branch": "freebuff/49d5648cd583e40c78ef733f",
+        "at": "2026-12-31T22:11:16Z",
+        "expires": "2027-01-01T02:11:16Z"
       }
     }
   ]

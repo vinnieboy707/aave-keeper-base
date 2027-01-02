@@ -106,7 +106,9 @@ function describe(err: unknown, key: string): string {
   return text.split(key).join('[redacted]');
 }
 
-const defaultFetch: LoopFetch = (input, init) => fetch(input, init);
+import { budgetedFetch } from './rate-budget.js';
+
+const defaultFetch: LoopFetch = (input, init) => budgetedFetch('supabase-rest', input, init);
 
 /**
  * Writes one event to `public.project_events`.

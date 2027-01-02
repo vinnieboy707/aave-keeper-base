@@ -17,6 +17,7 @@
 import { dualTime } from './clock.js';
 import { SOLANA_CHAIN } from './chains.js';
 import { solanaScoutTargets } from './scout-targets.mjs';
+import { budgetedFetch } from './rate-budget.js';
 import {
   DEFAULT_MIN_PROFIT_OVER_GAS_USD,
   profitFloorVerdict,
@@ -216,7 +217,7 @@ export async function jupiterOrderQuote(input: JupiterQuoteInput): Promise<Solan
     readAtUtc: stamp.utc,
     readAtLosAngeles: stamp.losAngeles,
   });
-  const doFetch = input.fetchImpl ?? fetch;
+  const doFetch = input.fetchImpl ?? ((u: string, init?: RequestInit) => budgetedFetch('quote-solana', u, init));
   let response: Response;
   try {
     response = await doFetch(url, { method: 'GET', headers: { accept: 'application/json' } });
@@ -272,7 +273,7 @@ export interface SolanaRpcCallInput {
 
 /** One JSON-RPC call. A transport failure, HTTP error or JSON-RPC error throws a named SolanaError. */
 export async function solanaRpcCall(input: SolanaRpcCallInput): Promise<unknown> {
-  const doFetch = input.fetchImpl ?? fetch;
+  const doFetch = input.fetchImpl ?? ((u: string, init?: RequestInit) => budgetedFetch('keeper-rpc-solana', u, init));
   const controller = new AbortController();
   const timeoutMs = Math.max(100, input.timeoutMs ?? 15_000);
   const timer = setTimeout(() => controller.abort(), timeoutMs);

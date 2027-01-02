@@ -9,6 +9,13 @@ Read time: 2026-12-26 PT. Tasks m368 and m370. One controller, one table and one
 - `RateBudgetController.acquire` and `tryLease` reserve a call before it is sent; `recordSuccess`, `recordOutcome`, `recordLimitError` and `recordDown` record what happened. A 429 or limit error logs `RATE LIMIT`, halves the host rate multiplier down to 0.125, backs off (default 300 seconds) and moves to the next host. A down host is marked FAILED and skipped until the backoff ends.
 - Callers wired through the controller: `RpcHostRouter` in `src/chain.ts` (keeper, scanners, repair reads), `src/rpc-pool.ts` default fetch, `src/api-clients.ts` (Etherscan V2, Jupiter, 1inch), `src/oneinch.ts` default fetch, `src/price-usd.ts` default fetch, `src/supabase.ts` default fetch, `scripts/gap-watch.ts` viem fetch, `scripts/arb-spray-ping.ts` viem fetch under job `spray-ping`, `scripts/opportunity-radar.ts` live probes, `scripts/venue-matrix.ts` reads under job `venue-matrix` (hosts `eth-drpc`, `tenderly-eth`, `publicnode-eth`, `base-drpc`, `blockreq-base`, `tenderly-base`, `blockmachine-base`, `publicnode-base`, `official-base`, `arbitrum-drpc`, `publicnode-arbitrum-one`, `publicnode-arbitrum`, `official-arbitrum`; a shared rate-budget refusal waits the named wait and retries the same call), and `scripts/rate-budget.ts` CLI. Injected test fetches still bypass the budget so offline tests stay deterministic.
 
+## Live usage in Supabase and where each host lives in the code
+
+- Every host row keeps its files and lines in `config/rate-budget-locations.json`: every `src/`, `scripts/`, `deploy/relay/`, `cloud-brain/src/`, `config/` and `.env.example` line that calls or lists the host name, written as `file:line`. `npm run check:rate-budget` fails when a row has no file location, a listed location does not exist, a row has no caller or listing outside `config/rate-budget.json`, or the code holds a caller that the row does not name. Regenerate after an intended code move with `npx tsx -e "import { syncRateBudgetLocations } from './src/rate-budget.ts'; syncRateBudgetLocations()"`.
+- `db/rate_budget_v1.sql` creates `public.rate_budget_usage` with host, window, calls used, calls left, reset time, last error, read time, headroom, state, live state, source and locations, plus the view `public.rate_budget_live` (newest row per host). `npm run rate:budget` writes one row per host per run when `SUPABASE_URL` and a Supabase service key are set; with no key it prints `NOT WRITTEN: <reason>` and exits 0 unless `--require-supabase` is given. `--no-supabase` skips the write. The CLI table prints host, state, headroom, limit, calls used, calls left, reset seconds, last error, first location and active flag; `--json` includes all locations and the usage rows.
+- The bypass check scans every non-test code file for direct `fetch(`, `?? fetch`, `globalThis.fetch`, viem `http(` and `new WebSocket(` calls outside `src/rate-budget.ts`. Shared runtime modules route through `budgetedFetch` or `RpcHostRouter`; every remaining reviewed direct call site is listed in `config/rate-budget-bypass.json` with a reason. A new or changed direct call fails `npm run check:rate-budget` until it is routed through the budget module or added with a reason. Separate Cloud Brain Worker files, relay/write paths, inline browser scripts, plain-node `.mjs` helpers and operator CLI scripts are listed there and are not live-tracked yet.
+- Live tracked: hosts with `OK` or `OPERATOR_BUDGET` rows, calls made during a run, headroom window left, reset seconds, rate multiplier, cooldown/FAILED state, last error (first 429 or down error), and the newest usage write time. UNKNOWN: any vendor limit not published in the row's doc check (`limitStatus` is `OPERATOR_BUDGET` or `NOT_CALLED`, never a guessed number); `canonical` usage endpoints do not exist for most vendors, so live usage is our own counted calls plus probe results, not vendor-side counters. GitHub `/rate_limit` is the only vendor usage endpoint probed; Etherscan, 1inch and other vendor usage endpoints have no authenticated usage read in this repo, so those numbers stay our budget counts.
+
 ## The mathematics in one place
 
 - Allowed calls in the limit window: `floor(limit * (1 - headroomPct / 100))` for a call limit, or compute units for a compute-unit limit.
@@ -205,6 +212,94 @@ Two list-shaped endpoints now price every requested token in one request, and on
 | Chainlink directory (`src/mainnet-oracle.mjs`, `scripts/liquidation-watch.mjs`) | `readChainlinkDirectory()` fetches `feeds-mainnet.json` once and indexes every feed by lower-case address (`indexChainlinkDirectory`); `heartbeatFromDirectory` accepts that index | `liquidation-watch.mjs` calls `readChainlinkDirectory()` once before the oracle feed loop and passes the index and its California read time into every `classifyFeed`. A failed directory read is printed and feeds without a static heartbeat stay `UNKNOWN`, never guessed. |
 
 Proof for m373 (2026-12-27, PST; commands run from the repo root): `npm run typecheck` exit 0; `node --import tsx --test tests/api-routes.test.ts tests/price-usd.test.ts tests/oneinch.test.ts tests/mainnet-oracle.test.ts` 65 pass, 0 fail, exit 0. Red proofs: a single-symbol list URL in place of the comma list failed the token-price test, exit 1; the directory index trimmed to one feed failed the directory test, exit 1; both restored and the same tests passed, exit 0.
+
+## Webhook-first rate monitor (2027-01-01)
+
+Chenzo's rule (2027-01-01 17:15 PT): learn where an API stands from a provider
+webhook event, and use direct calls only to confirm. `src/rate-monitor.ts` and
+`scripts/rate-monitor.ts` (`npm run rate:monitor`) build on the existing tracker
+and do not invent limits. A limit with no documented source stays UNKNOWN.
+
+### Ranking from the call log
+
+The shared controller appends one line per outbound call to
+`logs/call-log.jsonl` (`logs/` is ignored by git). Each line holds host, host id,
+redacted endpoint (query dropped, long or key-shaped path segments replaced by
+`[redacted]`), job, status, ok and limitError. `readRateCallLog` returns FAILED
+for a missing or unreadable log, never a quiet zero. `rankRateCalls` counts calls
+per host and per endpoint and puts the top called ones first.
+
+The existing `jobs/rate-budget/last.json` snapshot from 2026-12-28 21:25 PST
+gives the baseline host ranking: `base-drpc` 17, `eth-drpc` 16,
+`arbitrum-drpc` 16, `chainflip-swap` 6, `jupiter-v2` 1. That old snapshot did
+not record an endpoint path, so endpoint ranking starts with the new call log.
+
+### Seeded read
+
+`npm run rate:monitor -- --seed` copies the baseline from the last tracker
+snapshot (one governed call per host). For hosts with a documented usage call it
+also makes one provider call: GitHub `GET https://api.github.com/rate_limit`
+with `GITHUB_TOKEN`; Supabase Management `GET
+https://api.supabase.com/v1/projects` with `SUPABASE_ACCESS_TOKEN` reading the
+`x-ratelimit-*` headers; Cloudflare token verify with `CLOUDFLARE_API_TOKEN`
+reading the same headers. A missing key is NEEDS_KEY, missing headers are
+UNKNOWN and a failed call is FAILED; none of them becomes zero. Any other host
+returns NO_USAGE_ENDPOINT and uses the tracker snapshot baseline.
+
+### Webhook updates and the receiver
+
+The single receiver is `/rate-limit` on the existing Cloudflare relay:
+`https://honeycomb-relay.chronos707.workers.dev/rate-limit`.
+`deploy/relay/rate-limit-webhook.js` is the reference route, wired into
+`relayFetch` in `deploy/relay/keeper-webhook.js`. `POST` accepts a Bearer
+`RELAY_KEEPER_TOKEN`, refuses action fields, stores the host number and event in
+KV, and fans the event out to every agent that calls that host using
+`config/rate-limit-agents.json` (all 58 hosts). `GET ?agent=<id>&since=<iso>`
+is what an agent watches; `GET ?host=<id>` returns the stored host number.
+
+Events accepted: a GitHub webhook delivery with `X-RateLimit-Limit`,
+`X-RateLimit-Remaining` and `X-RateLimit-Reset` headers updates `github-api`
+with no API call; normalized `provider.usage` events accept Supabase, Cloudflare
+or generic provider usage hooks; `rate.monitor` events carry one action for the
+agents. Most RPC and quote vendors publish no usage webhook, so they use seed and
+verification calls. The reference route is tested locally; the live Worker is
+deployed outside this repo and needs Chenzo's Cloudflare key and deploy.
+
+The local monitor `--apply-webhook <file>` applies one event to
+`state/rate-monitor.json`, increments `skippedByWebhook` and sends an alert to
+the receiver. Config comes from `KEEPER_WEBHOOK_URL` (path rewritten to
+`/rate-limit`) plus `RELAY_KEEPER_TOKEN`, or `ALERT_WEBHOOK_URL` when no relay
+pair exists. On 2027-01-01 17:15 PT the Freebuff project Secrets check by name
+found these absent in this workspace: `ALERT_WEBHOOK_URL`,
+`KEEPER_WEBHOOK_URL`, `RELAY_KEEPER_TOKEN`. No value was printed.
+
+### Widening verification schedule
+
+Each host stores calls used, limit, calls left, reset time in California time,
+source (`webhook` or `call`), last event time, next verification time, current
+interval, skipped-by-webhook count and last error in `state/rate-monitor.json`.
+After each successful verification the wait doubles from the 1-minute start and
+is capped at 24 hours, so planned calls per day fall: 1440, 720, 360, 180 and on
+down to 1. Any webhook that changes the number, any mismatch against the stored
+value, and any HTTP 429 reset the wait to 1 minute, make the next verification
+due at once, and alert the agents. A failed read is FAILED with null numbers,
+never zero, and a malformed store or call log is FAILED.
+
+### Tests and proof
+
+`tests/rate-monitor.test.ts` has 12 tests and `deploy/relay/rate-limit-webhook.test.mjs`
+has 6 tests, run by `npm run test:relay`. Red proofs: a webhook that did not
+update the stored number made the webhook test exit 1; a success that did not
+double the wait made the schedule test exit 1; a mismatch that kept the long
+wait made the mismatch test exit 1; a failed read that stored 0 made the 429
+and failed-read test exit 1. Restored, `tests/rate-monitor.test.ts` passed 12 of
+12, exit 0, and `npm run test:relay` passed 29 of 29, exit 0.
+
+Seeded live read on 2027-01-01 17:33 PT: one governed call to GitHub
+`/rate_limit` recorded 135 calls used, limit 5,000, 4,865 calls left and reset
+2027-01-01 17:34:02 PST, source `call`. Supabase Management and Cloudflare
+seeds did not run because `SUPABASE_ACCESS_TOKEN` and `CLOUDFLARE_API_TOKEN`
+are absent; they show NEEDS_KEY rather than a zero.
 
 ## What needs Chenzo (key, money, decision or live outside fact)
 

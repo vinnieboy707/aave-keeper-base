@@ -24,6 +24,7 @@
  * and pushes the text unchanged.
  */
 import { redactSecrets, log as keeperLog } from './logger.js';
+import { budgetedFetch } from './rate-budget.js';
 import type { HealthWebhookPayload } from './health-exact.js';
 import type { WatchNearAlertPayload } from './watch-near-alerts.js';
 
@@ -285,7 +286,15 @@ export interface KeeperWebhook {
 }
 
 export function createKeeperWebhook(config: WebhookConfig, deps: WebhookDeps = {}): KeeperWebhook {
-  const doFetch = deps.fetchImpl ?? fetch;
+  const defaultFetch = (url: string, init?: RequestInit): Promise<Response> => {
+    try {
+      if (new URL(url).hostname.endsWith('.workers.dev')) return budgetedFetch('workers-relay', url, init);
+    } catch {
+      // strict: an unparseable relay URL falls through to plain fetch, which fails loudly
+    }
+    return fetch(url, init);
+  };
+  const doFetch = deps.fetchImpl ?? defaultFetch;
   const now = deps.now ?? (() => Date.now());
   const log = deps.log ?? keeperLog;
   const timeoutMs = config.timeoutMs ?? DEFAULT_TIMEOUT_MS;

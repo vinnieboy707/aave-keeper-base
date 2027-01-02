@@ -184,7 +184,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/tuning.ts` | code | The bounded operational knob allowlist. Money parameters have no name here, so no file, row or prompt can reach one. | `tuning.test.ts` | A bound that is too wide is a judgement call the test cannot make. |
 | `src/v3-math.ts` | code | Exact Uniswap V3 exact-input quote from sqrtPriceX96 and in-range liquidity, with price limits and a path composer. | `v3-math.test.ts` | Assumes the trade stays inside the current tick range; crossing is refused, not modelled. |
 
-### Tier 2 — Runtime control (97)
+### Tier 2 — Runtime control (99)
 
 | Module | Kind | Responsibility | Tests | Known gap |
 | --- | --- | --- | --- | --- |
@@ -261,6 +261,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/path-cache-file.ts` | module | The swap path build on disk between processes: keyed by chain, contract and block, written through a temporary file, and refused when it is stale, from the future, for another chain, contract or block, of another version, unparseable, or empty. | `path-cache-file.test.ts` | It holds no RPC and no key; a refused entry means the keeper rebuilds. |
 | `src/price-hook.ts` | module | The price hook: maps the mainnet watchlist's reserves to the accounts that hold them, watches price sources over a websocket with an HTTP polling fallback, recomputes health on a price tick, names the optimal range (health at or below 1.00, debt, a route, and quoted net at or above the keeper floor), alerts once per account per 12 h and hands the account to the keeper's existing send path. | `price-hook.test.ts` | It holds no key and signs nothing; the send path and its guards stay in src/keeper.ts and src/execute.ts. The live mainnet socket and the 12 h guard against a real chain are not exercised from this workspace. |
 | `src/price-shock.ts` | module | Read-only collateral price-shock arithmetic: computes the collateral price move to reach health 1.00 from exact debt, collateral and oracle values, and selects the big near accounts for the report. Pure functions, no sends. | `price-shock.test.ts` | The shock uses the nominal debt * 0.05 bonus and oracle prices; it is a distance to liquidation, not a profit estimate. |
+| `src/rate-monitor.ts` | source | Webhook-first rate monitor: call-log ranking, baseline seed, zero-call provider webhook updates, per-host store and widening verification schedule with alert fan-out. | `rate-monitor.test.ts` | Live provider seeds and webhook delivery need Chenzo keys and the deployed relay route. |
 | `src/records.ts` | code | Turns the audit trail into filing rows: parses executed lines, computes USD in 8-decimal integers, renders CSV without dropping a row. | `records-export.test.ts` | Cost-basis lots are not computed; USD is the oracle at the execution block, not a realised sale price. |
 | `src/reliquidation-focus.ts` | code | Read-only reliquidation focus tracker: ranks partly-liquidated Aave V3 accounts above 1.00 by debt USD x distance to health 1.00 already covered, verifies each health with a second read (gap over 0.001 is UNVERIFIED with both values and hosts, never averaged, not scored), hours to 1.00, expected one-send 5% bonus with the 50% close factor, gas cost at 30 gwei with live ETH/USD, target selection that drops rows worth less than gas, and the markdown report. | `crossing-watch.test.ts`<br>`reliquidation-focus.test.ts` | Offline tests use injected reads; live dual-host agreement is proven only by a live focus:reliquidation run at one pinned block. |
 | `src/roll.ts` | code | The roll: reads the audit chain, builds a 100-transaction window with exact integer USD, renders the lifetime summary, queues an undelivered report for retry, and maps complete successful trades into public.fee_ledger rows for one trade and for the full audit file under the configured chain name. | `debt-reads.test.ts`<br>`debt.test.ts`<br>`fee-ledger.test.ts`<br>`keeper-send-ledger.test.ts`<br>`roll.test.ts` | The record rate is measured from the send timestamps; a keeper that sends in one burst reports one day. |
@@ -283,10 +284,11 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/ws-watch.ts` | code | The live watch: subscribes to new heads when a socket URL is set, runs the same injected pass on every head, reconnects with growing backoff, reports a closed socket once per minute, keeps the HTTPS poll running underneath, and tags every hit with the transport that produced it. | `ws-watch.test.ts` | The socket is never used for the read: heads only trigger the pass, which still goes over HTTPS, so socket latency is not measured. |
 | `strictness.json` | config | Strict-mode policy numbers: zero silent catches, suppressions, TODOs and untyped escapes, plus the reviewed-degradation count. | — | — |
 | `tests/rate-budget.test.ts` | test | Ten m368 rate budget rule guards: host table sources and no guessed limit, one planned schedule and radar cost, over budget refused, headroom refused, fallback before limit, limit error backoff and rate cut, failed host skipped, missing-limit refusal, real fetch 429 fallback and unlisted host refusal without printing the URL. | — | Each rule was proven red exit 1 then green exit 0 on 2026-12-26 20:48 UTC. |
+| `tests/rate-monitor.test.ts` | test | Offline tests for zero-call webhook update, doubling wait, mismatch reset, 429 reset and failed read never zero. | — | None offline; each guard was proven red exit 1 then green exit 0. |
 | `tests/self-maintain.test.ts` | test | Twelve self-maintain guards including five fault drills (kill keeper, break RPC host, remove report, fill rate budget, paused contract in fork snapshot), plus heartbeats, resume, restart backoff, maintenance fixes, report and status page headings and margins. | — | Fork drill uses a fork-state snapshot because no Foundry toolchain is installed here. |
 | `tests/startup-operator.test.ts` | test | Proves startup on Arbitrum and Base refuses a signer that is not the contract operator. | — | — |
 
-### Tier 3 — Operator tooling and guards (617)
+### Tier 3 — Operator tooling and guards (618)
 
 | Module | Kind | Responsibility | Tests | Known gap |
 | --- | --- | --- | --- | --- |
@@ -498,6 +500,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `scripts/proof-register-check.mjs` | tooling | Checks the proof register rows for a source, a live link, a matching quote and no quote on a DERIVED row. | `proof-register.test.ts` | — |
 | `scripts/queue-floor-check.mjs` | script | Read-only queue pass-text floor check: reads every row in public.queue_rows over PostgREST GET, extracts pass-text ETH gas and funding amounts, compares them with FINISH_TARGET_WEI (0.005 ETH) from src/finish-plan.mjs, prints FAILED and exits 1 on a missing key, refused read, malformed response, empty result or mismatch, and prints no key value. | — | The live read needs a Supabase key; no key is stored in the repo, and the check never writes. |
 | `scripts/rate-budget.ts` | script | Rate budget CLI: --check validates the table and schedule offline; default probes safe hosts through the controller and writes jobs/rate-budget/last.json, state/rate-budget.json and logs/telemetry.jsonl. | — | Probes only keyless hosts and saved-key hosts; skipped hosts need Chenzo keys or a vendor limit. |
+| `scripts/rate-monitor.ts` | script | Rate monitor CLI: ranking table, --seed, --apply-webhook, --verify and --json output; writes state/rate-monitor.json and logs/call-log.jsonl. | — | Live seed and verify calls need provider keys; alert delivery needs ALERT_WEBHOOK_URL or KEEPER_WEBHOOK_URL with RELAY_KEEPER_TOKEN. |
 | `scripts/reconcile.ts` | tooling | Reads real Base balances and fails when the books differ beyond the stated tolerance. | — | — |
 | `scripts/records-export.ts` | script | Joins executed audit lines to their LiquidationCall and oracle price at that block and writes a CSV. Read-only. | — | — |
 | `scripts/red-check.mjs` | tooling | Proves a deliberately broken test is reported as failing. | — | — |
@@ -1035,6 +1038,7 @@ Every import edge inside `src/`, with the tier on each side. All of these pass t
 | From | T | → | To | T | Verdict |
 | --- | --- | --- | --- | --- | --- |
 | `src/aave-health-sweep.ts` | 2 | → | `src/health-exact.ts` | 1 | Tier 2 consumes money code |
+| `src/accountability.ts` | 2 | → | `src/rate-budget.ts` | 0 | Tier 2 consumes money code |
 | `src/activation-state.ts` | 3 | → | `src/activation.ts` | 3 | same tier |
 | `src/activation-state.ts` | 3 | → | `src/notices.ts` | 2 | Tier 3 consumes money code |
 | `src/agent-fleet.ts` | 2 | → | `src/clock.ts` | 1 | Tier 2 consumes money code |
@@ -1042,6 +1046,7 @@ Every import edge inside `src/`, with the tier on each side. All of these pass t
 | `src/allow-paths.ts` | 1 | → | `src/logger.ts` | 1 | same tier |
 | `src/allow-paths.ts` | 1 | → | `src/policy.ts` | 1 | same tier |
 | `src/api-clients.ts` | 3 | → | `src/rate-budget.ts` | 0 | Tier 3 consumes money code |
+| `src/api-routes.ts` | 1 | → | `src/rate-budget.ts` | 0 | Tier 1 consumes money code |
 | `src/arb-heartbeat.ts` | 1 | → | `src/arbitrage.ts` | 1 | same tier |
 | `src/arb-size.ts` | 1 | → | `src/v3-math.ts` | 1 | same tier |
 | `src/arb-spray-measure.ts` | 2 | → | `src/clock.ts` | 1 | Tier 2 consumes money code |
@@ -1070,8 +1075,10 @@ Every import edge inside `src/`, with the tier on each side. All of these pass t
 | `src/borrowers.ts` | 2 | → | `src/chains.ts` | 1 | Tier 2 consumes money code |
 | `src/borrowers.ts` | 2 | → | `src/config.ts` | 1 | Tier 2 consumes money code |
 | `src/borrowers.ts` | 2 | → | `src/logger.ts` | 1 | Tier 2 consumes money code |
+| `src/borrowers.ts` | 2 | → | `src/rate-budget.ts` | 0 | Tier 2 consumes money code |
 | `src/borrowers.ts` | 2 | → | `src/scout-targets.mjs` | 1 | Tier 2 consumes money code |
 | `src/brain-heartbeat.ts` | 2 | → | `src/logger.ts` | 1 | Tier 2 consumes money code |
+| `src/brain-heartbeat.ts` | 2 | → | `src/rate-budget.ts` | 0 | Tier 2 consumes money code |
 | `src/bundle-preflight.ts` | 1 | → | `src/abi.ts` | 0 | Tier 1 consumes money code |
 | `src/bundle-preflight.ts` | 1 | → | `src/chain.ts` | 0 | Tier 1 consumes money code |
 | `src/bundle-preflight.ts` | 1 | → | `src/loan-source.ts` | 1 | same tier |
@@ -1167,6 +1174,7 @@ Every import edge inside `src/`, with the tier on each side. All of these pass t
 | `src/hub-instructions.ts` | 2 | → | `src/policy.ts` | 1 | Tier 2 consumes money code |
 | `src/hub-instructions.ts` | 2 | → | `src/tuning.ts` | 1 | Tier 2 consumes money code |
 | `src/hub-loop.ts` | 2 | → | `src/logger.ts` | 1 | Tier 2 consumes money code |
+| `src/hub-loop.ts` | 2 | → | `src/rate-budget.ts` | 0 | Tier 2 consumes money code |
 | `src/hub-loop.ts` | 2 | → | `src/webhook.ts` | 2 | same tier |
 | `src/index.ts` | 2 | → | `src/abi.ts` | 0 | Tier 2 consumes money code |
 | `src/index.ts` | 2 | → | `src/account-predictions.ts` | 2 | same tier |
@@ -1187,6 +1195,8 @@ Every import edge inside `src/`, with the tier on each side. All of these pass t
 | `src/index.ts` | 2 | → | `src/supabase.ts` | 2 | same tier |
 | `src/index.ts` | 2 | → | `src/triggers.ts` | 1 | Tier 2 consumes money code |
 | `src/integrations.ts` | 2 | → | `src/api-routes.ts` | 1 | Tier 2 consumes money code |
+| `src/integrations.ts` | 2 | → | `src/rate-budget.ts` | 0 | Tier 2 consumes money code |
+| `src/integrity.ts` | 3 | → | `src/rate-budget.ts` | 0 | Tier 3 consumes money code |
 | `src/keeper-help.ts` | 2 | → | `src/terminal-style.ts` | 1 | Tier 2 consumes money code |
 | `src/keeper-repair.ts` | 2 | → | `src/config.ts` | 1 | Tier 2 consumes money code |
 | `src/keeper-repair.ts` | 2 | → | `src/logger.ts` | 1 | Tier 2 consumes money code |
@@ -1252,6 +1262,7 @@ Every import edge inside `src/`, with the tier on each side. All of these pass t
 | `src/loan-source.ts` | 1 | → | `src/lender-rules.ts` | 1 | same tier |
 | `src/logger.ts` | 1 | → | `src/clock.ts` | 1 | same tier |
 | `src/logger.ts` | 1 | → | `src/terminal-style.ts` | 1 | same tier |
+| `src/loop.ts` | 2 | → | `src/rate-budget.ts` | 0 | Tier 2 consumes money code |
 | `src/market.ts` | 1 | → | `src/abi.ts` | 0 | Tier 1 consumes money code |
 | `src/market.ts` | 1 | → | `src/chain.ts` | 0 | Tier 1 consumes money code |
 | `src/market.ts` | 1 | → | `src/config.ts` | 1 | same tier |
@@ -1268,6 +1279,7 @@ Every import edge inside `src/`, with the tier on each side. All of these pass t
 | `src/market.ts` | 1 | → | `src/profit-floor.ts` | 0 | Tier 1 consumes money code |
 | `src/market.ts` | 1 | → | `src/sizing.ts` | 1 | same tier |
 | `src/model-fallback.ts` | 2 | → | `src/api-routes.ts` | 1 | Tier 2 consumes money code |
+| `src/model-fallback.ts` | 2 | → | `src/rate-budget.ts` | 0 | Tier 2 consumes money code |
 | `src/money-alerts.ts` | 2 | → | `src/money-router.ts` | 2 | same tier |
 | `src/money-capabilities.ts` | 2 | → | `src/mainnet-oracle.mjs` | 2 | same tier |
 | `src/money-capabilities.ts` | 2 | → | `src/money-alerts.ts` | 2 | same tier |
@@ -1277,6 +1289,7 @@ Every import edge inside `src/`, with the tier on each side. All of these pass t
 | `src/money-router.ts` | 2 | → | `src/policy.ts` | 1 | Tier 2 consumes money code |
 | `src/money-router.ts` | 2 | → | `src/price-usd.ts` | 1 | Tier 2 consumes money code |
 | `src/money-router.ts` | 2 | → | `src/replay.ts` | 1 | Tier 2 consumes money code |
+| `src/multichain.ts` | 2 | → | `src/rate-budget.ts` | 0 | Tier 2 consumes money code |
 | `src/oneinch.ts` | 2 | → | `src/rate-budget.ts` | 0 | Tier 2 consumes money code |
 | `src/ops.ts` | 3 | → | `src/tuning.ts` | 1 | Tier 3 consumes money code |
 | `src/oracle-batch.ts` | 1 | → | `src/abi.ts` | 0 | Tier 1 consumes money code |
@@ -1285,6 +1298,7 @@ Every import edge inside `src/`, with the tier on each side. All of these pass t
 | `src/oracle-feed.ts` | 2 | → | `src/abi.ts` | 0 | Tier 2 consumes money code |
 | `src/oracle-feed.ts` | 2 | → | `src/chain.ts` | 0 | Tier 2 consumes money code |
 | `src/oracle-feed.ts` | 2 | → | `src/config.ts` | 1 | Tier 2 consumes money code |
+| `src/outcome-logs.ts` | 2 | → | `src/rate-budget.ts` | 0 | Tier 2 consumes money code |
 | `src/outcomes.ts` | 2 | → | `src/market.ts` | 1 | Tier 2 consumes money code |
 | `src/overview.ts` | 3 | → | `src/profit-track.ts` | 1 | Tier 3 consumes money code |
 | `src/past-auto-heal.ts` | 2 | → | `src/alerts.ts` | 2 | same tier |
@@ -1318,11 +1332,13 @@ Every import edge inside `src/`, with the tier on each side. All of these pass t
 | `src/price-hook.ts` | 2 | → | `src/oracle-batch.ts` | 1 | Tier 2 consumes money code |
 | `src/price-hook.ts` | 2 | → | `src/oracle-feed.ts` | 2 | same tier |
 | `src/price-hook.ts` | 2 | → | `src/triggers.ts` | 1 | Tier 2 consumes money code |
+| `src/price-ping.ts` | 1 | → | `src/rate-budget.ts` | 0 | Tier 1 consumes money code |
 | `src/price-shock.ts` | 2 | → | `src/crossing-eta.ts` | 2 | same tier |
 | `src/price-shock.ts` | 2 | → | `src/health-exact.ts` | 1 | Tier 2 consumes money code |
 | `src/price-usd.ts` | 1 | → | `src/api-routes.ts` | 1 | same tier |
 | `src/price-usd.ts` | 1 | → | `src/logger.ts` | 1 | same tier |
 | `src/price-usd.ts` | 1 | → | `src/rate-budget.ts` | 0 | Tier 1 consumes money code |
+| `src/rate-monitor.ts` | 2 | → | `src/rate-budget.ts` | 0 | Tier 2 consumes money code |
 | `src/readiness.ts` | 3 | → | `src/config.ts` | 1 | Tier 3 consumes money code |
 | `src/readiness.ts` | 3 | → | `src/funding.ts` | 1 | Tier 3 consumes money code |
 | `src/replay-loop.ts` | 1 | → | `src/clock.ts` | 1 | same tier |
@@ -1356,6 +1372,7 @@ Every import edge inside `src/`, with the tier on each side. All of these pass t
 | `src/solana.ts` | 2 | → | `src/chains.ts` | 1 | Tier 2 consumes money code |
 | `src/solana.ts` | 2 | → | `src/clock.ts` | 1 | Tier 2 consumes money code |
 | `src/solana.ts` | 2 | → | `src/profit-floor.ts` | 0 | Tier 2 consumes money code |
+| `src/solana.ts` | 2 | → | `src/rate-budget.ts` | 0 | Tier 2 consumes money code |
 | `src/solana.ts` | 2 | → | `src/scout-targets.mjs` | 1 | Tier 2 consumes money code |
 | `src/strategy-lab.ts` | 3 | → | `src/agent-learning.ts` | 3 | same tier |
 | `src/supabase.ts` | 2 | → | `src/end-to-end.ts` | 1 | Tier 2 consumes money code |
@@ -1385,6 +1402,7 @@ Every import edge inside `src/`, with the tier on each side. All of these pass t
 | `src/watch-near-alerts.ts` | 2 | → | `src/webhook.ts` | 2 | same tier |
 | `src/webhook.ts` | 2 | → | `src/health-exact.ts` | 1 | Tier 2 consumes money code |
 | `src/webhook.ts` | 2 | → | `src/logger.ts` | 1 | Tier 2 consumes money code |
+| `src/webhook.ts` | 2 | → | `src/rate-budget.ts` | 0 | Tier 2 consumes money code |
 | `src/webhook.ts` | 2 | → | `src/watch-near-alerts.ts` | 2 | same tier |
 | `src/ws-watch.ts` | 2 | → | `src/triggers.ts` | 1 | Tier 2 consumes money code |
 
@@ -1392,6 +1410,7 @@ Fan-in: a module many others depend on carries their failures. Tier 0/1 importer
 
 | Module | Tier | Imported by | From Tier 0/1 |
 | --- | --- | --- | --- |
+| `src/rate-budget.ts` | 0 | 23 | `src/api-routes.ts`<br>`src/chain.ts`<br>`src/price-ping.ts`<br>`src/price-usd.ts` |
 | `src/logger.ts` | 1 | 22 | `src/allow-paths.ts`<br>`src/chain.ts`<br>`src/config.ts`<br>`src/execute.ts`<br>`src/market.ts`<br>`src/oracle-batch.ts`<br>`src/policy.ts`<br>`src/price-usd.ts` |
 | `src/policy.ts` | 1 | 17 | `src/allow-paths.ts`<br>`src/arbitrage.ts`<br>`src/attempts.ts`<br>`src/caps.ts`<br>`src/continuous-runner.ts`<br>`src/gas-bid.ts`<br>`src/prepared.ts`<br>`src/replay-loop.ts`<br>`src/replay.ts` |
 | `src/abi.ts` | 0 | 15 | `src/bundle-preflight.ts`<br>`src/chains.ts`<br>`src/execute.ts`<br>`src/flash.ts`<br>`src/market.ts`<br>`src/oracle-batch.ts`<br>`src/payout.ts`<br>`src/pool-liquidity.ts`<br>`src/prepared.ts`<br>`src/triggers.ts` |
@@ -1402,7 +1421,6 @@ Fan-in: a module many others depend on carries their failures. Tier 0/1 importer
 | `src/profit-floor.ts` | 0 | 11 | `src/arbitrage.ts`<br>`src/attempts.ts`<br>`src/gas-bid.ts`<br>`src/market.ts`<br>`src/policy.ts`<br>`src/prepared.ts`<br>`src/replay.ts`<br>`src/sizing.ts` |
 | `src/market.ts` | 1 | 9 | `src/bundle-preflight.ts`<br>`src/caps.ts`<br>`src/execute.ts`<br>`src/policy.ts`<br>`src/prepared.ts`<br>`src/replay-loop.ts` |
 | `src/chains.ts` | 1 | 8 | `src/chain.ts`<br>`src/config.ts`<br>`src/execute.ts` |
-| `src/rate-budget.ts` | 0 | 8 | `src/chain.ts`<br>`src/price-usd.ts` |
 | `src/gas-bid.ts` | 1 | 6 | `src/bidder.ts`<br>`src/execute.ts`<br>`src/prepared.ts`<br>`src/replay-loop.ts` |
 | `src/arbitrage.ts` | 1 | 5 | `src/arb-heartbeat.ts` |
 | `src/caps.ts` | 1 | 5 | `src/arbitrage.ts`<br>`src/execute.ts`<br>`src/prepared.ts`<br>`src/replay.ts` |

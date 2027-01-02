@@ -86,6 +86,7 @@ const SAFE_SCRIPTS: ReadonlyArray<readonly [string, readonly string[]]> = [
 
 /** Every other script in scripts/, with the reason it is not run in a test. */
 const SKIPPED: Readonly<Record<string, string>> = {
+  'rate-monitor.ts': 'webhook-first rate monitor CLI: --seed and --verify need provider network reads and keys; ranking, webhook apply and widening schedule rules are covered by tests/rate-monitor.test.ts',
   'aave-history-scan.ts': 'needs Etherscan V2 and Tenderly network reads and writes the scan checkpoint and manifest',
   'aave-health-sweep.ts': 'needs mainnet RPC, Etherscan V2 and Tenderly network reads and writes health checkpoints, manifest and proof page; the offline guard is tests/aave-health-sweep.test.ts',
   'borrower-buckets-enrich.mjs': 'needs mainnet RPC reads and writes the enrichment checkpoint under state/borrower-buckets',

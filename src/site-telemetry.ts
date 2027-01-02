@@ -14,7 +14,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { supabaseConfig } from './supabase.js';
-import { readRateBudgetRecord } from './rate-budget.js';
+import { budgetedFetch, readRateBudgetRecord } from './rate-budget.js';
 import { WATCH_OUTPUT_PATH } from './watch-output.mjs';
 
 export const PT_TZ = 'America/Los_Angeles';
@@ -355,7 +355,7 @@ async function supabaseRead(
     return { ok: false, rows: [], error: error instanceof Error ? error.message : String(error), readAt };
   }
   try {
-    const response = await fetch(`${cfg.url}/rest/v1/${tableName}?${query}`, {
+    const response = await budgetedFetch('supabase-rest', `${cfg.url}/rest/v1/${tableName}?${query}`, {
       headers: {
         apikey: cfg.key,
         authorization: `Bearer ${cfg.key}`,

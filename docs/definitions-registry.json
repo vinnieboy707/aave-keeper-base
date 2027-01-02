@@ -221,6 +221,17 @@
           "name": "the repository registry covers every workflow, schema and GitHub workflow file"
         }
       ]
+    },
+    {
+      "file": "db/rate_budget_v1.sql",
+      "doc": "docs/SCHEMAS.md",
+      "anchor": "### `public.rate_budget_usage` and `public.rate_budget_live` (`db/rate_budget_v1.sql`)",
+      "tests": [
+        {
+          "file": "tests/rate-budget.test.ts",
+          "name": "usage rows carry host, window, calls used and left, reset, last error, read time and locations, and store in Supabase"
+        }
+      ]
     }
   ],
   "github": [

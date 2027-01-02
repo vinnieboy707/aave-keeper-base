@@ -33,6 +33,7 @@ import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'no
 import { dirname } from 'node:path';
 import { redactSecrets } from './logger.js';
 import { readKeeperEvent, type KeeperEvent, type KeeperEventKind, type KeeperWebhook } from './webhook.js';
+import { budgetedFetch } from './rate-budget.js';
 
 /** The kinds the hub lets project `keeper` write (chronos-console PR #23, `loop_projects.kinds`). */
 export const HUB_KEEPER_KINDS = [
@@ -279,7 +280,14 @@ export type CallResult =
   | { ok: true; status: number; body: Record<string, unknown> }
   | { ok: false; status: number; reason: string; body: Record<string, unknown> };
 
-const defaultFetch: HubFetch = (url, init) => fetch(url, init);
+const defaultFetch: HubFetch = (url, init) => {
+  try {
+    if (new URL(url).hostname.endsWith('.supabase.co')) return budgetedFetch('supabase-rest', url, init);
+  } catch {
+    // strict: an unparseable URL falls through to plain fetch, which fails loudly as status 0
+  }
+  return fetch(url, init);
+};
 
 function asRecord(value: unknown): Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value) ? { ...value } : {};

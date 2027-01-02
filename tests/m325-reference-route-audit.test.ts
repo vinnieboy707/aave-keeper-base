@@ -227,7 +227,7 @@ describe('m325 file references and duplicates', () => {
     assert.equal(status.status, 200);
     const body = (await status.json()) as { ok: boolean; routes: string[] };
     assert.equal(body.ok, true);
-    assert.deepEqual([...body.routes].sort(), [KEEPER_PATH, STATUS_PATH, ERRORS_PATH, '/price'].sort());
+    assert.deepEqual([...body.routes].sort(), [KEEPER_PATH, STATUS_PATH, ERRORS_PATH, '/price', '/rate-limit'].sort());
     const keeper = await relayFetch(new Request('https://relay.example/keeper', { method: 'POST', body: '{}' }), env);
     assert.equal(keeper.status, 401, '/keeper must reach the keeper handler and refuse no token');
     const errorsNoToken = await relayFetch(new Request('https://relay.example/errors'), env);

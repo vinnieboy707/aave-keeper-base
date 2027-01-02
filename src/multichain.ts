@@ -12,6 +12,7 @@
  * wording is pinned by tests; only `readNativeBalances` touches the network.
  */
 import { createPublicClient, formatEther, http, type Address } from 'viem';
+import { budgetedFetch } from './rate-budget.js';
 
 export interface ChainRef {
   name: string;
@@ -47,7 +48,7 @@ export async function readNativeBalances(
     chains.map(async (chain): Promise<ChainBalance> => {
       try {
         const client = createPublicClient({
-          transport: http(chain.rpcUrl, { timeout: 12_000, retryCount: 0 }),
+          transport: http(chain.rpcUrl, { timeout: 12_000, retryCount: 0, fetchFn: ((input: string | URL | Request, init?: RequestInit) => budgetedFetch('keeper-rpc-mainnet', typeof input === 'string' ? input : input instanceof URL ? input.toString() : input.url, init)) as typeof fetch }),
         });
         const [balanceWei, chainId] = await Promise.all([
           client.getBalance({ address }),

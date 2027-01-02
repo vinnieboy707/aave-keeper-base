@@ -34,6 +34,7 @@
  * Pure: built-ins only (Intl, JSON, fetch). No Node module import.
  */
 import { formatPtTime, isPtTime } from './api-routes.js';
+import { budgetedFetch } from './rate-budget.js';
 
 export type ModelProviderId = 'openrouter' | 'groq' | 'gemini' | 'cloudflare' | 'pollinations';
 export type ModelTask = 'small-text' | 'code-edit' | 'money-decision';
@@ -466,7 +467,7 @@ async function callProvider(
   deps: ModelCallDeps,
 ): Promise<ProviderCallOutcome> {
   const now = deps.now ?? (() => new Date());
-  const doFetch = deps.fetchImpl ?? fetch;
+  const doFetch = deps.fetchImpl ?? ((url: string, init?: RequestInit) => budgetedFetch('model-fallback', url, init));
   const timeoutMs = Math.max(100, deps.timeoutMs ?? 15_000);
   const baseBackoff = Math.max(1, deps.backoffMs ?? MODEL_BACKOFF_MS);
   const maxBackoff = Math.max(baseBackoff, deps.maxBackoffMs ?? MODEL_MAX_BACKOFF_MS);

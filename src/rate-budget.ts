@@ -12,10 +12,54 @@
  * quota. The live record is written by `writeRateBudgetRecord` and shown on
  * the site live telemetry page.
  */
-import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 
 export const RATE_BUDGET_PATH = 'config/rate-budget.json';
+export const RATE_LOCATIONS_PATH = 'config/rate-budget-locations.json';
+export const RATE_BYPASS_PATH = 'config/rate-budget-bypass.json';
+export const RATE_CALL_LOG_PATH = 'logs/call-log.jsonl';
+
+/** One outbound call in the append-only call log used to rank the busiest hosts and endpoints. */
+export interface RateCallLogRecord {
+  schema: 'rate-call/v1';
+  atUtc: string;
+  atPt: string;
+  jobId: string;
+  hostId: string;
+  host: string;
+  endpoint: string;
+  status: number | null;
+  ok: boolean;
+  limitError: boolean;
+}
+
+/** Hide key-shaped path segments and never write a query string into the call log. */
+export function callEndpointLabel(url: string): string {
+  try {
+    const parsed = new URL(url);
+    const path = parsed.pathname
+      .split('/')
+      .map((part) => (part.length >= 16 || /^[A-Za-z0-9_-]{24,}$/.test(part) ? '[redacted]' : part))
+      .join('/');
+    return `${parsed.origin}${path === '/' ? '' : path}`;
+  } catch {
+    // strict: an unparseable URL has no endpoint label; callers already refused it before fetch
+    return '[unparseable]';
+  }
+}
+
+/** Append one call to the call log. A failed write is loud in the result, never a throw for the caller. */
+export function appendRateCallLog(root: string, record: RateCallLogRecord): { ok: boolean; detail: string } {
+  try {
+    const full = join(root, RATE_CALL_LOG_PATH);
+    mkdirSync(dirname(full), { recursive: true });
+    writeFileSync(full, `${JSON.stringify(record)}\n`, { encoding: 'utf8', flag: 'a' });
+    return { ok: true, detail: RATE_CALL_LOG_PATH };
+  } catch (error) {
+    return { ok: false, detail: error instanceof Error ? error.message : String(error) };
+  }
+}
 
 export interface RateQuota {
   amount: number;
@@ -59,6 +103,8 @@ export interface RateHost {
   keyEnv?: string;
   paidDecision?: string;
   needsChenzo?: string;
+  /** Every file and line in the codebase that calls or lists this host. Filled from RATE_LOCATIONS_PATH. */
+  locations?: string[];
 }
 
 export interface RateJob {
@@ -142,6 +188,7 @@ interface HostState {
   blockedUntil: number;
   state: 'OK' | 'COOLDOWN' | 'FAILED';
   reason?: string;
+  lastError: string | null;
   totalCalls: number;
   lastUsedAt: number;
 }
@@ -179,6 +226,11 @@ export interface RateHostSnapshot {
   fallbacks: string[];
   sourceUrl: string;
   sourceReadAt: string;
+  windowSeconds: number;
+  limitNote: string;
+  resetAtUtc: string;
+  lastError: string | null;
+  locations: string[];
   keyEnv?: string;
   needsChenzo?: string;
 }
@@ -211,7 +263,20 @@ export interface RadarScanCost {
 export function loadRateBudgetConfig(root: string = process.cwd()): RateBudgetConfig {
   const path = join(root, RATE_BUDGET_PATH);
   if (!existsSync(path)) throw new Error(`rate budget config is missing: ${RATE_BUDGET_PATH}`);
-  return JSON.parse(readFileSync(path, 'utf8')) as RateBudgetConfig;
+  const config = JSON.parse(readFileSync(path, 'utf8')) as RateBudgetConfig;
+  const locationsPath = join(root, RATE_LOCATIONS_PATH);
+  if (existsSync(locationsPath)) {
+    try {
+      const parsed = JSON.parse(readFileSync(locationsPath, 'utf8')) as PhaseLocationsFile;
+      for (const row of config.hosts) {
+        const locations = parsed.hosts?.[row.id];
+        if (Array.isArray(locations)) row.locations = [...locations];
+      }
+    } catch {
+      // strict: a malformed locations file is reported by checkRateBudgetLocations; the table still loads
+    }
+  }
+  return config;
 }
 
 function finitePositive(value: unknown): value is number {
@@ -481,6 +546,8 @@ export interface RateBudgetOptions {
   now?: () => number;
   sleep?: (ms: number) => Promise<void>;
   onEvent?: (event: RateBudgetEvent) => void;
+  onCall?: (record: RateCallLogRecord) => void;
+  callLogRoot?: string;
   maxWaitMs?: number;
   limitErrorBackoffMs?: number;
   downBackoffMs?: number;
@@ -506,6 +573,8 @@ export class RateBudgetController {
   private readonly limitErrorBackoffMs: number;
   private readonly downBackoffMs: number;
   private readonly minRateMultiplier: number;
+  private readonly onCall: ((record: RateCallLogRecord) => void) | undefined;
+  private readonly callLogRoot: string | undefined;
   private readonly scheduled: Record<string, number>;
   private readonly recorded: RateBudgetEvent[] = [];
   private activeHostId: string | null = null;
@@ -521,6 +590,8 @@ export class RateBudgetController {
     this.limitErrorBackoffMs = Math.max(0, options.limitErrorBackoffMs ?? config.defaults.limitErrorBackoffMs);
     this.downBackoffMs = Math.max(0, options.downBackoffMs ?? config.defaults.downBackoffMs);
     this.minRateMultiplier = Math.min(1, Math.max(0.01, options.minRateMultiplier ?? config.defaults.minRateMultiplier));
+    this.onCall = options.onCall;
+    this.callLogRoot = options.callLogRoot;
     this.scheduled = schedulePerMinute(config);
     const started = this.now();
     for (const spec of config.hosts) {
@@ -544,6 +615,7 @@ export class RateBudgetController {
         blockedUntil: 0,
         state: hasUsableLimit(spec) ? 'OK' : 'FAILED',
         reason: hasUsableLimit(spec) ? undefined : unusableReason(spec),
+        lastError: null,
         totalCalls: 0,
         lastUsedAt: 0,
       });
@@ -833,6 +905,7 @@ export class RateBudgetController {
       state.blockedUntil = now + backoff;
       state.state = 'COOLDOWN';
       state.reason = `limit error backoff ${backoff} ms`;
+      state.lastError = `HTTP ${outcome.status ?? 429}: ${outcome.detail ?? 'rate limit'}`;
       const next = state.spec.fallbacks[0] ?? 'none';
       const message =
         `RATE LIMIT: host=${lease.hostId} job=${lease.jobId} status=${outcome.status ?? 429} ` +
@@ -847,6 +920,7 @@ export class RateBudgetController {
       state.blockedUntil = now + backoff;
       state.state = 'FAILED';
       state.reason = `host down ${backoff} ms`;
+      state.lastError = `down: ${outcome.detail ?? 'host down'}`;
       const next = state.spec.fallbacks[0] ?? 'none';
       this.emit(
         'down',
@@ -870,6 +944,23 @@ export class RateBudgetController {
 
   recordSuccess(lease: RateBudgetLease): void {
     this.recordOutcome(lease, {});
+  }
+
+  private recordCall(jobId: string, hostId: string, host: string, target: string, status: number | null, ok: boolean, limitError: boolean, at: number): void {
+    const record: RateCallLogRecord = {
+      schema: 'rate-call/v1',
+      atUtc: new Date(at).toISOString(),
+      atPt: ptString(new Date(at)),
+      jobId,
+      hostId,
+      host,
+      endpoint: callEndpointLabel(target),
+      status,
+      ok,
+      limitError,
+    };
+    if (this.callLogRoot !== undefined) appendRateCallLog(this.callLogRoot, record);
+    this.onCall?.(record);
   }
 
   /**
@@ -934,6 +1025,7 @@ export class RateBudgetController {
         }
         if (limitText !== '') {
           this.recordLimitError(lease, response.status === 429 ? 429 : 200, limitText);
+          this.recordCall(jobId, lease.hostId, leaseSpec.host, target, response.status, false, true, this.now());
           lastReason = `${lease.hostId}: ${limitText}`;
           if (attempts < maxAttempts && candidates.length > 1) {
             const current = this.states.get(lease.hostId)?.spec;
@@ -944,11 +1036,13 @@ export class RateBudgetController {
           return response;
         }
         this.recordSuccess(lease);
+        this.recordCall(jobId, lease.hostId, leaseSpec.host, target, response.status, response.ok, false, this.now());
         return response;
       } catch (error) {
         // strict: network or fetch failure is recorded as a down host and rethrown after the candidate loop
         const detail = error instanceof Error ? error.message : String(error);
         this.recordDown(lease, detail);
+        this.recordCall(jobId, lease.hostId, leaseSpec.host, target, null, false, false, this.now());
         lastReason = `${lease.hostId}: ${detail}`;
       }
     }
@@ -988,6 +1082,11 @@ export class RateBudgetController {
         callsLeftMinute: minuteLeft,
         timeToResetSeconds: Math.max(0, Math.round((windowResetAt(state.windowStart || now, now, windowMs) - now) / 1000)),
         minuteResetSeconds: Math.max(0, Math.round((windowResetAt(state.minuteStart || now, now, 60_000) - now) / 1000)),
+        windowSeconds: spec.windowSeconds,
+        limitNote: spec.limitNote,
+        resetAtUtc: new Date(now + Math.max(0, (windowResetAt(state.windowStart || now, now, windowMs) - now))).toISOString(),
+        lastError: state.lastError,
+        locations: [...(spec.locations ?? [])],
         rateMultiplier: state.rateMultiplier,
         state: state.blockedUntil > now ? (state.state === 'COOLDOWN' ? 'COOLDOWN' : 'FAILED') : hasUsableLimit(spec) ? 'OK' : 'FAILED',
         active: spec.id === active,
@@ -1029,7 +1128,7 @@ let singleton: RateBudgetController | undefined;
 
 /** The one process-wide controller. Every default caller shares its counters. */
 export function sharedRateBudget(): RateBudgetController {
-  if (singleton === undefined) singleton = new RateBudgetController(loadRateBudgetConfig());
+  if (singleton === undefined) singleton = new RateBudgetController(loadRateBudgetConfig(), { callLogRoot: process.cwd() });
   return singleton;
 }
 
@@ -1075,6 +1174,355 @@ export function writeRateBudgetRecord(root: string = process.cwd(), controller: 
 }
 
 /** Read the newest live rate-budget record from a job or state file. */
+export interface PhaseLocationsFile {
+  schema: 'rate-budget-locations/v1';
+  generatedAt: string;
+  hosts: Record<string, string[]>;
+}
+
+export interface RateBypassFileEntry {
+  reason: string;
+  lines: string[];
+}
+
+export interface RateBypassRegister {
+  schema: 'rate-budget-bypass/v1';
+  what: string;
+  files: Record<string, RateBypassFileEntry>;
+}
+
+export interface OutboundCallSite {
+  file: string;
+  line: number;
+  text: string;
+}
+
+function walkFiles(root: string, dir: string, out: string[] = []): string[] {
+  const full = join(root, dir);
+  if (!existsSync(full)) return out;
+  for (const entry of readdirSync(full, { withFileTypes: true })) {
+    if (entry.name === 'node_modules' || entry.name.startsWith('.git')) continue;
+    const rel = join(dir, entry.name);
+    if (entry.isDirectory()) walkFiles(root, rel, out);
+    else if (/\.(?:ts|tsx|mjs|cjs|js|json)$/.test(entry.name) && !/\.test\.(?:ts|mjs|js)$/.test(entry.name)) out.push(rel.split('\\').join('/'));
+  }
+  return out;
+}
+
+/** Every code and config file a host can be called from or listed in. */
+export function listRateCodebaseFiles(root: string = process.cwd()): string[] {
+  const files = new Set<string>();
+  for (const dir of ['src', 'scripts', 'deploy/relay', 'cloud-brain/src', 'config']) {
+    for (const file of walkFiles(root, dir)) files.add(file);
+  }
+  if (existsSync(join(root, '.env.example'))) files.add('.env.example');
+  return [...files].sort();
+}
+
+function escapeRegExp(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function hostPattern(host: string): RegExp {
+  return new RegExp(`(?<![A-Za-z0-9.-])${escapeRegExp(host)}(?![A-Za-z0-9-])`, 'i');
+}
+
+/** Scan the code and config for every line that names each host. */
+export function scanHostLocations(root: string, config: RateBudgetConfig): Record<string, string[]> {
+  const files = listRateCodebaseFiles(root);
+  const linesByFile = new Map<string, string[]>();
+  for (const file of files) {
+    try {
+      linesByFile.set(file, readFileSync(join(root, file), 'utf8').split('\n'));
+    } catch {
+      // strict: unreadable file is skipped here; checkRateBudgetLocations reports missing files from the stored list
+    }
+  }
+  const out: Record<string, string[]> = {};
+  for (const row of config.hosts) {
+    const pattern = hostPattern(row.host);
+    const found: string[] = [];
+    for (const [file, lines] of linesByFile) {
+      for (let index = 0; index < lines.length; index += 1) {
+        if (pattern.test(lines[index] ?? '')) found.push(`${file}:${index + 1}`);
+      }
+    }
+    out[row.id] = found;
+  }
+  return out;
+}
+
+/** Regenerate `config/rate-budget-locations.json` from the codebase. */
+export function syncRateBudgetLocations(root: string = process.cwd(), config: RateBudgetConfig = loadRateBudgetConfig(root)): PhaseLocationsFile {
+  const file: PhaseLocationsFile = {
+    schema: 'rate-budget-locations/v1',
+    generatedAt: new Date().toISOString(),
+    hosts: scanHostLocations(root, config),
+  };
+  const full = join(root, RATE_LOCATIONS_PATH);
+  mkdirSync(dirname(full), { recursive: true });
+  writeFileSync(full, `${JSON.stringify(file, null, 2)}\n`, 'utf8');
+  return file;
+}
+
+/** Read the stored host location list; a missing or malformed file returns an empty map. */
+export function loadRateBudgetLocations(root: string = process.cwd()): Record<string, string[]> {
+  const full = join(root, RATE_LOCATIONS_PATH);
+  if (!existsSync(full)) return {};
+  try {
+    const parsed = JSON.parse(readFileSync(full, 'utf8')) as Partial<PhaseLocationsFile>;
+    return parsed.hosts ?? {};
+  } catch {
+    // strict: malformed locations file is reported by checkRateBudgetLocations
+    return {};
+  }
+}
+
+/**
+ * Check every row names its files and lines, those locations exist, and no
+ * discovered caller is missing from a row.
+ */
+export function checkRateBudgetLocations(
+  root: string = process.cwd(),
+  config: RateBudgetConfig = loadRateBudgetConfig(root),
+  stored: Record<string, string[]> = loadRateBudgetLocations(root),
+): string[] {
+  const errors: string[] = [];
+  const discovered = scanHostLocations(root, config);
+  for (const row of config.hosts) {
+    const listed = stored[row.id] ?? [];
+    if (!Array.isArray(listed) || listed.length === 0) {
+      errors.push(`host ${row.id}: no file location is listed for this row`);
+      continue;
+    }
+    for (const entry of listed) {
+      const match = /^(.+):(\d+)$/.exec(entry);
+      if (match === null) {
+        errors.push(`host ${row.id}: location ${JSON.stringify(entry)} is not file:line`);
+        continue;
+      }
+      const rel = match[1] as string;
+      const lineNo = Number(match[2]);
+      const full = join(root, rel);
+      if (!existsSync(full) || !statSync(full).isFile()) {
+        errors.push(`host ${row.id}: listed file does not exist: ${rel}`);
+        continue;
+      }
+      const lineCount = readFileSync(full, 'utf8').split('\n').length;
+      if (!Number.isInteger(lineNo) || lineNo < 1 || lineNo > lineCount) {
+        errors.push(`host ${row.id}: listed line is out of range: ${entry}`);
+      }
+    }
+    if (row.limitStatus !== 'NOT_CALLED' && !listed.some((entry) => !entry.startsWith(RATE_BUDGET_PATH))) {
+      errors.push(`host ${row.id}: no caller or listing outside ${RATE_BUDGET_PATH}`);
+    }
+    const expected = discovered[row.id] ?? [];
+    const storedSet = new Set(listed);
+    for (const entry of expected) {
+      if (!storedSet.has(entry)) errors.push(`host ${row.id}: caller missing from locations: ${entry}`);
+    }
+    const expectedSet = new Set(expected);
+    for (const entry of listed) {
+      if (!expectedSet.has(entry)) errors.push(`host ${row.id}: listed location no longer matches the code: ${entry}`);
+    }
+  }
+  const ids = new Set(config.hosts.map((row) => row.id));
+  for (const id of Object.keys(stored)) {
+    if (!ids.has(id)) errors.push(`locations file names unknown host row: ${id}`);
+  }
+  return errors;
+}
+
+function directCallKind(line: string): string | null {
+  const trimmed = line.trim();
+  if (trimmed === '' || trimmed.startsWith('*') || trimmed.startsWith('//') || trimmed.startsWith('/*')) return null;
+  if (/budgetedFetch\b/.test(line)) return null;
+  if (/sharedRateBudget\(\)\.fetch\s*\(/.test(line)) return null;
+  if (/RpcHostRouter|budgetedTransport/.test(line)) return null;
+  if (/(?<![A-Za-z0-9_.'"])async\s+fetch\s*\(/.test(line)) return null;
+  if (/(?<![A-Za-z0-9_.'"])fetch\s*\(\s*(?:request\b|input\b[^)]*:)/.test(line)) return null;
+  if (/(?<![A-Za-z0-9_.'"])fetch\s*\(/.test(line)) return 'fetch';
+  if (/\?\?\s*fetch\b/.test(line)) return 'fetch-default';
+  if (/globalThis\.fetch\b/.test(line)) return 'fetch';
+  if (/(?<![A-Za-z0-9_.'"])http\((?![s]\))/.test(line)) return 'viem-http';
+  if (/new\s+WebSocket\s*\(/.test(line)) return 'websocket';
+  if (/\bhttps?\.(?:get|request)\s*\(/.test(line)) return 'node-http';
+  return null;
+}
+
+/** Direct outbound call sites outside the shared rate budget module. */
+export function scanDirectOutboundCallSites(root: string = process.cwd()): OutboundCallSite[] {
+  const out: OutboundCallSite[] = [];
+  for (const file of listRateCodebaseFiles(root)) {
+    if (file === 'src/rate-budget.ts') continue;
+    if (!/\.(?:ts|tsx|mjs|cjs|js)$/.test(file)) continue;
+    let lines: string[];
+    try {
+      lines = readFileSync(join(root, file), 'utf8').split('\n');
+    } catch {
+      // strict: an unreadable file is skipped here; checkRateBudgetLocations reports missing listed files
+      continue;
+    }
+    for (let index = 0; index < lines.length; index += 1) {
+      const text = lines[index] ?? '';
+      if (directCallKind(text) !== null) out.push({ file, line: index + 1, text: text.trim() });
+    }
+  }
+  return out;
+}
+
+/** Read the reviewed bypass register. */
+export function loadRateBypassRegister(root: string = process.cwd()): RateBypassRegister {
+  const full = join(root, RATE_BYPASS_PATH);
+  if (!existsSync(full)) return { schema: 'rate-budget-bypass/v1', what: '', files: {} };
+  try {
+    const parsed = JSON.parse(readFileSync(full, 'utf8')) as Partial<RateBypassRegister>;
+    return { schema: 'rate-budget-bypass/v1', what: parsed.what ?? '', files: parsed.files ?? {} };
+  } catch {
+    // strict: malformed bypass register is reported by checkRateBudgetBypass as every site missing
+    return { schema: 'rate-budget-bypass/v1', what: '', files: {} };
+  }
+}
+
+/**
+ * Fail when any direct outbound call site bypasses the shared budget module and
+ * is not in the reviewed bypass register, or when a register entry is stale.
+ */
+export function checkRateBudgetBypass(root: string = process.cwd(), register: RateBypassRegister = loadRateBypassRegister(root)): string[] {
+  const errors: string[] = [];
+  const sites = scanDirectOutboundCallSites(root);
+  const byFile = new Map<string, OutboundCallSite[]>();
+  for (const site of sites) byFile.set(site.file, [...(byFile.get(site.file) ?? []), site]);
+  const registerFiles = new Set(Object.keys(register.files));
+  for (const file of new Set([...byFile.keys(), ...registerFiles])) {
+    const entry = register.files[file];
+    const found = byFile.get(file) ?? [];
+    if (entry === undefined) {
+      for (const site of found) {
+        errors.push(`bypass: ${site.file}:${site.line} direct outbound call is not routed through src/rate-budget.ts: ${site.text.slice(0, 120)}`);
+      }
+      continue;
+    }
+    if (typeof entry.reason !== 'string' || entry.reason.trim() === '') errors.push(`bypass register ${file}: reason is missing`);
+    const wanted = [...(entry.lines ?? [])];
+    for (const site of found) {
+      const index = wanted.indexOf(site.text);
+      if (index === -1) {
+        errors.push(`bypass: ${site.file}:${site.line} direct outbound call is not in ${RATE_BYPASS_PATH}: ${site.text.slice(0, 120)}`);
+      } else {
+        wanted.splice(index, 1);
+      }
+    }
+    if (wanted.length > 0) {
+      for (const stale of wanted) errors.push(`bypass register ${file}: listed call no longer exists: ${stale.slice(0, 120)}`);
+    }
+  }
+  return errors;
+}
+
+/** Build a bypass register from the current code; every file needs an explicit reason. */
+export function buildRateBypassRegister(root: string, reasons: Record<string, string>): RateBypassRegister {
+  const sites = scanDirectOutboundCallSites(root);
+  const files: Record<string, RateBypassFileEntry> = {};
+  for (const site of sites) {
+    const reason = reasons[site.file];
+    if (reason === undefined || reason.trim() === '') throw new Error(`no bypass reason given for ${site.file}`);
+    const entry = (files[site.file] ??= { reason, lines: [] });
+    entry.lines.push(site.text);
+  }
+  return {
+    schema: 'rate-budget-bypass/v1',
+    what: 'Every reviewed direct outbound call site outside src/rate-budget.ts. A new or changed direct call fails npm run check:rate-budget until it is either routed through the shared budget or this file is updated with a reason. Separate Worker and relay runtimes and operator-only scripts are listed here; shared src/ modules are budgeted.',
+    files,
+  };
+}
+
+export interface RateBudgetUsageRow {
+  host_id: string;
+  host: string;
+  window_seconds: number;
+  limit_value: number | null;
+  limit_unit: string;
+  limit_status: string;
+  calls_used: number;
+  calls_left: number;
+  reset_at: string;
+  last_error: string | null;
+  read_at: string;
+  headroom_pct: number;
+  state: string;
+  live_state: string;
+  budget_per_minute: number;
+  planned_per_minute: number;
+  source_url: string;
+  source_read_at: string;
+  locations: string[];
+  key_env?: string;
+  needs_chenzo?: string;
+}
+
+/** One Supabase usage row per host: host, window, calls used, calls left, reset time, last error and read time. */
+export function rateBudgetUsageRows(snapshot: RateBudgetSnapshot): RateBudgetUsageRow[] {
+  return snapshot.hosts.map((host) => ({
+    host_id: host.id,
+    host: host.host,
+    window_seconds: host.windowSeconds,
+    limit_value: host.limit,
+    limit_unit: host.unit,
+    limit_status: host.limitStatus,
+    calls_used: host.callsInWindow,
+    calls_left: host.callsLeftWindow,
+    reset_at: host.resetAtUtc,
+    last_error: host.lastError,
+    read_at: snapshot.generatedAtUtc,
+    headroom_pct: host.headroomPct,
+    state: host.state,
+    live_state: host.liveState,
+    budget_per_minute: host.budgetPerMinute,
+    planned_per_minute: host.plannedPerMinute,
+    source_url: host.sourceUrl,
+    source_read_at: host.sourceReadAt,
+    locations: host.locations,
+    ...(host.keyEnv === undefined ? {} : { key_env: host.keyEnv }),
+    ...(host.needsChenzo === undefined ? {} : { needs_chenzo: host.needsChenzo }),
+  }));
+}
+
+export interface SupabaseUsageEnv {
+  [name: string]: string | undefined;
+}
+
+export interface SupabaseUsageOptions {
+  fetchImpl?: (input: string, init: { method: string; headers: Record<string, string>; body?: string; signal?: AbortSignal }) => Promise<{ status: number; text: () => Promise<string> }>;
+}
+
+/**
+ * Store one snapshot in Supabase `public.rate_budget_usage`. A missing key is a
+ * loud NOT WRITTEN result, never a silent success; a failed insert is reported
+ * with its HTTP status.
+ */
+export async function writeRateBudgetUsageToSupabase(
+  env: SupabaseUsageEnv,
+  snapshot: RateBudgetSnapshot,
+  options: SupabaseUsageOptions = {},
+): Promise<{ ok: true; inserted: number; table: string; readAt: string } | { ok: false; inserted: number; table: string; reason: string }> {
+  const table = 'rate_budget_usage';
+  const rows = rateBudgetUsageRows(snapshot);
+  try {
+    const { supabaseConfig, postRows } = await import('./supabase.js');
+    const cfg = supabaseConfig(env as NodeJS.ProcessEnv);
+    const result = await postRows({ ...cfg, profile: 'public' }, table, rows, {
+      ...(options.fetchImpl === undefined ? {} : { fetchImpl: options.fetchImpl }),
+    });
+    if (!result.ok) {
+      return { ok: false, inserted: result.inserted, table, reason: `insert failed (${result.inserted}/${rows.length}, http ${result.status}): ${result.error ?? 'unknown'}` };
+    }
+    return { ok: true, inserted: result.inserted, table, readAt: snapshot.generatedAtUtc };
+  } catch (error) {
+    return { ok: false, inserted: 0, table, reason: error instanceof Error ? error.message : String(error) };
+  }
+}
+
 export function readRateBudgetRecord(root: string = process.cwd()): { ok: true; record: RateBudgetSnapshot; path: string; mtimeMs: number } | { ok: false; reason: string } {
   const candidates = ['jobs/rate-budget/last.json', 'state/rate-budget.json'];
   const present = candidates.filter((rel) => existsSync(join(root, rel)));

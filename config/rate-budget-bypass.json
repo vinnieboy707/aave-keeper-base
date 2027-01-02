@@ -1,0 +1,580 @@
+{
+  "schema": "rate-budget-bypass/v1",
+  "what": "Every reviewed direct outbound call site outside src/rate-budget.ts. A new or changed direct call fails npm run check:rate-budget until it is either routed through the shared budget or this file is updated with a reason. Separate Worker and relay runtimes and operator-only scripts are listed here; shared src/ modules are budgeted.",
+  "files": {
+    "cloud-brain/src/heartbeat.ts": {
+      "reason": "Cloud Brain Worker runtime runs on workerd without node:fs, so it cannot import the node-based shared budget module; tracked separately.",
+      "lines": [
+        "const fetchImpl = args.fetchImpl ?? fetch;",
+        "const fetchImpl = args.fetchImpl ?? fetch;"
+      ]
+    },
+    "cloud-brain/src/memory.ts": {
+      "reason": "Cloud Brain Worker runtime runs on workerd without node:fs, so it cannot import the node-based shared budget module; tracked separately.",
+      "lines": [
+        "const fetchImpl = opts.fetchImpl ?? fetch;"
+      ]
+    },
+    "cloud-brain/src/preflight.ts": {
+      "reason": "Cloud Brain Worker runtime runs on workerd without node:fs, so it cannot import the node-based shared budget module; tracked separately.",
+      "lines": [
+        "const fetchImpl = opts.fetchImpl ?? fetch;"
+      ]
+    },
+    "cloud-brain/src/tools.ts": {
+      "reason": "Cloud Brain Worker runtime runs on workerd without node:fs, so it cannot import the node-based shared budget module; tracked separately.",
+      "lines": [
+        "const fetchImpl = ctx.fetchImpl ?? fetch;"
+      ]
+    },
+    "scripts/aave-health-sweep.ts": {
+      "reason": "operator-run CLI script: direct outbound call not yet migrated to the shared budget; tracked here so a new bypass fails the check.",
+      "lines": [
+        "response = await fetch(url, {",
+        "response = await fetch(url, { signal: AbortSignal.timeout(30_000) });"
+      ]
+    },
+    "scripts/aave-history-scan.ts": {
+      "reason": "operator-run CLI script: direct outbound call not yet migrated to the shared budget; tracked here so a new bypass fails the check.",
+      "lines": [
+        "response = await fetch(url, { signal: AbortSignal.timeout(30_000) });",
+        "response = await fetch(url, {"
+      ]
+    },
+    "scripts/allow-paths.ts": {
+      "reason": "operator-run CLI script: direct outbound call not yet migrated to the shared budget; tracked here so a new bypass fails the check.",
+      "lines": [
+        "const transport = http(rpcUrl, { retryCount: 2, timeout: 30_000 });"
+      ]
+    },
+    "scripts/arb-heartbeat.ts": {
+      "reason": "operator-run CLI script: direct outbound call not yet migrated to the shared budget; tracked here so a new bypass fails the check.",
+      "lines": [
+        "transport: http(rpcUrl, { timeout: 30_000, retryCount: 1 }),",
+        "transport: http(rpc?.rpcUrl ?? '', { timeout: 15_000, retryCount: 1 }),"
+      ]
+    },
+    "scripts/arb-spray-fork.ts": {
+      "reason": "operator-run CLI script: direct outbound call not yet migrated to the shared budget; tracked here so a new bypass fails the check.",
+      "lines": [
+        "const response = await fetch(FORK, {",
+        "const upstream = createPublicClient({ chain: mainnet, transport: http(UPSTREAM_RPC, { timeout: 40_000, retryCount: 1 }) });",
+        "const client = createPublicClient({ chain: mainnet, transport: http(FORK, { timeout: 60_000 }) }) as PublicClient<Transport, Chain>;",
+        "const ownerWallet = createWalletClient({ account: ownerAccount, chain: mainnet, transport: http(FORK, { timeout: 60_000 }) });"
+      ]
+    },
+    "scripts/arb-spray-ping.ts": {
+      "reason": "operator-run CLI script: direct outbound call not yet migrated to the shared budget; tracked here so a new bypass fails the check.",
+      "lines": [
+        "transport: http(rpcUrl, {"
+      ]
+    },
+    "scripts/arb-spray-ready.ts": {
+      "reason": "operator-run CLI script: direct outbound call not yet migrated to the shared budget; tracked here so a new bypass fails the check.",
+      "lines": [
+        "transport: http(rpcUrl, { timeout: 30_000, retryCount: 1 }),"
+      ]
+    },
+    "scripts/arb-spray.ts": {
+      "reason": "operator-run CLI script: direct outbound call not yet migrated to the shared budget; tracked here so a new bypass fails the check.",
+      "lines": [
+        "const client = createPublicClient({ chain, transport: http(rpcUrl, { timeout: 30_000, retryCount: 1 }) });",
+        ": http(rpcUrl, { timeout: 30_000, retryCount: 1 }),"
+      ]
+    },
+    "scripts/arbitrage-scan.ts": {
+      "reason": "operator-run CLI script: direct outbound call not yet migrated to the shared budget; tracked here so a new bypass fails the check.",
+      "lines": [
+        "transport: http(rpcUrl, { timeout: 30_000, retryCount: 1 }),"
+      ]
+    },
+    "scripts/balance.ts": {
+      "reason": "operator-run CLI script: direct outbound call not yet migrated to the shared budget; tracked here so a new bypass fails the check.",
+      "lines": [
+        "const client = createPublicClient({ chain: base, transport: http(cfg.rpcUrls[0], { retryCount: 2, timeout: 30_000 }) });"
+      ]
+    },
+    "scripts/borrower-buckets-enrich.mjs": {
+      "reason": "operator-run CLI script: direct outbound call not yet migrated to the shared budget; tracked here so a new bypass fails the check.",
+      "lines": [
+        "client: createPublicClient({ chain: mainnet, transport: http(host, { timeout: 30_000, retryCount: 0 }) }),"
+      ]
+    },
+    "scripts/borrower-buckets-quotes.mjs": {
+      "reason": "operator-run CLI script: direct outbound call not yet migrated to the shared budget; tracked here so a new bypass fails the check.",
+      "lines": [
+        "client: createPublicClient({ chain: mainnet, transport: http(host, { timeout: 30_000, retryCount: 0 }) }),"
+      ]
+    },
+    "scripts/borrower-buckets-scan.mjs": {
+      "reason": "operator-run CLI script: direct outbound call not yet migrated to the shared budget; tracked here so a new bypass fails the check.",
+      "lines": [
+        "return createPublicClient({ chain: mainnet, transport: http(host, { timeout: 30_000, retryCount: 0 }) });"
+      ]
+    },
+    "scripts/competition.mjs": {
+      "reason": "operator-run CLI script: direct outbound call not yet migrated to the shared budget; tracked here so a new bypass fails the check.",
+      "lines": [
+        "const response = await fetch(host, {"
+      ]
+    },
+    "scripts/contract-connections-read.mjs": {
+      "reason": "operator-run CLI script: direct outbound call not yet migrated to the shared budget; tracked here so a new bypass fails the check.",
+      "lines": [
+        "response = await fetch(target.url, {"
+      ]
+    },
+    "scripts/crossing-watch.ts": {
+      "reason": "operator-run CLI script: direct outbound call not yet migrated to the shared budget; tracked here so a new bypass fails the check.",
+      "lines": [
+        "return createPublicClient({ chain: mainnet, transport: http(host, { retryCount: 0, timeout: RPC_TIMEOUT_MS }) });"
+      ]
+    },
+    "scripts/daily-ops.ts": {
+      "reason": "operator-run CLI script: direct outbound call not yet migrated to the shared budget; tracked here so a new bypass fails the check.",
+      "lines": [
+        "transport: http(rpcUrl(chainId), { timeout: 30_000, retryCount: 1 }),",
+        "transport: http(url, { timeout: 15_000, retryCount: 0 }),",
+        "transport: http(url, { timeout: 30_000, retryCount: 1 }),"
+      ]
+    },
+    "scripts/deploy-gate.ts": {
+      "reason": "operator-run CLI script: direct outbound call not yet migrated to the shared budget; tracked here so a new bypass fails the check.",
+      "lines": [
+        "const response = await fetch(url, {",
+        "response = await fetch(`${parsedUrl.origin}/rest/v1/${query}`, {"
+      ]
+    },
+    "scripts/deploy-stage.ts": {
+      "reason": "operator-run CLI script: direct outbound call not yet migrated to the shared budget; tracked here so a new bypass fails the check.",
+      "lines": [
+        "response = await fetch(`${parsedUrl.origin}/rest/v1/${query}`, {"
+      ]
+    },
+    "scripts/deploy.ts": {
+      "reason": "operator-run CLI script: direct outbound call not yet migrated to the shared budget; tracked here so a new bypass fails the check.",
+      "lines": [
+        "const transport = http(firstUrl, { retryCount: 2, timeout: 30_000 });"
+      ]
+    },
+    "scripts/dive-board.mjs": {
+      "reason": "operator-run CLI script: direct outbound call not yet migrated to the shared budget; tracked here so a new bypass fails the check.",
+      "lines": [
+        "client: createPublicClient({ chain: mainnet, transport: http(host, { timeout: 30_000, retryCount: 0 }) }),"
+      ]
+    },
+    "scripts/eyes-scan.ts": {
+      "reason": "operator-run CLI script: direct outbound call not yet migrated to the shared budget; tracked here so a new bypass fails the check.",
+      "lines": [
+        "transport: http(rpcUrl, { timeout: 30_000, retryCount: 1 }),"
+      ]
+    },
+    "scripts/feed.ts": {
+      "reason": "operator-run CLI script: direct outbound call not yet migrated to the shared budget; tracked here so a new bypass fails the check.",
+      "lines": [
+        "const transport = feedTransportKind(rpc) === 'ws' ? webSocket(rpc) : http(rpc, { timeout: 30_000, retryCount: 2 });"
+      ]
+    },
+    "scripts/finish-mainnet.ts": {
+      "reason": "operator-run CLI script: direct outbound call not yet migrated to the shared budget; tracked here so a new bypass fails the check.",
+      "lines": [
+        "transport: http(RPC_URL, { timeout: 15_000, retryCount: 0 }),",
+        "transport: http(RPC_URL, { timeout: 60_000, retryCount: 0 }),"
+      ]
+    },
+    "scripts/fork-mainnet.ts": {
+      "reason": "operator-run CLI script: direct outbound call not yet migrated to the shared budget; tracked here so a new bypass fails the check.",
+      "lines": [
+        "const response = await fetch(FORK, {",
+        "const head = createPublicClient({ chain: mainnet, transport: http(FORK_RPC, { timeout: 40_000 }) });",
+        "const client = createPublicClient({ chain: mainnet, transport: http(FORK, { timeout: 60_000 }) });"
+      ]
+    },
+    "scripts/host-latency.mjs": {
+      "reason": "operator-run CLI script: direct outbound call not yet migrated to the shared budget; tracked here so a new bypass fails the check.",
+      "lines": [
+        "const response = await fetch(url, { ...init, signal: AbortSignal.timeout(TIMEOUT_MS) });"
+      ]
+    },
+    "scripts/jobs.ts": {
+      "reason": "operator-run CLI script: direct outbound call not yet migrated to the shared budget; tracked here so a new bypass fails the check.",
+      "lines": [
+        "const response = await fetch(`${cfg.url}/rest/v1/money_ledger?select=net_usd,state&order=created_at.asc`, {",
+        "const inserted = await fetch(`${cfg.url}/rest/v1/vp_reports?on_conflict=report_key`, {"
+      ]
+    },
+    "scripts/keeper-command.ts": {
+      "reason": "operator-run CLI script: direct outbound call not yet migrated to the shared budget; tracked here so a new bypass fails the check.",
+      "lines": [
+        "transport: fallback(urls.map((url) => http(url, { timeout: 8000, retryCount: 0 }))),"
+      ]
+    },
+    "scripts/keys-check.ts": {
+      "reason": "operator-run CLI script: direct outbound call not yet migrated to the shared budget; tracked here so a new bypass fails the check.",
+      "lines": [
+        "return createPublicClient({ chain, transport: http(url, { timeout: 8000, retryCount: 0 }) });",
+        "const response = await fetch(url, { signal: AbortSignal.timeout(10_000) });"
+      ]
+    },
+    "scripts/latency.ts": {
+      "reason": "operator-run CLI script: direct outbound call not yet migrated to the shared budget; tracked here so a new bypass fails the check.",
+      "lines": [
+        "const response = await fetch(url, {"
+      ]
+    },
+    "scripts/ledger-open.ts": {
+      "reason": "operator-run CLI script: direct outbound call not yet migrated to the shared budget; tracked here so a new bypass fails the check.",
+      "lines": [
+        "const client = createPublicClient({ chain: chain.viemChain, transport: http(cfg.rpcUrls[0], { retryCount: 2, timeout: 30_000 }) });"
+      ]
+    },
+    "scripts/lender-pair-scan.ts": {
+      "reason": "operator-run CLI script: direct outbound call not yet migrated to the shared budget; tracked here so a new bypass fails the check.",
+      "lines": [
+        "const response = await fetch(url, {"
+      ]
+    },
+    "scripts/liquidation-scout.mjs": {
+      "reason": "operator-run CLI script: direct outbound call not yet migrated to the shared budget; tracked here so a new bypass fails the check.",
+      "lines": [
+        "client: createPublicClient({ chain: VIEM_CHAIN, transport: http(host, { timeout: 40_000, retryCount: 1 }) }),"
+      ]
+    },
+    "scripts/liquidation-watch.mjs": {
+      "reason": "operator-run CLI script: direct outbound call not yet migrated to the shared budget; tracked here so a new bypass fails the check.",
+      "lines": [
+        "const clients = HOSTS.map((host) => ({ host, client: createPublicClient({ chain: VIEM_CHAIN, transport: http(host, { timeout: 20_000, retryCount: 1 }) }) }));"
+      ]
+    },
+    "scripts/live-analysis.ts": {
+      "reason": "operator-run CLI script: direct outbound call not yet migrated to the shared budget; tracked here so a new bypass fails the check.",
+      "lines": [
+        "transport: http(cfg.rpcUrls[0], { timeout: 30_000, retryCount: 2 }),"
+      ]
+    },
+    "scripts/mainnet-status.mjs": {
+      "reason": "operator-run CLI script: direct outbound call not yet migrated to the shared budget; tracked here so a new bypass fails the check.",
+      "lines": [
+        "const response = await fetch(url, {"
+      ]
+    },
+    "scripts/make-a-trade.ts": {
+      "reason": "operator-run CLI script: direct outbound call not yet migrated to the shared budget; tracked here so a new bypass fails the check.",
+      "lines": [
+        "const response = await fetch(RPC, {"
+      ]
+    },
+    "scripts/measure-base-venues.ts": {
+      "reason": "operator-run CLI script: direct outbound call not yet migrated to the shared budget; tracked here so a new bypass fails the check.",
+      "lines": [
+        "const client = createPublicClient({ chain: base, transport: http(rpcUrl, { retryCount: 2, timeout: 30_000 }) });"
+      ]
+    },
+    "scripts/ops-monitor.ts": {
+      "reason": "operator-run CLI script: direct outbound call not yet migrated to the shared budget; tracked here so a new bypass fails the check.",
+      "lines": [
+        "const response = await fetch(`${base}/chat/completions`, {"
+      ]
+    },
+    "scripts/path-scan.ts": {
+      "reason": "operator-run CLI script: direct outbound call not yet migrated to the shared budget; tracked here so a new bypass fails the check.",
+      "lines": [
+        "transport: http(process.env.BASE_RPC_URL || process.env.RPC_URL || RPC_FALLBACK, {"
+      ]
+    },
+    "scripts/phone-live.ts": {
+      "reason": "operator-run CLI script: direct outbound call not yet migrated to the shared budget; tracked here so a new bypass fails the check.",
+      "lines": [
+        "const client = createPublicClient({ chain: mainnet, transport: http(rpcUrl, { timeout: 10000, retryCount: 0 }) });"
+      ]
+    },
+    "scripts/phone-sql.mjs": {
+      "reason": "operator-run CLI script: direct outbound call not yet migrated to the shared budget; tracked here so a new bypass fails the check.",
+      "lines": [
+        "response = await fetch(`${base}/v1/projects/${PROJECT_REF}/database/query`, {"
+      ]
+    },
+    "scripts/pool-scan.ts": {
+      "reason": "operator-run CLI script: direct outbound call not yet migrated to the shared budget; tracked here so a new bypass fails the check.",
+      "lines": [
+        "transport: http(process.env.BASE_RPC_URL || process.env.RPC_URL || RPC_FALLBACK, {"
+      ]
+    },
+    "scripts/preflight.ts": {
+      "reason": "operator-run CLI script: direct outbound call not yet migrated to the shared budget; tracked here so a new bypass fails the check.",
+      "lines": [
+        "const response = await fetch(url, {",
+        "const client = createPublicClient({ chain: entry.viemChain, transport: http(cfg.rpcUrls[0], { timeout: 20_000 }) });"
+      ]
+    },
+    "scripts/price-shock.ts": {
+      "reason": "operator-run CLI script: direct outbound call not yet migrated to the shared budget; tracked here so a new bypass fails the check.",
+      "lines": [
+        "const clients = HOSTS.map((host) => createPublicClient({ chain: mainnet, transport: http(host, { timeout: 30_000, retryCount: 0 }) }));"
+      ]
+    },
+    "scripts/rate-budget.ts": {
+      "reason": "governed probe: the script reserves a lease through the shared controller before this raw fetch and records the outcome on the lease.",
+      "lines": [
+        "const response = await fetch(target.url, target.init);"
+      ]
+    },
+    "scripts/reconcile.ts": {
+      "reason": "operator-run CLI script: direct outbound call not yet migrated to the shared budget; tracked here so a new bypass fails the check.",
+      "lines": [
+        "const client = createPublicClient({ chain: base, transport: http(cfg.rpcUrls[0], { retryCount: 2, timeout: 30_000 }) });"
+      ]
+    },
+    "scripts/records-export.ts": {
+      "reason": "operator-run CLI script: direct outbound call not yet migrated to the shared budget; tracked here so a new bypass fails the check.",
+      "lines": [
+        "const client = createPublicClient({ chain: base, transport: http(cfg.rpcUrls[0], { timeout: 30_000, retryCount: 2 }) });"
+      ]
+    },
+    "scripts/rehearse-first-send.ts": {
+      "reason": "operator-run CLI script: direct outbound call not yet migrated to the shared budget; tracked here so a new bypass fails the check.",
+      "lines": [
+        "return createPublicClient({ chain: mainnet, transport: http(url, { timeout: 60_000 }) });",
+        "const response = await fetch(url, {",
+        "const head = createPublicClient({ chain: mainnet, transport: http(upstreamRpcUrl, { timeout: 40_000 }) });"
+      ]
+    },
+    "scripts/reliquidation-focus.ts": {
+      "reason": "operator-run CLI script: direct outbound call not yet migrated to the shared budget; tracked here so a new bypass fails the check.",
+      "lines": [
+        "return createPublicClient({ chain: mainnet, transport: http(host, { retryCount: 0, timeout: RPC_TIMEOUT_MS }) });"
+      ]
+    },
+    "scripts/replay.ts": {
+      "reason": "operator-run CLI script: direct outbound call not yet migrated to the shared budget; tracked here so a new bypass fails the check.",
+      "lines": [
+        "transport: http(cfg.rpcUrls[0], { timeout: 30_000, retryCount: 2 }),"
+      ]
+    },
+    "scripts/report.ts": {
+      "reason": "operator-run CLI script: direct outbound call not yet migrated to the shared budget; tracked here so a new bypass fails the check.",
+      "lines": [
+        "const client = createPublicClient({ chain: base, transport: http(cfg.rpcUrls[0], { timeout: 8_000, retryCount: 1 }) });"
+      ]
+    },
+    "scripts/rescue-tokens.ts": {
+      "reason": "operator-run CLI script: direct outbound call not yet migrated to the shared budget; tracked here so a new bypass fails the check.",
+      "lines": [
+        "const transport = http(rpcUrl, { retryCount: 2, timeout: 30_000 });"
+      ]
+    },
+    "scripts/rpc-check.ts": {
+      "reason": "operator-run CLI script: direct outbound call not yet migrated to the shared budget; tracked here so a new bypass fails the check.",
+      "lines": [
+        "const response = await fetch(url, {"
+      ]
+    },
+    "scripts/runbook-sync.mjs": {
+      "reason": "operator-run CLI script: direct outbound call not yet migrated to the shared budget; tracked here so a new bypass fails the check.",
+      "lines": [
+        "const fetchImpl = options.fetchImpl ?? fetch;"
+      ]
+    },
+    "scripts/sanctions-refresh.ts": {
+      "reason": "operator-run CLI script: direct outbound call not yet migrated to the shared budget; tracked here so a new bypass fails the check.",
+      "lines": [
+        "const response = await fetch(SANCTIONS_SOURCE, { signal: AbortSignal.timeout(30_000) });"
+      ]
+    },
+    "scripts/send-mainnet-gas.ts": {
+      "reason": "operator-run CLI script: direct outbound call not yet migrated to the shared budget; tracked here so a new bypass fails the check.",
+      "lines": [
+        "const transport = http(rpcUrl, { retryCount: 2, timeout: 30_000 });"
+      ]
+    },
+    "scripts/set-min-profit-bps.ts": {
+      "reason": "operator-run CLI script: direct outbound call not yet migrated to the shared budget; tracked here so a new bypass fails the check.",
+      "lines": [
+        "const transport = http(rpcUrl, { retryCount: 2, timeout: 30_000 });"
+      ]
+    },
+    "scripts/set-operator.ts": {
+      "reason": "operator-run CLI script: direct outbound call not yet migrated to the shared budget; tracked here so a new bypass fails the check.",
+      "lines": [
+        "const transport = http(rpcUrl, { retryCount: 2, timeout: 30_000 });"
+      ]
+    },
+    "scripts/status.ts": {
+      "reason": "operator-run CLI script: direct outbound call not yet migrated to the shared budget; tracked here so a new bypass fails the check.",
+      "lines": [
+        "transport: http(first, { timeout: 15_000, retryCount: 0 }),"
+      ]
+    },
+    "scripts/sweep.ts": {
+      "reason": "operator-run CLI script: direct outbound call not yet migrated to the shared budget; tracked here so a new bypass fails the check.",
+      "lines": [
+        "const client = createPublicClient({ chain: entry.viemChain, transport: http(cfg.rpcUrls[0], { retryCount: 2, timeout: 30_000 }) });",
+        "const wallet = createWalletClient({ account, chain: entry.viemChain, transport: http(cfg.rpcUrls[0], { retryCount: 2, timeout: 30_000 }) });"
+      ]
+    },
+    "scripts/terminal-pickup.mjs": {
+      "reason": "operator-run CLI script: direct outbound call not yet migrated to the shared budget; tracked here so a new bypass fails the check.",
+      "lines": [
+        "return fetch(url, init);"
+      ]
+    },
+    "scripts/time-chain-paths.ts": {
+      "reason": "operator-run CLI script: direct outbound call not yet migrated to the shared budget; tracked here so a new bypass fails the check.",
+      "lines": [
+        "const client = createPublicClient({ chain: entry.viemChain, transport: http(rpcUrl, { retryCount: 2, timeout: 30_000 }) });"
+      ]
+    },
+    "scripts/universal-deploy.ts": {
+      "reason": "operator-run CLI script: direct outbound call not yet migrated to the shared budget; tracked here so a new bypass fails the check.",
+      "lines": [
+        "const transport = http(rpc, { retryCount: 1, timeout: 30_000 });"
+      ]
+    },
+    "scripts/universe.ts": {
+      "reason": "operator-run CLI script: direct outbound call not yet migrated to the shared budget; tracked here so a new bypass fails the check.",
+      "lines": [
+        "transport: http(process.env.BASE_RPC_URL || process.env.RPC_URL || RPC_FALLBACK, {",
+        "const response = await fetch(BALANCER_POOLS_API, { signal: AbortSignal.timeout(20_000) });"
+      ]
+    },
+    "scripts/venue-lender-matrix.ts": {
+      "reason": "operator-run CLI script: direct outbound call not yet migrated to the shared budget; tracked here so a new bypass fails the check.",
+      "lines": [
+        "response = await fetch(state.url, {",
+        "const response = await fetch(SOL_RPC, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }), signal: AbortSignal.timeout(20_000) });",
+        "const response = await fetch(url, { signal: AbortSignal.timeout(20_000) });"
+      ]
+    },
+    "scripts/verify-chains.ts": {
+      "reason": "operator-run CLI script: direct outbound call not yet migrated to the shared budget; tracked here so a new bypass fails the check.",
+      "lines": [
+        "const client = createPublicClient({ chain: entry.viemChain, transport: http(url, { retryCount: 1, timeout: 20_000 }) });"
+      ]
+    },
+    "scripts/verify-contract.ts": {
+      "reason": "operator-run CLI script: direct outbound call not yet migrated to the shared budget; tracked here so a new bypass fails the check.",
+      "lines": [
+        "const client = createPublicClient({ chain: base, transport: http(cfg.rpcUrls[0]) });",
+        "const response = await fetch(query, { signal: AbortSignal.timeout(20_000) });"
+      ]
+    },
+    "scripts/watch-near.mjs": {
+      "reason": "operator-run CLI script: direct outbound call not yet migrated to the shared budget; tracked here so a new bypass fails the check.",
+      "lines": [
+        "client: createPublicClient({ chain: mainnet, transport: http(host, { timeout: 30_000, retryCount: 0 }) }),"
+      ]
+    },
+    "scripts/watch.ts": {
+      "reason": "operator-run CLI script: direct outbound call not yet migrated to the shared budget; tracked here so a new bypass fails the check.",
+      "lines": [
+        "const socket = new WebSocket(url);"
+      ]
+    },
+    "scripts/winning-contracts-scan.mjs": {
+      "reason": "operator-run CLI script: direct outbound call not yet migrated to the shared budget; tracked here so a new bypass fails the check.",
+      "lines": [
+        "const response = await fetch(host, {",
+        "const response = await fetch(url, { signal: AbortSignal.timeout(45_000) });"
+      ]
+    },
+    "src/bundle.ts": {
+      "reason": "money write path: bundle relay submission keeps its own transport and explicit failure handling; changing it would alter money-moving behaviour.",
+      "lines": [
+        "const doFetch: RelayFetch = options.fetchImpl ?? fetch;"
+      ]
+    },
+    "src/chain.ts": {
+      "reason": "viem http(url) endpoint is wrapped by RpcHostRouter, which leases every RPC request through the shared RateBudgetController; the scanner matches the inner transport constructor only.",
+      "lines": [
+        "http(url, {"
+      ]
+    },
+    "src/dashboard.ts": {
+      "reason": "inline browser-side same-origin telemetry fetch in generated HTML; not a server outbound call.",
+      "lines": [
+        "return fetch(url,{cache:'no-store',credentials:'same-origin'}).then(function(r){"
+      ]
+    },
+    "src/error-log.mjs": {
+      "reason": "pure .mjs module runs under plain node without the TypeScript loader; tracked for migration to the shared budget.",
+      "lines": [
+        "const fetchImpl = options.fetchImpl ?? ((url, init) => fetch(url, init));",
+        "const fetchImpl = options.fetchImpl ?? ((url, init) => fetch(url, init));"
+      ]
+    },
+    "src/index.ts": {
+      "reason": "websocket read lane constructor; requests are leased by the RpcHostRouter/WsHostPool budget in src/chain.ts.",
+      "lines": [
+        "const socket = new WebSocket(url);"
+      ]
+    },
+    "src/keeper.ts": {
+      "reason": "websocket read lane constructor; requests are leased by the RpcHostRouter/WsHostPool budget in src/chain.ts.",
+      "lines": [
+        "const socket = new WebSocket(url);"
+      ]
+    },
+    "src/mainnet-oracle.mjs": {
+      "reason": "pure .mjs module runs under plain node without the TypeScript loader; tracked for migration to the shared budget.",
+      "lines": [
+        "const fetchImpl = deps.fetchImpl ?? fetch;"
+      ]
+    },
+    "src/site-pages.ts": {
+      "reason": "inline browser-side same-origin telemetry fetch in generated HTML; not a server outbound call.",
+      "lines": [
+        "const response = await fetch(endpoint, { cache: 'no-store', credentials: 'same-origin' });"
+      ]
+    },
+    "src/solomon.mjs": {
+      "reason": "pure .mjs module runs under plain node without the TypeScript loader; tracked for migration to the shared budget.",
+      "lines": [
+        "const fetchImpl = options.fetchImpl ?? ((url, init) => fetch(url, init));"
+      ]
+    },
+    "src/write-path.ts": {
+      "reason": "money write path: mainnet Flashbots relay transport keeps its own method and explicit failure handling; changing it would alter money-moving behaviour.",
+      "lines": [
+        "return http(MAINNET_WRITE_URL, {"
+      ]
+    },
+    "scripts/dashboard-refresh.mjs": {
+      "reason": "Operator-only dashboard refresh script merged from main on 2027-01-01; reviewed direct fetch kept on its own transport; wiring it needs its Supabase and RPC endpoints checked against the host table",
+      "lines": [
+        "const res = await fetch(url, { headers: { Accept: 'application/json', ...headers }, signal: AbortSignal.timeout(timeoutMs) });",
+        "const res = await fetch(`${url}/rest/v1/${path}`, {",
+        "const res = await fetch(`${url}/rest/v1/${table}?select=*&limit=1`, {",
+        "const res = await fetch(CHECKOUT_URL, { redirect: 'follow', signal: AbortSignal.timeout(20000) });",
+        "const res = await fetch(RPC[chain], {"
+      ]
+    },
+    "src/alerts.ts": {
+      "reason": "Agent alerts target arbitrary operator-configured webhook and ntfy URLs; the host is unknown until runtime, so alert delivery stays direct and is registered here; Telegram and ntfy keep their documented hosts in the rate table when configured",
+      "lines": [
+        "const response = await fetch(cfg.webhookUrl, {",
+        "const response = await fetch(`https://api.telegram.org/bot${cfg.telegramToken}/sendMessage`, {",
+        "const response = await fetch(url, {",
+        "const response = await fetch(cfg.webhookUrl, { signal: AbortSignal.timeout(TIMEOUT_MS) });",
+        "const response = await fetch(`https://api.telegram.org/bot${cfg.telegramToken}/getMe`, {"
+      ]
+    },
+    "src/hub-loop.ts": {
+      "reason": "Hub ingest defaults to the shared supabase-rest budget for *.supabase.co; local fake hubs and tests use a plain fetch transport because their host is not in the static rate table",
+      "lines": [
+        "return fetch(url, init);"
+      ]
+    },
+    "src/webhook.ts": {
+      "reason": "Keeper webhook defaults to the shared workers-relay budget for *.workers.dev; test and local relay URLs use a plain fetch transport because their host is not in the static rate table",
+      "lines": [
+        "return fetch(url, init);"
+      ]
+    },
+    "src/rate-monitor.ts": {
+      "reason": "Rate monitor alert send targets an arbitrary ALERT_WEBHOOK_URL or the relay receiver; the alert host is not known until runtime, so alert delivery stays direct and is registered here",
+      "lines": [
+        ": fetch(config.url, { method: 'POST', headers, body: JSON.stringify(payload), signal: AbortSignal.timeout(RATE_LIMIT_ALERT_TIMEOUT_MS) }));"
+      ]
+    }
+  }
+}

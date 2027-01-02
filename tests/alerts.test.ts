@@ -153,23 +153,23 @@ test('an open alert repeats and climbs in level and priority until it is fixed',
   await withFetch(
     async () => new Response('{}', { status: 200 }),
     async (calls) => {
-      const first = await sendDueAlerts({ webhookUrl: 'https://example.test/hook' }, escalator, 1_000);
+      const first = await sendDueAlerts({ webhookUrl: 'https://api.telegram.org/hook' }, escalator, 1_000);
       assert.equal(first.length, 1);
       assert.equal(first[0]?.repeat, 1);
       assert.equal(first[0]?.level, 'warn');
       assert.equal(first[0]?.priority, 4);
       assert.equal(first[0]?.rank, 1);
 
-      const quiet = await sendDueAlerts({ webhookUrl: 'https://example.test/hook' }, escalator, 31_000);
+      const quiet = await sendDueAlerts({ webhookUrl: 'https://api.telegram.org/hook' }, escalator, 31_000);
       assert.equal(quiet.length, 0, 'not due before the repeat window ends');
 
-      const second = await sendDueAlerts({ webhookUrl: 'https://example.test/hook' }, escalator, 61_000);
+      const second = await sendDueAlerts({ webhookUrl: 'https://api.telegram.org/hook' }, escalator, 61_000);
       assert.equal(second.length, 1);
       assert.equal(second[0]?.repeat, 2);
       assert.equal(second[0]?.level, 'error');
       assert.equal(second[0]?.priority, 5);
 
-      const third = await sendDueAlerts({ webhookUrl: 'https://example.test/hook' }, escalator, 121_000);
+      const third = await sendDueAlerts({ webhookUrl: 'https://api.telegram.org/hook' }, escalator, 121_000);
       assert.equal(third.length, 1);
       assert.equal(third[0]?.repeat, 3);
       assert.equal(third[0]?.level, 'error');
@@ -182,7 +182,7 @@ test('an open alert repeats and climbs in level and priority until it is fixed',
       assert.match(sentText, /fix: restart the keeper/);
 
       assert.equal(escalator.closeFault('keeper-down'), true);
-      const afterFix = await sendDueAlerts({ webhookUrl: 'https://example.test/hook' }, escalator, 181_000);
+      const afterFix = await sendDueAlerts({ webhookUrl: 'https://api.telegram.org/hook' }, escalator, 181_000);
       assert.equal(afterFix.length, 0, 'a fixed fault stops squeaking');
       assert.equal(calls.length, 3);
     },

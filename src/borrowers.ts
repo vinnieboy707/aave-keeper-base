@@ -9,6 +9,7 @@ import { BASE_CHAIN_ID, chainEntry, ETHEREUM_CHAIN_ID } from './chains.js';
 import type { Config } from './config.js';
 import { log, redactSecrets } from './logger.js';
 import { evmScoutTargets, type ScoutBorrowLog } from './scout-targets.mjs';
+import { budgetedFetch } from './rate-budget.js';
 
 /**
  * Preferred window in blocks, by chain.
@@ -214,7 +215,7 @@ function defaultHosts(
     }
     const client = createPublicClient({
       chain,
-      transport: http(url, { retryCount: 0, timeout: timeoutMs }),
+      transport: http(url, { retryCount: 0, timeout: timeoutMs, fetchFn: ((input: string | URL | Request, init?: RequestInit) => budgetedFetch(chain.id === BASE_CHAIN_ID ? 'keeper-rpc-base' : chain.id === ETHEREUM_CHAIN_ID ? 'keeper-rpc-mainnet' : 'keeper-rpc-arbitrum', typeof input === 'string' ? input : input instanceof URL ? input.toString() : input.url, init)) as typeof fetch }),
     });
     return {
       name,

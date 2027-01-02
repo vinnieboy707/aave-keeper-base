@@ -26,6 +26,8 @@
  */
 
 /** The live test Chenzo ran on 2026-12-23 at 2:23 PM PT. */
+import { budgetedFetch } from './rate-budget.js';
+
 export const LIVE_TEST_AT_PT = '2026-12-23 02:23 PM PST';
 export const LIVE_TEST_SOURCE = 'Chenzo live test, 2026-12-23 2:23 PM PT';
 
@@ -443,7 +445,7 @@ async function requestJson(
   env: object | null | undefined,
   deps: ApiProbeDeps,
 ): Promise<JsonAnswer> {
-  const doFetch = deps.fetchImpl ?? fetch;
+  const doFetch = deps.fetchImpl ?? ((url: string, init?: RequestInit) => budgetedFetch('api-routes', url, init));
   const timeoutMs = Math.max(100, deps.timeoutMs ?? 8_000);
   let response: Response;
   try {

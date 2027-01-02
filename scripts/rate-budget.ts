@@ -9,13 +9,18 @@
  * --probe      (default) send one governed probe to keyless OK-limit RPC hosts and to keyed hosts whose saved key exists
  */
 import {
+  checkRateBudgetBypass,
+  checkRateBudgetLocations,
   loadRateBudgetConfig,
-  validateRateBudgetConfig,
+  loadRateBudgetLocations,
+  rateBudgetUsageRows,
   safeCallsPerHour,
+  validateRateBudgetConfig,
   radarScanCost,
   hasUsableLimit,
   sharedRateBudget,
   writeRateBudgetRecord,
+  writeRateBudgetUsageToSupabase,
   type RateHost,
 } from '../src/rate-budget.js';
 
@@ -25,11 +30,15 @@ const checkOnly = args.has('--check');
 const noProbe = args.has('--no-probe');
 const wantJson = args.has('--json');
 const config = loadRateBudgetConfig(ROOT);
+const locations = loadRateBudgetLocations(ROOT);
 const errors = validateRateBudgetConfig(config);
+const locationErrors = checkRateBudgetLocations(ROOT, config, locations);
+const bypassErrors = checkRateBudgetBypass(ROOT);
+const allErrors = [...errors, ...locationErrors, ...bypassErrors];
 
-if (errors.length > 0) {
-  console.error(`rate budget FAILED: ${errors.length} config error(s)`);
-  for (const error of errors) console.error(`- ${error}`);
+if (allErrors.length > 0) {
+  console.error(`rate budget FAILED: ${allErrors.length} error(s): config ${errors.length}, locations ${locationErrors.length}, bypass ${bypassErrors.length}`);
+  for (const error of allErrors) console.error(`- ${error}`);
   process.exit(1);
 }
 
@@ -37,7 +46,8 @@ const safeHour = safeCallsPerHour(config);
 const radar = radarScanCost(config);
 
 if (checkOnly) {
-  console.log(`rate budget config OK: ${config.hosts.length} hosts, ${config.jobs.length} jobs, ${errors.length} errors, safe calls/hour ${safeHour}`);
+  console.log(`rate budget config OK: ${config.hosts.length} hosts, ${config.jobs.length} jobs, ${allErrors.length} errors, safe calls/hour ${safeHour}`);
+  console.log(`locations OK: every host names its files and lines (${Object.values(locations).reduce((sum, list) => sum + list.length, 0)} locations); bypass check OK`);
   console.log(`radar scan cost: before ${radar.before.totalCalls} calls at ${radar.before.fixedPaceMs} ms fixed pace with no shared tracking; after planned ${radar.after.plannedCalls}, sent ${radar.after.sentCalls}, skipped ${radar.after.skippedCalls}`);
   process.exit(0);
 }
@@ -161,15 +171,30 @@ if (noProbe) {
 
 const written = writeRateBudgetRecord(ROOT, controller);
 const snapshot = controller.snapshot();
+let supabaseResult: string;
+if (args.has('--no-supabase')) {
+  supabaseResult = 'NOT WRITTEN: --no-supabase given';
+} else {
+  const stored = await writeRateBudgetUsageToSupabase(process.env, snapshot);
+  supabaseResult = stored.ok
+    ? `written ${stored.inserted} usage row(s) to public.${stored.table} at ${stored.readAt}`
+    : `NOT WRITTEN: ${stored.reason}`;
+  if (!stored.ok && args.has('--require-supabase')) {
+    console.error(`rate budget Supabase FAILED: ${supabaseResult}`);
+    process.exit(1);
+  }
+}
 if (wantJson) {
-  console.log(JSON.stringify(snapshot, null, 2));
+  console.log(JSON.stringify({ ...snapshot, supabase: supabaseResult, usageRows: rateBudgetUsageRows(snapshot) }, null, 2));
 } else {
   console.log(`rate budget live record written: ${written.state}, ${written.job}, ${written.telemetry}`);
+  console.log(`supabase usage store: ${supabaseResult}`);
   console.log(`hosts ${snapshot.hosts.length}; active host ${snapshot.activeHost ?? 'none'}; total safe calls/hour ${snapshot.totalSafeCallsPerHour}; probes sent ${probed} (ok ${probeOk}, failed ${probeFailed}); skipped limit FAILED ${skippedLimitFailed}; skipped key-gated ${skippedKeyed}`);
-  console.log('host | state | planned/min | calls made | calls left minute | reset s | active');
+  console.log('host | state | headroom % | limit | calls used | calls left | reset s | last error | locations | active');
   for (const host of snapshot.hosts) {
     const tier = host.limitStatus === 'OK' ? host.state : host.limitStatus === 'OPERATOR_BUDGET' ? 'OPERATOR_BUDGET' : host.limitStatus === 'NOT_CALLED' ? 'NOT_CALLED' : 'LIMIT_FAILED';
-    console.log(`${host.id} | ${tier} | ${host.plannedPerMinute} | ${host.callsMade} | ${host.callsLeftMinute} | ${host.minuteResetSeconds} | ${host.active ? 'YES' : 'no'}`);
+    const where = host.locations.length === 0 ? 'NONE' : `${host.locations[0]}${host.locations.length > 1 ? ` (+${host.locations.length - 1})` : ''}`;
+    console.log(`${host.id} | ${tier} | ${host.headroomPct} | ${host.limit === null ? 'UNKNOWN' : `${host.limit} ${host.unit}`} | ${host.callsInWindow} | ${host.callsLeftWindow} | ${host.timeToResetSeconds} | ${host.lastError === null ? 'none' : host.lastError.replace(/\|/g, '/').slice(0, 60)} | ${where} | ${host.active ? 'YES' : 'no'}`);
   }
   console.log(`radar scan cost: before ${radar.before.totalCalls} calls; after planned ${radar.after.plannedCalls}, sent ${radar.after.sentCalls}, skipped ${radar.after.skippedCalls}`);
 }

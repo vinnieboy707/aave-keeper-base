@@ -2450,14 +2450,20 @@
     },
     {
       "path": "src/accountability.ts",
-      "sha256": "1047c9983c56c21f87a9f81fe3ab505141536af7d844639e595e7fbfc0d614cc",
-      "lines": 342,
-      "imports": [],
+      "sha256": "ce0b623251b0703f8886a33f131c9ab20069691018546e4f14d0d33b7f62fa1a",
+      "lines": 344,
+      "imports": [
+        {
+          "local": "budgetedFetch",
+          "imported": "budgetedFetch",
+          "from": "./rate-budget.js"
+        }
+      ],
       "functions": [
         {
           "module": "src/accountability.ts",
           "name": "issueSignature",
-          "line": 136,
+          "line": 138,
           "params": [
             {
               "name": "issue",
@@ -2484,7 +2490,7 @@
         {
           "module": "src/accountability.ts",
           "name": "issuesFromRows",
-          "line": 141,
+          "line": 143,
           "params": [
             {
               "name": "source",
@@ -2521,7 +2527,7 @@
         {
           "module": "src/accountability.ts",
           "name": "mergeKnownIssues",
-          "line": 162,
+          "line": 164,
           "params": [
             {
               "name": "existing",
@@ -2564,7 +2570,7 @@
         {
           "module": "src/accountability.ts",
           "name": "openIssues",
-          "line": 191,
+          "line": 193,
           "params": [
             {
               "name": "issues",
@@ -2589,7 +2595,7 @@
         {
           "module": "src/accountability.ts",
           "name": "applyFixProof",
-          "line": 196,
+          "line": 198,
           "params": [
             {
               "name": "issues",
@@ -2627,7 +2633,7 @@
         {
           "module": "src/accountability.ts",
           "name": "buildVpReport",
-          "line": 209,
+          "line": 211,
           "params": [
             {
               "name": "input",
@@ -2664,7 +2670,7 @@
         {
           "module": "src/accountability.ts",
           "name": "loadAccountability",
-          "line": 253,
+          "line": 255,
           "params": [
             {
               "name": "source",
@@ -2703,7 +2709,7 @@
         {
           "module": "src/accountability.ts",
           "name": "runAccountabilityPass",
-          "line": 302,
+          "line": 304,
           "params": [
             {
               "name": "input",
@@ -5742,14 +5748,20 @@
     },
     {
       "path": "src/api-routes.ts",
-      "sha256": "8020dce488141ff80743f8928df24be390b169f55d3dac97363ada82845bf4dc",
-      "lines": 836,
-      "imports": [],
+      "sha256": "d585fac37c12d619c43da9864ea33a3b0aac02b247384052ddbe593ca8e7d5e1",
+      "lines": 838,
+      "imports": [
+        {
+          "local": "budgetedFetch",
+          "imported": "budgetedFetch",
+          "from": "./rate-budget.js"
+        }
+      ],
       "functions": [
         {
           "module": "src/api-routes.ts",
           "name": "coinMarketCapQuotesUrl",
-          "line": 65,
+          "line": 67,
           "params": [
             {
               "name": "symbols",
@@ -5778,7 +5790,7 @@
         {
           "module": "src/api-routes.ts",
           "name": "coinDeskTickUrl",
-          "line": 76,
+          "line": 78,
           "params": [
             {
               "name": "instruments",
@@ -5807,7 +5819,7 @@
         {
           "module": "src/api-routes.ts",
           "name": "formatPtTime",
-          "line": 302,
+          "line": 304,
           "params": [
             {
               "name": "input",
@@ -5844,7 +5856,7 @@
         {
           "module": "src/api-routes.ts",
           "name": "isPtTime",
-          "line": 314,
+          "line": 316,
           "params": [
             {
               "name": "text",
@@ -5872,7 +5884,7 @@
         {
           "module": "src/api-routes.ts",
           "name": "readApiKey",
-          "line": 322,
+          "line": 324,
           "params": [
             {
               "name": "env",
@@ -5904,7 +5916,7 @@
         {
           "module": "src/api-routes.ts",
           "name": "scrubKeyValues",
-          "line": 338,
+          "line": 340,
           "params": [
             {
               "name": "text",
@@ -5945,7 +5957,7 @@
         {
           "module": "src/api-routes.ts",
           "name": "positivePrice",
-          "line": 353,
+          "line": 355,
           "params": [
             {
               "name": "value",
@@ -5972,7 +5984,7 @@
         {
           "module": "src/api-routes.ts",
           "name": "parseCoinMarketCapPrices",
-          "line": 370,
+          "line": 372,
           "params": [
             {
               "name": "body",
@@ -6003,7 +6015,7 @@
         {
           "module": "src/api-routes.ts",
           "name": "parseCoinMarketCapEthUsd",
-          "line": 385,
+          "line": 387,
           "params": [
             {
               "name": "body",
@@ -6031,7 +6043,7 @@
         {
           "module": "src/api-routes.ts",
           "name": "coinMarketCapErrorMessage",
-          "line": 390,
+          "line": 392,
           "params": [
             {
               "name": "body",
@@ -6058,7 +6070,7 @@
         {
           "module": "src/api-routes.ts",
           "name": "parseCoinDeskPrices",
-          "line": 400,
+          "line": 402,
           "params": [
             {
               "name": "body",
@@ -6088,7 +6100,7 @@
         {
           "module": "src/api-routes.ts",
           "name": "parseCoinDeskEthUsd",
-          "line": 412,
+          "line": 414,
           "params": [
             {
               "name": "body",
@@ -6116,7 +6128,7 @@
         {
           "module": "src/api-routes.ts",
           "name": "coinDeskErrorMessage",
-          "line": 417,
+          "line": 419,
           "params": [
             {
               "name": "body",
@@ -6143,7 +6155,7 @@
         {
           "module": "src/api-routes.ts",
           "name": "parseOpenRouterReply",
-          "line": 423,
+          "line": 425,
           "params": [
             {
               "name": "body",
@@ -6170,7 +6182,7 @@
         {
           "module": "src/api-routes.ts",
           "name": "openRouterErrorMessage",
-          "line": 432,
+          "line": 434,
           "params": [
             {
               "name": "body",
@@ -6195,7 +6207,7 @@
         {
           "module": "src/api-routes.ts",
           "name": "probeApi",
-          "line": 668,
+          "line": 670,
           "params": [
             {
               "name": "id",
@@ -6237,7 +6249,7 @@
         {
           "module": "src/api-routes.ts",
           "name": "collectApiStatuses",
-          "line": 687,
+          "line": 689,
           "params": [
             {
               "name": "env",
@@ -6273,7 +6285,7 @@
         {
           "module": "src/api-routes.ts",
           "name": "apiRouteSummary",
-          "line": 703,
+          "line": 705,
           "params": [
             {
               "name": "rows",
@@ -6303,7 +6315,7 @@
         {
           "module": "src/api-routes.ts",
           "name": "formatApiRouteTable",
-          "line": 723,
+          "line": 725,
           "params": [
             {
               "name": "rows",
@@ -6342,7 +6354,7 @@
         {
           "module": "src/api-routes.ts",
           "name": "apiRouteViolations",
-          "line": 756,
+          "line": 758,
           "params": [
             {
               "name": "rows",
@@ -9947,8 +9959,8 @@
     },
     {
       "path": "src/borrowers.ts",
-      "sha256": "b6ab9efec6f8fa12a79546af9aab8a1e60e7a0210fe975a476e7539d28a39713",
-      "lines": 428,
+      "sha256": "8bb88df57aa0340d245bfb2b0da69da0753053aebf2458d728ab917043ce56b1",
+      "lines": 429,
       "imports": [
         {
           "local": "createPublicClient",
@@ -10014,13 +10026,18 @@
           "local": "ScoutBorrowLog",
           "imported": "ScoutBorrowLog",
           "from": "./scout-targets.mjs"
+        },
+        {
+          "local": "budgetedFetch",
+          "imported": "budgetedFetch",
+          "from": "./rate-budget.js"
         }
       ],
       "functions": [
         {
           "module": "src/borrowers.ts",
           "name": "defaultBorrowChunkBlocks",
-          "line": 80,
+          "line": 81,
           "params": [
             {
               "name": "chainId",
@@ -10048,7 +10065,7 @@
         {
           "module": "src/borrowers.ts",
           "name": "borrowLogHostUrls",
-          "line": 121,
+          "line": 122,
           "params": [
             {
               "name": "cfg",
@@ -10079,20 +10096,25 @@
     },
     {
       "path": "src/brain-heartbeat.ts",
-      "sha256": "f248a276eeafa00c58ba3f53f449a515075e673da0bfe7ba19893bcd046d8c43",
-      "lines": 272,
+      "sha256": "5740b578f13a5c2a65b58d9160fc00a8b929aadd47248806d0769b20a34b37ad",
+      "lines": 273,
       "imports": [
         {
           "local": "redactSecrets",
           "imported": "redactSecrets",
           "from": "./logger.js"
+        },
+        {
+          "local": "budgetedFetch",
+          "imported": "budgetedFetch",
+          "from": "./rate-budget.js"
         }
       ],
       "functions": [
         {
           "module": "src/brain-heartbeat.ts",
           "name": "brainConfigFromEnv",
-          "line": 101,
+          "line": 102,
           "params": [
             {
               "name": "env",
@@ -10125,7 +10147,7 @@
         {
           "module": "src/brain-heartbeat.ts",
           "name": "createBrainHeartbeat",
-          "line": 131,
+          "line": 132,
           "params": [
             {
               "name": "options",
@@ -10143,6 +10165,7 @@
           "calls": [
             "String",
             "abort",
+            "budgetedFetch",
             "clearTimeout",
             "fetchImpl",
             "finally",
@@ -10174,7 +10197,7 @@
         {
           "module": "src/brain-heartbeat.ts",
           "name": "brainHeartbeatFromEnv",
-          "line": 251,
+          "line": 252,
           "params": [
             {
               "name": "options",
@@ -22961,8 +22984,8 @@
     },
     {
       "path": "src/hub-loop.ts",
-      "sha256": "5d25d2b2c6d6ed28f870b20bb968300f29ebdc2bb4143b4af0e96f4c509a23b5",
-      "lines": 830,
+      "sha256": "6621968ccf9c9c0201077247f1ac06c37422f3b2f261cfb361e65f4a3527d802",
+      "lines": 838,
       "imports": [
         {
           "local": "createPrivateKey",
@@ -23043,13 +23066,18 @@
           "local": "KeeperWebhook",
           "imported": "KeeperWebhook",
           "from": "./webhook.js"
+        },
+        {
+          "local": "budgetedFetch",
+          "imported": "budgetedFetch",
+          "from": "./rate-budget.js"
         }
       ],
       "functions": [
         {
           "module": "src/hub-loop.ts",
           "name": "hubModeFor",
-          "line": 91,
+          "line": 92,
           "params": [
             {
               "name": "dryRun",
@@ -23072,7 +23100,7 @@
         {
           "module": "src/hub-loop.ts",
           "name": "keeperEventRow",
-          "line": 99,
+          "line": 100,
           "params": [
             {
               "name": "event",
@@ -23115,7 +23143,7 @@
         {
           "module": "src/hub-loop.ts",
           "name": "heartbeatRow",
-          "line": 123,
+          "line": 124,
           "params": [
             {
               "name": "facts",
@@ -23157,7 +23185,7 @@
         {
           "module": "src/hub-loop.ts",
           "name": "canonicalMessage",
-          "line": 139,
+          "line": 140,
           "params": [
             {
               "name": "ts",
@@ -23185,7 +23213,7 @@
         {
           "module": "src/hub-loop.ts",
           "name": "enrollMessage",
-          "line": 144,
+          "line": 145,
           "params": [
             {
               "name": "ts",
@@ -23218,7 +23246,7 @@
         {
           "module": "src/hub-loop.ts",
           "name": "deviceKeyFromPem",
-          "line": 157,
+          "line": 158,
           "params": [
             {
               "name": "pem",
@@ -23253,7 +23281,7 @@
         {
           "module": "src/hub-loop.ts",
           "name": "loadDeviceKey",
-          "line": 171,
+          "line": 172,
           "params": [
             {
               "name": "file",
@@ -23288,7 +23316,7 @@
         {
           "module": "src/hub-loop.ts",
           "name": "createOrLoadDeviceKey",
-          "line": 187,
+          "line": 188,
           "params": [
             {
               "name": "file",
@@ -23323,7 +23351,7 @@
         {
           "module": "src/hub-loop.ts",
           "name": "hubConfigFromEnv",
-          "line": 248,
+          "line": 249,
           "params": [
             {
               "name": "env",
@@ -23359,7 +23387,7 @@
         {
           "module": "src/hub-loop.ts",
           "name": "postSigned",
-          "line": 292,
+          "line": 300,
           "params": [
             {
               "name": "url",
@@ -23417,7 +23445,7 @@
         {
           "module": "src/hub-loop.ts",
           "name": "cleanDeviceName",
-          "line": 333,
+          "line": 341,
           "params": [
             {
               "name": "raw",
@@ -23445,7 +23473,7 @@
         {
           "module": "src/hub-loop.ts",
           "name": "enrollDevice",
-          "line": 347,
+          "line": 355,
           "params": [
             {
               "name": "releaseUrl",
@@ -23508,7 +23536,7 @@
         {
           "module": "src/hub-loop.ts",
           "name": "createHubPublisher",
-          "line": 463,
+          "line": 471,
           "params": [
             {
               "name": "options",
@@ -23588,7 +23616,7 @@
         {
           "module": "src/hub-loop.ts",
           "name": "hubFromEnv",
-          "line": 795,
+          "line": 803,
           "params": [
             {
               "name": "options",
@@ -23629,7 +23657,7 @@
         {
           "module": "src/hub-loop.ts",
           "name": "withHub",
-          "line": 819,
+          "line": 827,
           "params": [
             {
               "name": "webhook",
@@ -23899,20 +23927,25 @@
     },
     {
       "path": "src/integrations.ts",
-      "sha256": "8cab9baaac9776f071733a7d5546ba754f2cd2e86d8fa8896a69a939d215b078",
-      "lines": 397,
+      "sha256": "acca31a321e6c5e002ea12dcf34b2416972843be57d5fbb5a8c60ef1f55e07c1",
+      "lines": 398,
       "imports": [
         {
           "local": "formatPtTime",
           "imported": "formatPtTime",
           "from": "./api-routes.js"
+        },
+        {
+          "local": "budgetedFetch",
+          "imported": "budgetedFetch",
+          "from": "./rate-budget.js"
         }
       ],
       "functions": [
         {
           "module": "src/integrations.ts",
           "name": "envNamePresent",
-          "line": 242,
+          "line": 243,
           "params": [
             {
               "name": "env",
@@ -23942,7 +23975,7 @@
         {
           "module": "src/integrations.ts",
           "name": "envNameStatus",
-          "line": 249,
+          "line": 250,
           "params": [
             {
               "name": "env",
@@ -23973,7 +24006,7 @@
         {
           "module": "src/integrations.ts",
           "name": "requireEnvName",
-          "line": 257,
+          "line": 258,
           "params": [
             {
               "name": "env",
@@ -24010,7 +24043,7 @@
         {
           "module": "src/integrations.ts",
           "name": "githubReadFile",
-          "line": 312,
+          "line": 313,
           "params": [
             {
               "name": "input",
@@ -24030,6 +24063,7 @@
           "complete": false,
           "calls": [
             "String",
+            "budgetedFetch",
             "doFetch",
             "encodeURIComponent",
             "formatPtTime",
@@ -24064,7 +24098,7 @@
         {
           "module": "src/integrations.ts",
           "name": "integrationKeyReport",
-          "line": 385,
+          "line": 386,
           "params": [
             {
               "name": "env",
@@ -24094,8 +24128,8 @@
     },
     {
       "path": "src/integrity.ts",
-      "sha256": "b3d22f1cd4e5eae268eaf4b368a00f073c54fabd5b3bd5040377d43dc6097826",
-      "lines": 925,
+      "sha256": "de130756de6cdb36f20829bd3308fdd1df647ac2ad5170efafbfafabad9ddfa7",
+      "lines": 927,
       "imports": [
         {
           "local": "createHash",
@@ -24136,6 +24170,11 @@
           "local": "ts",
           "imported": "default",
           "from": "typescript"
+        },
+        {
+          "local": "budgetedFetch",
+          "imported": "budgetedFetch",
+          "from": "./rate-budget.js"
         }
       ],
       "functions": [
@@ -24317,7 +24356,7 @@
         {
           "module": "src/integrity.ts",
           "name": "readLedger",
-          "line": 834,
+          "line": 836,
           "params": [
             {
               "name": "root",
@@ -24353,7 +24392,7 @@
         {
           "module": "src/integrity.ts",
           "name": "artefactProblems",
-          "line": 876,
+          "line": 878,
           "params": [
             {
               "name": "root",
@@ -24392,7 +24431,7 @@
         {
           "module": "src/integrity.ts",
           "name": "run",
-          "line": 887,
+          "line": 889,
           "params": [
             {
               "name": "options",
@@ -24521,6 +24560,7 @@
             "scripts/profit-report.ts",
             "scripts/profit-track-check.ts",
             "scripts/rate-budget.ts",
+            "scripts/rate-monitor.ts",
             "scripts/reconcile.ts",
             "scripts/records-export.ts",
             "scripts/rehearse-first-send.ts",
@@ -28324,20 +28364,25 @@
     },
     {
       "path": "src/loop.ts",
-      "sha256": "c0a99fbbbf33f873a1e3f1754ccfa26f2dd2e784727a380f6aa0242e54d8a367",
-      "lines": 255,
+      "sha256": "85ce73f0cbf00b30ae96d6832c2fd8c614b25f5e6237d4f4221ac145917ea711",
+      "lines": 257,
       "imports": [
         {
           "local": "readFileSync",
           "imported": "readFileSync",
           "from": "node:fs"
+        },
+        {
+          "local": "budgetedFetch",
+          "imported": "budgetedFetch",
+          "from": "./rate-budget.js"
         }
       ],
       "functions": [
         {
           "module": "src/loop.ts",
           "name": "emit",
-          "line": 118,
+          "line": 120,
           "params": [
             {
               "name": "project",
@@ -28412,7 +28457,7 @@
         {
           "module": "src/loop.ts",
           "name": "isOpenInstruction",
-          "line": 178,
+          "line": 180,
           "params": [
             {
               "name": "row",
@@ -28438,7 +28483,7 @@
         {
           "module": "src/loop.ts",
           "name": "readInstructions",
-          "line": 195,
+          "line": 197,
           "params": [
             {
               "name": "project",
@@ -28486,7 +28531,7 @@
         {
           "module": "src/loop.ts",
           "name": "keeperVersion",
-          "line": 242,
+          "line": 244,
           "params": [],
           "returns": "string",
           "returnKeys": [],
@@ -29362,8 +29407,8 @@
     },
     {
       "path": "src/model-fallback.ts",
-      "sha256": "5575956a82ceaac3ad67c895d510220ea6e25a3ed5fa23567e214cf14a088cb0",
-      "lines": 998,
+      "sha256": "b993059ff3800d8ad9c3b0c35ed53cda0f62c858a4a29a0114feb803565249a2",
+      "lines": 999,
       "imports": [
         {
           "local": "formatPtTime",
@@ -29374,13 +29419,18 @@
           "local": "isPtTime",
           "imported": "isPtTime",
           "from": "./api-routes.js"
+        },
+        {
+          "local": "budgetedFetch",
+          "imported": "budgetedFetch",
+          "from": "./rate-budget.js"
         }
       ],
       "functions": [
         {
           "module": "src/model-fallback.ts",
           "name": "readModelEnv",
-          "line": 240,
+          "line": 241,
           "params": [
             {
               "name": "env",
@@ -29412,7 +29462,7 @@
         {
           "module": "src/model-fallback.ts",
           "name": "scrubModelValues",
-          "line": 253,
+          "line": 254,
           "params": [
             {
               "name": "text",
@@ -29452,7 +29502,7 @@
         {
           "module": "src/model-fallback.ts",
           "name": "modelForProvider",
-          "line": 267,
+          "line": 268,
           "params": [
             {
               "name": "id",
@@ -29488,7 +29538,7 @@
         {
           "module": "src/model-fallback.ts",
           "name": "openRouterModelAllowed",
-          "line": 275,
+          "line": 276,
           "params": [
             {
               "name": "model",
@@ -29515,7 +29565,7 @@
         {
           "module": "src/model-fallback.ts",
           "name": "missingModelEnvNames",
-          "line": 280,
+          "line": 281,
           "params": [
             {
               "name": "id",
@@ -29552,7 +29602,7 @@
         {
           "module": "src/model-fallback.ts",
           "name": "modelEndpointFor",
-          "line": 290,
+          "line": 291,
           "params": [
             {
               "name": "id",
@@ -29585,7 +29635,7 @@
         {
           "module": "src/model-fallback.ts",
           "name": "parseModelReply",
-          "line": 300,
+          "line": 301,
           "params": [
             {
               "name": "body",
@@ -29614,7 +29664,7 @@
         {
           "module": "src/model-fallback.ts",
           "name": "formatModelFailureLine",
-          "line": 354,
+          "line": 355,
           "params": [
             {
               "name": "attempt",
@@ -29646,7 +29696,7 @@
         {
           "module": "src/model-fallback.ts",
           "name": "callModel",
-          "line": 562,
+          "line": 563,
           "params": [
             {
               "name": "env",
@@ -29704,7 +29754,7 @@
         {
           "module": "src/model-fallback.ts",
           "name": "probeModelProvider",
-          "line": 633,
+          "line": 634,
           "params": [
             {
               "name": "id",
@@ -29754,7 +29804,7 @@
         {
           "module": "src/model-fallback.ts",
           "name": "collectModelStatuses",
-          "line": 708,
+          "line": 709,
           "params": [
             {
               "name": "env",
@@ -29789,7 +29839,7 @@
         {
           "module": "src/model-fallback.ts",
           "name": "modelProviderSummary",
-          "line": 717,
+          "line": 718,
           "params": [
             {
               "name": "rows",
@@ -29822,7 +29872,7 @@
         {
           "module": "src/model-fallback.ts",
           "name": "formatModelStatusTable",
-          "line": 735,
+          "line": 736,
           "params": [
             {
               "name": "rows",
@@ -29861,7 +29911,7 @@
         {
           "module": "src/model-fallback.ts",
           "name": "modelProviderViolations",
-          "line": 789,
+          "line": 790,
           "params": [
             {
               "name": "rows",
@@ -29908,7 +29958,7 @@
         {
           "module": "src/model-fallback.ts",
           "name": "modelCallViolations",
-          "line": 912,
+          "line": 913,
           "params": [
             {
               "name": "result",
@@ -31020,8 +31070,8 @@
     },
     {
       "path": "src/multichain.ts",
-      "sha256": "7ae7a3c41e899e0549be46b022a861ace4f4cb045fe6f1bbc1fb794653f4507b",
-      "lines": 112,
+      "sha256": "afee9c6fe3cfdc811986c7ae84ebf2066a01160e67b5d10926c09447f52c02c0",
+      "lines": 113,
       "imports": [
         {
           "local": "createPublicClient",
@@ -31042,13 +31092,18 @@
           "local": "Address",
           "imported": "Address",
           "from": "viem"
+        },
+        {
+          "local": "budgetedFetch",
+          "imported": "budgetedFetch",
+          "from": "./rate-budget.js"
         }
       ],
       "functions": [
         {
           "module": "src/multichain.ts",
           "name": "readNativeBalances",
-          "line": 42,
+          "line": 43,
           "params": [
             {
               "name": "address",
@@ -31068,12 +31123,14 @@
           "calls": [
             "String",
             "all",
+            "budgetedFetch",
             "createPublicClient",
             "getBalance",
             "getChainId",
             "http",
             "map",
-            "split"
+            "split",
+            "toString"
           ],
           "writes": {
             "files": [],
@@ -31089,7 +31146,7 @@
         {
           "module": "src/multichain.ts",
           "name": "formatChainBalances",
-          "line": 76,
+          "line": 77,
           "params": [
             {
               "name": "rows",
@@ -31126,7 +31183,7 @@
         {
           "module": "src/multichain.ts",
           "name": "crossChainNote",
-          "line": 96,
+          "line": 97,
           "params": [
             {
               "name": "rows",
@@ -32691,9 +32748,15 @@
     },
     {
       "path": "src/outcome-logs.ts",
-      "sha256": "1a3634c406dbcc9ec5d965154a9659272856a4057cd2a82220dba397362dca7e",
-      "lines": 266,
-      "imports": [],
+      "sha256": "234422c3aa758a1df29c6d6d82e2935a17b1f7dede6f980ed572c73168ccbcc5",
+      "lines": 268,
+      "imports": [
+        {
+          "local": "budgetedFetch",
+          "imported": "budgetedFetch",
+          "from": "./rate-budget.js"
+        }
+      ],
       "functions": [
         {
           "module": "src/outcome-logs.ts",
@@ -32935,7 +32998,7 @@
         {
           "module": "src/outcome-logs.ts",
           "name": "profitReportDue",
-          "line": 221,
+          "line": 223,
           "params": [
             {
               "name": "sentTrades",
@@ -32958,7 +33021,7 @@
         {
           "module": "src/outcome-logs.ts",
           "name": "buildProfitReport",
-          "line": 226,
+          "line": 228,
           "params": [
             {
               "name": "trades",
@@ -33003,7 +33066,7 @@
         {
           "module": "src/outcome-logs.ts",
           "name": "profitReportEvery100",
-          "line": 260,
+          "line": 262,
           "params": [
             {
               "name": "trades",
@@ -35803,7 +35866,8 @@
           "refusals": [],
           "callers": [
             "scripts/caps-check.ts",
-            "scripts/replay.ts"
+            "scripts/replay.ts",
+            "src/rate-monitor.ts"
           ]
         },
         {
@@ -37998,8 +38062,8 @@
     },
     {
       "path": "src/price-ping.ts",
-      "sha256": "b6d317c3d137360701a13d6b44874067b7a1761a8399c701db2818cbdf302a95",
-      "lines": 381,
+      "sha256": "6b6b11c7ce7e00dcea4a9ce392c62cb1e55ae922a2a2337d63da7aa83483e6d4",
+      "lines": 383,
       "imports": [
         {
           "local": "decodeFunctionResult",
@@ -38015,13 +38079,18 @@
           "local": "parseAbi",
           "imported": "parseAbi",
           "from": "viem"
+        },
+        {
+          "local": "budgetedFetch",
+          "imported": "budgetedFetch",
+          "from": "./rate-budget.js"
         }
       ],
       "functions": [
         {
           "module": "src/price-ping.ts",
           "name": "planPricePingPace",
-          "line": 107,
+          "line": 108,
           "params": [
             {
               "name": "config",
@@ -38070,7 +38139,7 @@
         {
           "module": "src/price-ping.ts",
           "name": "encodeGetAssetsPrices",
-          "line": 157,
+          "line": 158,
           "params": [
             {
               "name": "assets",
@@ -38109,7 +38178,7 @@
         {
           "module": "src/price-ping.ts",
           "name": "decodeAssetsPrices",
-          "line": 301,
+          "line": 302,
           "params": [
             {
               "name": "data",
@@ -38146,7 +38215,7 @@
         {
           "module": "src/price-ping.ts",
           "name": "readChainPrices",
-          "line": 318,
+          "line": 319,
           "params": [
             {
               "name": "input",
@@ -38165,6 +38234,7 @@
           "complete": false,
           "calls": [
             "BigInt",
+            "budgetedFetch",
             "decodeAssetsPrices",
             "doFetch",
             "encodeGetAssetsPrices",
@@ -38199,7 +38269,7 @@
         {
           "module": "src/price-ping.ts",
           "name": "adverseMovesForLegs",
-          "line": 365,
+          "line": 367,
           "params": [
             {
               "name": "check",
@@ -39205,8 +39275,8 @@
     },
     {
       "path": "src/rate-budget.ts",
-      "sha256": "8b43fcea732bacef59219f65f39947058c1ba8e3523afc5d0c94c444851760b2",
-      "lines": 1094,
+      "sha256": "ff812a53352062a13a2630c91259f8fa276988faba76b637b2a4972d9843b00a",
+      "lines": 1542,
       "imports": [
         {
           "local": "existsSync",
@@ -39219,6 +39289,11 @@
           "from": "node:fs"
         },
         {
+          "local": "readdirSync",
+          "imported": "readdirSync",
+          "from": "node:fs"
+        },
+        {
           "local": "readFileSync",
           "imported": "readFileSync",
           "from": "node:fs"
@@ -39226,6 +39301,11 @@
         {
           "local": "renameSync",
           "imported": "renameSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "statSync",
+          "imported": "statSync",
           "from": "node:fs"
         },
         {
@@ -39247,8 +39327,74 @@
       "functions": [
         {
           "module": "src/rate-budget.ts",
+          "name": "callEndpointLabel",
+          "line": 38,
+          "params": [
+            {
+              "name": "url",
+              "type": "string",
+              "optional": false
+            }
+          ],
+          "returns": "string",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "join",
+            "map",
+            "split",
+            "test"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/rate-budget.ts",
+          "name": "appendRateCallLog",
+          "line": 53,
+          "params": [
+            {
+              "name": "root",
+              "type": "string",
+              "optional": false
+            },
+            {
+              "name": "record",
+              "type": "RateCallLogRecord",
+              "optional": false
+            }
+          ],
+          "returns": "{ ok: boolean; detail: string }",
+          "returnKeys": [
+            "detail",
+            "ok"
+          ],
+          "complete": true,
+          "calls": [
+            "String",
+            "dirname",
+            "join",
+            "mkdirSync",
+            "stringify",
+            "writeFileSync"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/rate-budget.ts",
           "name": "loadRateBudgetConfig",
-          "line": 211,
+          "line": 263,
           "params": [
             {
               "name": "root",
@@ -39263,6 +39409,7 @@
           "calls": [
             "cwd",
             "existsSync",
+            "isArray",
             "join",
             "parse",
             "readFileSync"
@@ -39277,13 +39424,14 @@
           ],
           "callers": [
             "scripts/rate-budget.ts",
+            "scripts/rate-monitor.ts",
             "src/chain.ts"
           ]
         },
         {
           "module": "src/rate-budget.ts",
           "name": "hasUsableLimit",
-          "line": 226,
+          "line": 291,
           "params": [
             {
               "name": "spec",
@@ -39309,7 +39457,7 @@
         {
           "module": "src/rate-budget.ts",
           "name": "allowedWindowCalls",
-          "line": 241,
+          "line": 306,
           "params": [
             {
               "name": "spec",
@@ -39337,7 +39485,7 @@
         {
           "module": "src/rate-budget.ts",
           "name": "allowedWindowUnits",
-          "line": 252,
+          "line": 317,
           "params": [
             {
               "name": "spec",
@@ -39365,7 +39513,7 @@
         {
           "module": "src/rate-budget.ts",
           "name": "allowedCallsPerMinute",
-          "line": 258,
+          "line": 323,
           "params": [
             {
               "name": "spec",
@@ -39393,7 +39541,7 @@
         {
           "module": "src/rate-budget.ts",
           "name": "validateRateBudgetConfig",
-          "line": 265,
+          "line": 330,
           "params": [
             {
               "name": "config",
@@ -39438,7 +39586,7 @@
         {
           "module": "src/rate-budget.ts",
           "name": "schedulePerMinute",
-          "line": 385,
+          "line": 450,
           "params": [
             {
               "name": "config",
@@ -39464,7 +39612,7 @@
         {
           "module": "src/rate-budget.ts",
           "name": "safeCallsPerHour",
-          "line": 401,
+          "line": 466,
           "params": [
             {
               "name": "config",
@@ -39493,7 +39641,7 @@
         {
           "module": "src/rate-budget.ts",
           "name": "radarScanCost",
-          "line": 417,
+          "line": 482,
           "params": [
             {
               "name": "config",
@@ -39530,12 +39678,13 @@
         {
           "module": "src/rate-budget.ts",
           "name": "sharedRateBudget",
-          "line": 1031,
+          "line": 1130,
           "params": [],
           "returns": "RateBudgetController",
           "returnKeys": [],
           "complete": false,
           "calls": [
+            "cwd",
             "loadRateBudgetConfig"
           ],
           "writes": {
@@ -39555,7 +39704,7 @@
         {
           "module": "src/rate-budget.ts",
           "name": "resetSharedRateBudget",
-          "line": 1037,
+          "line": 1136,
           "params": [],
           "returns": "void",
           "returnKeys": [],
@@ -39572,7 +39721,7 @@
         {
           "module": "src/rate-budget.ts",
           "name": "budgetedFetch",
-          "line": 1042,
+          "line": 1141,
           "params": [
             {
               "name": "jobId",
@@ -39607,17 +39756,33 @@
             "scripts/arb-spray-ping.ts",
             "scripts/gap-watch.ts",
             "scripts/opportunity-radar.ts",
+            "scripts/rate-monitor.ts",
+            "src/accountability.ts",
             "src/api-clients.ts",
+            "src/api-routes.ts",
+            "src/borrowers.ts",
+            "src/brain-heartbeat.ts",
+            "src/hub-loop.ts",
+            "src/integrations.ts",
+            "src/integrity.ts",
+            "src/loop.ts",
+            "src/model-fallback.ts",
+            "src/multichain.ts",
             "src/oneinch.ts",
+            "src/outcome-logs.ts",
+            "src/price-ping.ts",
             "src/price-usd.ts",
             "src/rpc-pool.ts",
-            "src/supabase.ts"
+            "src/site-telemetry.ts",
+            "src/solana.ts",
+            "src/supabase.ts",
+            "src/webhook.ts"
           ]
         },
         {
           "module": "src/rate-budget.ts",
           "name": "writeRateBudgetRecord",
-          "line": 1047,
+          "line": 1146,
           "params": [
             {
               "name": "root",
@@ -39667,8 +39832,432 @@
         },
         {
           "module": "src/rate-budget.ts",
+          "name": "listRateCodebaseFiles",
+          "line": 1213,
+          "params": [
+            {
+              "name": "root",
+              "type": "string",
+              "optional": true,
+              "default": "process.cwd()"
+            }
+          ],
+          "returns": "string[]",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "add",
+            "cwd",
+            "existsSync",
+            "join",
+            "sort",
+            "walkFiles"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/rate-budget.ts",
+          "name": "scanHostLocations",
+          "line": 1231,
+          "params": [
+            {
+              "name": "root",
+              "type": "string",
+              "optional": false
+            },
+            {
+              "name": "config",
+              "type": "RateBudgetConfig",
+              "optional": false
+            }
+          ],
+          "returns": "Record<string, string[]>",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "hostPattern",
+            "join",
+            "listRateCodebaseFiles",
+            "push",
+            "readFileSync",
+            "set",
+            "split",
+            "test"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/rate-budget.ts",
+          "name": "syncRateBudgetLocations",
+          "line": 1256,
+          "params": [
+            {
+              "name": "root",
+              "type": "string",
+              "optional": true,
+              "default": "process.cwd()"
+            },
+            {
+              "name": "config",
+              "type": "RateBudgetConfig",
+              "optional": true,
+              "default": "loadRateBudgetConfig(root)"
+            }
+          ],
+          "returns": "PhaseLocationsFile",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "cwd",
+            "dirname",
+            "join",
+            "loadRateBudgetConfig",
+            "mkdirSync",
+            "scanHostLocations",
+            "stringify",
+            "toISOString",
+            "writeFileSync"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/rate-budget.ts",
+          "name": "loadRateBudgetLocations",
+          "line": 1269,
+          "params": [
+            {
+              "name": "root",
+              "type": "string",
+              "optional": true,
+              "default": "process.cwd()"
+            }
+          ],
+          "returns": "Record<string, string[]>",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "cwd",
+            "existsSync",
+            "join",
+            "parse",
+            "readFileSync"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/rate-budget.ts"
+          ]
+        },
+        {
+          "module": "src/rate-budget.ts",
+          "name": "checkRateBudgetLocations",
+          "line": 1285,
+          "params": [
+            {
+              "name": "root",
+              "type": "string",
+              "optional": true,
+              "default": "process.cwd()"
+            },
+            {
+              "name": "config",
+              "type": "RateBudgetConfig",
+              "optional": true,
+              "default": "loadRateBudgetConfig(root)"
+            },
+            {
+              "name": "stored",
+              "type": "Record<string, string[]>",
+              "optional": true,
+              "default": "loadRateBudgetLocations(root)"
+            }
+          ],
+          "returns": "string[]",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "Number",
+            "cwd",
+            "exec",
+            "existsSync",
+            "has",
+            "isArray",
+            "isFile",
+            "isInteger",
+            "join",
+            "keys",
+            "loadRateBudgetConfig",
+            "loadRateBudgetLocations",
+            "map",
+            "push",
+            "readFileSync",
+            "scanHostLocations",
+            "some",
+            "split",
+            "startsWith",
+            "statSync",
+            "stringify"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/rate-budget.ts"
+          ]
+        },
+        {
+          "module": "src/rate-budget.ts",
+          "name": "scanDirectOutboundCallSites",
+          "line": 1354,
+          "params": [
+            {
+              "name": "root",
+              "type": "string",
+              "optional": true,
+              "default": "process.cwd()"
+            }
+          ],
+          "returns": "OutboundCallSite[]",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "cwd",
+            "directCallKind",
+            "join",
+            "listRateCodebaseFiles",
+            "push",
+            "readFileSync",
+            "split",
+            "test",
+            "trim"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/rate-budget.ts",
+          "name": "loadRateBypassRegister",
+          "line": 1375,
+          "params": [
+            {
+              "name": "root",
+              "type": "string",
+              "optional": true,
+              "default": "process.cwd()"
+            }
+          ],
+          "returns": "RateBypassRegister",
+          "returnKeys": [
+            "files",
+            "schema",
+            "what"
+          ],
+          "complete": true,
+          "calls": [
+            "cwd",
+            "existsSync",
+            "join",
+            "parse",
+            "readFileSync"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/rate-budget.ts",
+          "name": "checkRateBudgetBypass",
+          "line": 1391,
+          "params": [
+            {
+              "name": "root",
+              "type": "string",
+              "optional": true,
+              "default": "process.cwd()"
+            },
+            {
+              "name": "register",
+              "type": "RateBypassRegister",
+              "optional": true,
+              "default": "loadRateBypassRegister(root)"
+            }
+          ],
+          "returns": "string[]",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "cwd",
+            "get",
+            "indexOf",
+            "keys",
+            "loadRateBypassRegister",
+            "push",
+            "scanDirectOutboundCallSites",
+            "set",
+            "slice",
+            "splice",
+            "trim"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/rate-budget.ts"
+          ]
+        },
+        {
+          "module": "src/rate-budget.ts",
+          "name": "buildRateBypassRegister",
+          "line": 1424,
+          "params": [
+            {
+              "name": "root",
+              "type": "string",
+              "optional": false
+            },
+            {
+              "name": "reasons",
+              "type": "Record<string, string>",
+              "optional": false
+            }
+          ],
+          "returns": "RateBypassRegister",
+          "returnKeys": [
+            "files",
+            "schema",
+            "what"
+          ],
+          "complete": true,
+          "calls": [
+            "push",
+            "scanDirectOutboundCallSites",
+            "trim"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "no bypass reason given for ${site.file}"
+          ],
+          "callers": []
+        },
+        {
+          "module": "src/rate-budget.ts",
+          "name": "rateBudgetUsageRows",
+          "line": 1465,
+          "params": [
+            {
+              "name": "snapshot",
+              "type": "RateBudgetSnapshot",
+              "optional": false
+            }
+          ],
+          "returns": "RateBudgetUsageRow[]",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "map"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/rate-budget.ts"
+          ]
+        },
+        {
+          "module": "src/rate-budget.ts",
+          "name": "writeRateBudgetUsageToSupabase",
+          "line": 1504,
+          "params": [
+            {
+              "name": "env",
+              "type": "SupabaseUsageEnv",
+              "optional": false
+            },
+            {
+              "name": "snapshot",
+              "type": "RateBudgetSnapshot",
+              "optional": false
+            },
+            {
+              "name": "options",
+              "type": "SupabaseUsageOptions",
+              "optional": true,
+              "default": "{}"
+            }
+          ],
+          "returns": "Promise<{ ok: true; inserted: number; table: string; readAt: string } | { ok: false; inserted: number; table: string; reason: string }>",
+          "returnKeys": [
+            "inserted",
+            "ok",
+            "readAt",
+            "reason",
+            "table"
+          ],
+          "complete": true,
+          "calls": [
+            "String",
+            "postRows",
+            "rateBudgetUsageRows",
+            "supabaseConfig"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/rate-budget.ts"
+          ]
+        },
+        {
+          "module": "src/rate-budget.ts",
           "name": "readRateBudgetRecord",
-          "line": 1078,
+          "line": 1526,
           "params": [
             {
               "name": "root",
@@ -39703,7 +40292,808 @@
           },
           "refusals": [],
           "callers": [
+            "scripts/rate-monitor.ts",
             "src/site-telemetry.ts"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "src/rate-monitor.ts",
+      "sha256": "eab8bf05fe0f92598dcc4ce71de855722d54840aae693e3c92cc29b3d3c43846",
+      "lines": 736,
+      "imports": [
+        {
+          "local": "existsSync",
+          "imported": "existsSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "mkdirSync",
+          "imported": "mkdirSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "readFileSync",
+          "imported": "readFileSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "renameSync",
+          "imported": "renameSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "writeFileSync",
+          "imported": "writeFileSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "dirname",
+          "imported": "dirname",
+          "from": "node:path"
+        },
+        {
+          "local": "join",
+          "imported": "join",
+          "from": "node:path"
+        },
+        {
+          "local": "RATE_CALL_LOG_PATH",
+          "imported": "RATE_CALL_LOG_PATH",
+          "from": "./rate-budget.js"
+        },
+        {
+          "local": "RateBudgetSnapshot",
+          "imported": "RateBudgetSnapshot",
+          "from": "./rate-budget.js"
+        },
+        {
+          "local": "RateCallLogRecord",
+          "imported": "RateCallLogRecord",
+          "from": "./rate-budget.js"
+        },
+        {
+          "local": "RateHostSnapshot",
+          "imported": "RateHostSnapshot",
+          "from": "./rate-budget.js"
+        }
+      ],
+      "functions": [
+        {
+          "module": "src/rate-monitor.ts",
+          "name": "readRateCallLog",
+          "line": 75,
+          "params": [
+            {
+              "name": "root",
+              "type": "string",
+              "optional": true,
+              "default": "process.cwd()"
+            }
+          ],
+          "returns": "CallLogRead",
+          "returnKeys": [
+            "path",
+            "reason",
+            "records",
+            "skipped",
+            "status"
+          ],
+          "complete": true,
+          "calls": [
+            "String",
+            "californiaTime",
+            "cwd",
+            "existsSync",
+            "isFinite",
+            "isNaN",
+            "join",
+            "parse",
+            "push",
+            "readFileSync",
+            "split",
+            "trim"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/rate-monitor.ts"
+          ]
+        },
+        {
+          "module": "src/rate-monitor.ts",
+          "name": "rankRateCalls",
+          "line": 128,
+          "params": [
+            {
+              "name": "records",
+              "type": "readonly RateCallLogRecord[]",
+              "optional": false
+            }
+          ],
+          "returns": "CallRanking",
+          "returnKeys": [
+            "topEndpoints",
+            "topHosts",
+            "totalCalls"
+          ],
+          "complete": true,
+          "calls": [
+            "add",
+            "entries",
+            "get",
+            "localeCompare",
+            "map",
+            "set",
+            "sort",
+            "values"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/rate-monitor.ts"
+          ]
+        },
+        {
+          "module": "src/rate-monitor.ts",
+          "name": "loadRateMonitorState",
+          "line": 233,
+          "params": [
+            {
+              "name": "root",
+              "type": "string",
+              "optional": true,
+              "default": "process.cwd()"
+            },
+            {
+              "name": "now",
+              "type": "number",
+              "optional": true,
+              "default": "Date.now()"
+            }
+          ],
+          "returns": "HostMonitorRead",
+          "returnKeys": [
+            "exists",
+            "ok",
+            "path",
+            "reason",
+            "state"
+          ],
+          "complete": true,
+          "calls": [
+            "String",
+            "cwd",
+            "existsSync",
+            "freshState",
+            "isArray",
+            "join",
+            "now",
+            "parse",
+            "readFileSync",
+            "toISOString"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/rate-monitor.ts"
+          ]
+        },
+        {
+          "module": "src/rate-monitor.ts",
+          "name": "saveRateMonitorState",
+          "line": 263,
+          "params": [
+            {
+              "name": "root",
+              "type": "string",
+              "optional": false
+            },
+            {
+              "name": "state",
+              "type": "RateMonitorState",
+              "optional": false
+            }
+          ],
+          "returns": "string",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "dirname",
+            "join",
+            "mkdirSync",
+            "renameSync",
+            "stringify",
+            "writeFileSync"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/rate-monitor.ts"
+          ]
+        },
+        {
+          "module": "src/rate-monitor.ts",
+          "name": "seedFromTrackerSnapshot",
+          "line": 273,
+          "params": [
+            {
+              "name": "snapshot",
+              "type": "RateBudgetSnapshot",
+              "optional": false
+            }
+          ],
+          "returns": "RateMonitorState",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "californiaTime",
+            "emptyHost",
+            "freshState",
+            "now",
+            "parse",
+            "toISOString"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/rate-monitor.ts"
+          ]
+        },
+        {
+          "module": "src/rate-monitor.ts",
+          "name": "seedHostReading",
+          "line": 331,
+          "params": [
+            {
+              "name": "state",
+              "type": "RateMonitorState",
+              "optional": false
+            },
+            {
+              "name": "input",
+              "type": "{ hostId: string; host: string; reading: UsageReading }",
+              "optional": false
+            },
+            {
+              "name": "now",
+              "type": "number",
+              "optional": false
+            }
+          ],
+          "returns": "HostMonitorRecord",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "californiaTime",
+            "emptyHost",
+            "setHostFromReading",
+            "toISOString"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/rate-monitor.ts"
+          ]
+        },
+        {
+          "module": "src/rate-monitor.ts",
+          "name": "applyProviderWebhookEvent",
+          "line": 361,
+          "params": [
+            {
+              "name": "state",
+              "type": "RateMonitorState",
+              "optional": false
+            },
+            {
+              "name": "input",
+              "type": "ProviderWebhookInput",
+              "optional": false
+            },
+            {
+              "name": "now",
+              "type": "number",
+              "optional": false
+            }
+          ],
+          "returns": "{ ok: true; changed: boolean; host: HostMonitorRecord } | { ok: false; reason: string }",
+          "returnKeys": [
+            "changed",
+            "host",
+            "ok",
+            "reason"
+          ],
+          "complete": true,
+          "calls": [
+            "californiaTime",
+            "callsLeftOf",
+            "emptyHost",
+            "finiteNonNegative",
+            "finitePositive",
+            "isNaN",
+            "parse",
+            "toISOString",
+            "trim"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/rate-monitor.ts"
+          ]
+        },
+        {
+          "module": "src/rate-monitor.ts",
+          "name": "recordVerificationResult",
+          "line": 399,
+          "params": [
+            {
+              "name": "state",
+              "type": "RateMonitorState",
+              "optional": false
+            },
+            {
+              "name": "input",
+              "type": "{ hostId: string; host?: string; reading: UsageReading }",
+              "optional": false
+            },
+            {
+              "name": "now",
+              "type": "number",
+              "optional": false
+            }
+          ],
+          "returns": "{ host: HostMonitorRecord; changed: boolean; mismatch: boolean; alertKind: RateMonitorAlertRecord['kind'] | null }",
+          "returnKeys": [
+            "alertKind",
+            "changed",
+            "host",
+            "mismatch"
+          ],
+          "complete": false,
+          "calls": [
+            "californiaTime",
+            "emptyHost",
+            "finiteNonNegative",
+            "finitePositive",
+            "isNaN",
+            "max",
+            "min",
+            "parse",
+            "recordVerificationResult",
+            "setHostFromReading",
+            "toISOString"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/rate-monitor.ts"
+          ]
+        },
+        {
+          "module": "src/rate-monitor.ts",
+          "name": "dueVerifications",
+          "line": 454,
+          "params": [
+            {
+              "name": "state",
+              "type": "RateMonitorState",
+              "optional": false
+            },
+            {
+              "name": "now",
+              "type": "number",
+              "optional": false
+            }
+          ],
+          "returns": "HostMonitorRecord[]",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "filter",
+            "localeCompare",
+            "parse",
+            "sort",
+            "values"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/rate-monitor.ts"
+          ]
+        },
+        {
+          "module": "src/rate-monitor.ts",
+          "name": "verificationsPerDay",
+          "line": 461,
+          "params": [
+            {
+              "name": "intervalMs",
+              "type": "number",
+              "optional": false
+            }
+          ],
+          "returns": "number",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "floor",
+            "isFinite"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/rate-monitor.ts",
+          "name": "rateLimitAlertConfigFromEnv",
+          "line": 474,
+          "params": [
+            {
+              "name": "env",
+              "type": "NodeJS.ProcessEnv",
+              "optional": true,
+              "default": "process.env"
+            }
+          ],
+          "returns": "RateLimitAlertConfig",
+          "returnKeys": [
+            "absentNames",
+            "reason",
+            "url"
+          ],
+          "complete": false,
+          "calls": [
+            "filter",
+            "join",
+            "toString",
+            "trim"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/rate-monitor.ts"
+          ]
+        },
+        {
+          "module": "src/rate-monitor.ts",
+          "name": "alertActionFor",
+          "line": 520,
+          "params": [
+            {
+              "name": "kind",
+              "type": "RateMonitorAlertRecord['kind']",
+              "optional": false
+            },
+            {
+              "name": "resetAtPt",
+              "type": "string",
+              "optional": false
+            },
+            {
+              "name": "fallbackHostId",
+              "type": "string | undefined",
+              "optional": false
+            }
+          ],
+          "returns": "string",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/rate-monitor.ts",
+          "name": "sendRateMonitorAlert",
+          "line": 536,
+          "params": [
+            {
+              "name": "config",
+              "type": "RateLimitAlertConfig",
+              "optional": false
+            },
+            {
+              "name": "payload",
+              "type": "MonitorAlertPayload",
+              "optional": false
+            },
+            {
+              "name": "options",
+              "type": "{ fetchImpl?: typeof fetch }",
+              "optional": true,
+              "default": "{}"
+            }
+          ],
+          "returns": "Promise<SendMonitorAlertResult>",
+          "returnKeys": [
+            "detail",
+            "sent"
+          ],
+          "complete": true,
+          "calls": [
+            "String",
+            "fetch",
+            "fetchImpl",
+            "stringify",
+            "timeout"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/rate-monitor.ts",
+          "name": "callerFileFor",
+          "line": 557,
+          "params": [
+            {
+              "name": "host",
+              "type": "RateHostSnapshot",
+              "optional": false
+            }
+          ],
+          "returns": "string",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "find",
+            "replace",
+            "startsWith"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/rate-monitor.ts"
+          ]
+        },
+        {
+          "module": "src/rate-monitor.ts",
+          "name": "readingFromRateHeaders",
+          "line": 582,
+          "params": [
+            {
+              "name": "headers",
+              "type": "Headers",
+              "optional": false
+            },
+            {
+              "name": "configuredLimit",
+              "type": "number",
+              "optional": false
+            },
+            {
+              "name": "now",
+              "type": "number",
+              "optional": false
+            }
+          ],
+          "returns": "UsageReading",
+          "returnKeys": [
+            "callsUsed",
+            "limit",
+            "ok",
+            "reason",
+            "resetAtUtc"
+          ],
+          "complete": true,
+          "calls": [
+            "finitePositive",
+            "headerNumber",
+            "max",
+            "toISOString"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/rate-monitor.ts",
+          "name": "seedUsageFromProvider",
+          "line": 607,
+          "params": [
+            {
+              "name": "hostId",
+              "type": "string",
+              "optional": false
+            },
+            {
+              "name": "options",
+              "type": "SeedCallOptions",
+              "optional": false
+            }
+          ],
+          "returns": "Promise<UsageReading>",
+          "returnKeys": [
+            "callsUsed",
+            "limit",
+            "limitError",
+            "ok",
+            "reason",
+            "resetAtUtc",
+            "status"
+          ],
+          "complete": false,
+          "calls": [
+            "String",
+            "fetchImpl",
+            "headerNumber",
+            "isFinite",
+            "json",
+            "max",
+            "readingFromRateHeaders",
+            "timeout",
+            "toISOString",
+            "trim"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/rate-monitor.ts"
+          ]
+        },
+        {
+          "module": "src/rate-monitor.ts",
+          "name": "appendMonitorAlert",
+          "line": 657,
+          "params": [
+            {
+              "name": "root",
+              "type": "string",
+              "optional": false
+            },
+            {
+              "name": "state",
+              "type": "RateMonitorState",
+              "optional": false
+            },
+            {
+              "name": "input",
+              "type": "{\n    kind: RateMonitorAlertRecord['kind'];\n    hostId: string;\n    host: string;\n    resetAtPt: string;\n    callerFile: string;\n    fallbackHostId?: string;\n    detail: string;\n  }",
+              "optional": false
+            },
+            {
+              "name": "options",
+              "type": "{ env?: NodeJS.ProcessEnv; fetchImpl?: typeof fetch }",
+              "optional": true,
+              "default": "{}"
+            }
+          ],
+          "returns": "Promise<RateMonitorAlertRecord>",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "alertActionFor",
+            "push",
+            "rateLimitAlertConfigFromEnv",
+            "saveRateMonitorState",
+            "sendRateMonitorAlert",
+            "splice",
+            "toISOString"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/rate-monitor.ts"
+          ]
+        },
+        {
+          "module": "src/rate-monitor.ts",
+          "name": "formatMonitorRow",
+          "line": 711,
+          "params": [
+            {
+              "name": "host",
+              "type": "HostMonitorRecord",
+              "optional": false
+            }
+          ],
+          "returns": "string",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "String",
+            "join",
+            "round",
+            "verificationsPerDay"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/rate-monitor.ts"
+          ]
+        },
+        {
+          "module": "src/rate-monitor.ts",
+          "name": "monitorHeader",
+          "line": 733,
+          "params": [],
+          "returns": "string",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/rate-monitor.ts"
           ]
         }
       ]
@@ -47491,7 +48881,7 @@
     },
     {
       "path": "src/site-telemetry.ts",
-      "sha256": "559dcd052f6a1e40e9efa569a0acdf31693682f248ab35e3339897e741404afe",
+      "sha256": "ae6cfdce9e4283c48a546941c857e137e36fcd724a54077b8146839575a4651f",
       "lines": 1287,
       "imports": [
         {
@@ -47528,6 +48918,11 @@
           "local": "supabaseConfig",
           "imported": "supabaseConfig",
           "from": "./supabase.js"
+        },
+        {
+          "local": "budgetedFetch",
+          "imported": "budgetedFetch",
+          "from": "./rate-budget.js"
         },
         {
           "local": "readRateBudgetRecord",
@@ -48216,8 +49611,8 @@
     },
     {
       "path": "src/solana.ts",
-      "sha256": "9245522b4e23aa97de5dc3c6c16060df2693413b241e841d5f4c2aced2f48011",
-      "lines": 676,
+      "sha256": "5bfc662cbdb43d50186f615f5eca2c9a55ed3f792647276c3e90fd970f10d313",
+      "lines": 677,
       "imports": [
         {
           "local": "dualTime",
@@ -48233,6 +49628,11 @@
           "local": "solanaScoutTargets",
           "imported": "solanaScoutTargets",
           "from": "./scout-targets.mjs"
+        },
+        {
+          "local": "budgetedFetch",
+          "imported": "budgetedFetch",
+          "from": "./rate-budget.js"
         },
         {
           "local": "DEFAULT_MIN_PROFIT_OVER_GAS_USD",
@@ -48254,7 +49654,7 @@
         {
           "module": "src/solana.ts",
           "name": "solanaRpcConfig",
-          "line": 74,
+          "line": 75,
           "params": [
             {
               "name": "env",
@@ -48288,7 +49688,7 @@
         {
           "module": "src/solana.ts",
           "name": "jupiterOrderQuote",
-          "line": 181,
+          "line": 182,
           "params": [
             {
               "name": "input",
@@ -48316,6 +49716,7 @@
           "calls": [
             "BigInt",
             "String",
+            "budgetedFetch",
             "doFetch",
             "dualTime",
             "fail",
@@ -48349,7 +49750,7 @@
         {
           "module": "src/solana.ts",
           "name": "solanaRpcCall",
-          "line": 274,
+          "line": 275,
           "params": [
             {
               "name": "input",
@@ -48363,6 +49764,7 @@
           "calls": [
             "String",
             "abort",
+            "budgetedFetch",
             "clearTimeout",
             "doFetch",
             "firstLine",
@@ -48389,7 +49791,7 @@
         {
           "module": "src/solana.ts",
           "name": "readSolanaContext",
-          "line": 332,
+          "line": 333,
           "params": [
             {
               "name": "rpcUrl",
@@ -48444,7 +49846,7 @@
         {
           "module": "src/solana.ts",
           "name": "solanaNetworkFee",
-          "line": 428,
+          "line": 429,
           "params": [
             {
               "name": "context",
@@ -48479,7 +49881,7 @@
         {
           "module": "src/solana.ts",
           "name": "computeSolanaNet",
-          "line": 486,
+          "line": 487,
           "params": [
             {
               "name": "input",
@@ -48519,7 +49921,7 @@
         {
           "module": "src/solana.ts",
           "name": "scanSolanaQuote",
-          "line": 554,
+          "line": 555,
           "params": [
             {
               "name": "input",
@@ -48581,7 +49983,7 @@
         {
           "module": "src/solana.ts",
           "name": "describeSolanaLiquidationRefusal",
-          "line": 660,
+          "line": 661,
           "params": [
             {
               "name": "code",
@@ -49314,6 +50716,7 @@
             "src/fee-ledger.ts",
             "src/index.ts",
             "src/integrations.ts",
+            "src/rate-budget.ts",
             "src/site-telemetry.ts",
             "src/system-one.ts"
           ]
@@ -49378,7 +50781,8 @@
           ],
           "callers": [
             "scripts/supabase-sync.ts",
-            "src/integrity.ts"
+            "src/integrity.ts",
+            "src/rate-budget.ts"
           ]
         },
         {
@@ -52691,6 +54095,7 @@
             "scripts/opportunity-radar.ts",
             "scripts/path-scan.ts",
             "scripts/pool-scan.ts",
+            "scripts/rate-monitor.ts",
             "scripts/replay.ts",
             "scripts/scout-radar.ts",
             "scripts/solana-scan.ts",
@@ -52755,6 +54160,7 @@
             "src/price-ping.ts",
             "src/profit-track.ts",
             "src/rate-budget.ts",
+            "src/rate-monitor.ts",
             "src/reliquidation-focus.ts",
             "src/roll.ts",
             "src/rounds.ts",
@@ -53943,8 +55349,8 @@
     },
     {
       "path": "src/webhook.ts",
-      "sha256": "f24009fd99ae5962e819e9d527deb5b16aa50dd9dbe7c0f4d2e5e2e1df419e7a",
-      "lines": 392,
+      "sha256": "defb8f7341244199e949a76691c4569637a85ed4b46ab5cfdc9b24685179170c",
+      "lines": 401,
       "imports": [
         {
           "local": "redactSecrets",
@@ -53955,6 +55361,11 @@
           "local": "keeperLog",
           "imported": "log",
           "from": "./logger.js"
+        },
+        {
+          "local": "budgetedFetch",
+          "imported": "budgetedFetch",
+          "from": "./rate-budget.js"
         },
         {
           "local": "HealthWebhookPayload",
@@ -53971,7 +55382,7 @@
         {
           "module": "src/webhook.ts",
           "name": "missingWebhookWarning",
-          "line": 135,
+          "line": 136,
           "params": [
             {
               "name": "config",
@@ -53997,7 +55408,7 @@
         {
           "module": "src/webhook.ts",
           "name": "webhookConfigFromEnv",
-          "line": 140,
+          "line": 141,
           "params": [
             {
               "name": "env",
@@ -54038,7 +55449,7 @@
         {
           "module": "src/webhook.ts",
           "name": "buildKeeperMessage",
-          "line": 175,
+          "line": 176,
           "params": [
             {
               "name": "event",
@@ -54071,7 +55482,7 @@
         {
           "module": "src/webhook.ts",
           "name": "readKeeperEvent",
-          "line": 226,
+          "line": 227,
           "params": [
             {
               "name": "raw",
@@ -54108,7 +55519,7 @@
         {
           "module": "src/webhook.ts",
           "name": "createKeeperWebhook",
-          "line": 287,
+          "line": 288,
           "params": [
             {
               "name": "config",
@@ -54127,10 +55538,13 @@
           "complete": false,
           "calls": [
             "String",
+            "budgetedFetch",
             "dedupeKey",
             "doFetch",
+            "endsWith",
             "error",
             "fallback",
+            "fetch",
             "get",
             "now",
             "outcome",
@@ -54161,7 +55575,7 @@
         {
           "module": "src/webhook.ts",
           "name": "notifyKeeper",
-          "line": 387,
+          "line": 396,
           "params": [
             {
               "name": "webhook",
@@ -64003,22 +65417,42 @@
     },
     {
       "path": "scripts/rate-budget.ts",
-      "sha256": "0c59b6379dbeb9609dbb0806a0c5945a3fed16219f27c0a48e275d27ce808829",
-      "lines": 176,
+      "sha256": "e365cf437d7ba845cda8279d8a0b50d9d3b1554aac6be2490177de2c2ab4a562",
+      "lines": 201,
       "imports": [
+        {
+          "local": "checkRateBudgetBypass",
+          "imported": "checkRateBudgetBypass",
+          "from": "../src/rate-budget.js"
+        },
+        {
+          "local": "checkRateBudgetLocations",
+          "imported": "checkRateBudgetLocations",
+          "from": "../src/rate-budget.js"
+        },
         {
           "local": "loadRateBudgetConfig",
           "imported": "loadRateBudgetConfig",
           "from": "../src/rate-budget.js"
         },
         {
-          "local": "validateRateBudgetConfig",
-          "imported": "validateRateBudgetConfig",
+          "local": "loadRateBudgetLocations",
+          "imported": "loadRateBudgetLocations",
+          "from": "../src/rate-budget.js"
+        },
+        {
+          "local": "rateBudgetUsageRows",
+          "imported": "rateBudgetUsageRows",
           "from": "../src/rate-budget.js"
         },
         {
           "local": "safeCallsPerHour",
           "imported": "safeCallsPerHour",
+          "from": "../src/rate-budget.js"
+        },
+        {
+          "local": "validateRateBudgetConfig",
+          "imported": "validateRateBudgetConfig",
           "from": "../src/rate-budget.js"
         },
         {
@@ -64042,8 +65476,131 @@
           "from": "../src/rate-budget.js"
         },
         {
+          "local": "writeRateBudgetUsageToSupabase",
+          "imported": "writeRateBudgetUsageToSupabase",
+          "from": "../src/rate-budget.js"
+        },
+        {
           "local": "RateHost",
           "imported": "RateHost",
+          "from": "../src/rate-budget.js"
+        }
+      ],
+      "functions": []
+    },
+    {
+      "path": "scripts/rate-monitor.ts",
+      "sha256": "cb25a3ade56b392d64f78f0d54341ab29b9f815f4cf3908a2ee180df8ef3e135",
+      "lines": 249,
+      "imports": [
+        {
+          "local": "existsSync",
+          "imported": "existsSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "readFileSync",
+          "imported": "readFileSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "PROVIDER_USAGE_ADAPTERS",
+          "imported": "PROVIDER_USAGE_ADAPTERS",
+          "from": "../src/rate-monitor.js"
+        },
+        {
+          "local": "RATE_LIMIT_RECEIVER_URL",
+          "imported": "RATE_LIMIT_RECEIVER_URL",
+          "from": "../src/rate-monitor.js"
+        },
+        {
+          "local": "appendMonitorAlert",
+          "imported": "appendMonitorAlert",
+          "from": "../src/rate-monitor.js"
+        },
+        {
+          "local": "callerFileFor",
+          "imported": "callerFileFor",
+          "from": "../src/rate-monitor.js"
+        },
+        {
+          "local": "dueVerifications",
+          "imported": "dueVerifications",
+          "from": "../src/rate-monitor.js"
+        },
+        {
+          "local": "formatMonitorRow",
+          "imported": "formatMonitorRow",
+          "from": "../src/rate-monitor.js"
+        },
+        {
+          "local": "loadRateMonitorState",
+          "imported": "loadRateMonitorState",
+          "from": "../src/rate-monitor.js"
+        },
+        {
+          "local": "monitorHeader",
+          "imported": "monitorHeader",
+          "from": "../src/rate-monitor.js"
+        },
+        {
+          "local": "rankRateCalls",
+          "imported": "rankRateCalls",
+          "from": "../src/rate-monitor.js"
+        },
+        {
+          "local": "rateLimitAlertConfigFromEnv",
+          "imported": "rateLimitAlertConfigFromEnv",
+          "from": "../src/rate-monitor.js"
+        },
+        {
+          "local": "readRateCallLog",
+          "imported": "readRateCallLog",
+          "from": "../src/rate-monitor.js"
+        },
+        {
+          "local": "recordVerificationResult",
+          "imported": "recordVerificationResult",
+          "from": "../src/rate-monitor.js"
+        },
+        {
+          "local": "saveRateMonitorState",
+          "imported": "saveRateMonitorState",
+          "from": "../src/rate-monitor.js"
+        },
+        {
+          "local": "seedFromTrackerSnapshot",
+          "imported": "seedFromTrackerSnapshot",
+          "from": "../src/rate-monitor.js"
+        },
+        {
+          "local": "seedHostReading",
+          "imported": "seedHostReading",
+          "from": "../src/rate-monitor.js"
+        },
+        {
+          "local": "seedUsageFromProvider",
+          "imported": "seedUsageFromProvider",
+          "from": "../src/rate-monitor.js"
+        },
+        {
+          "local": "applyProviderWebhookEvent",
+          "imported": "applyProviderWebhookEvent",
+          "from": "../src/rate-monitor.js"
+        },
+        {
+          "local": "budgetedFetch",
+          "imported": "budgetedFetch",
+          "from": "../src/rate-budget.js"
+        },
+        {
+          "local": "loadRateBudgetConfig",
+          "imported": "loadRateBudgetConfig",
+          "from": "../src/rate-budget.js"
+        },
+        {
+          "local": "readRateBudgetRecord",
+          "imported": "readRateBudgetRecord",
           "from": "../src/rate-budget.js"
         }
       ],

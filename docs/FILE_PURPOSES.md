@@ -4,7 +4,7 @@
 
 Repository purpose: Autonomous Aave V3 liquidation keeper with flash-loan funding, policy enforcement, dry-run by default, and on-chain payout to the cold owner.
 
-Counts: 2058 active, 0 unused (archived), 6 orphaned, 0 duplicate, 0 missing; 0 external.
+Counts: 2071 active, 0 unused (archived), 6 orphaned, 0 duplicate, 0 missing; 0 external.
 
 Status key: active = referenced and used; unused = dead and archived under archive/; orphaned = defined here with no caller or reader; duplicate = copy of another file or repo; missing = expected but absent.
 
@@ -97,7 +97,10 @@ Status key: active = referenced and used; unused = dead and archived under archi
 | `config/chains/ethereum.json` | JSON data or configuration for ethereum in aave-keeper-base. | active | used: referenced by the repository. |
 | `config/opportunity-radar.json` | JSON data or configuration for opportunity radar in aave-keeper-base. | active | used: referenced by the repository. |
 | `config/ops-schedule.json` | JSON data or configuration for ops schedule in aave-keeper-base. | active | used: referenced by the repository. |
+| `config/rate-budget-bypass.json` | JSON data or configuration for rate budget bypass in aave-keeper-base. | active | used: referenced by the repository. |
+| `config/rate-budget-locations.json` | JSON data or configuration for rate budget locations in aave-keeper-base. | active | used: referenced by the repository. |
 | `config/rate-budget.json` | JSON data or configuration for rate budget in aave-keeper-base. | active | used: referenced by the repository. |
+| `config/rate-limit-agents.json` | JSON data or configuration for rate limit agents in aave-keeper-base. | active | used: referenced by the repository. |
 | `config/scout-targets.json` | JSON data or configuration for scout targets in aave-keeper-base. | active | used: referenced by the repository. |
 | `config/solana/chain.json` | JSON data or configuration for chain in aave-keeper-base. | active | used: referenced by the repository. |
 | `config/solana/liquidation.json` | JSON data or configuration for liquidation in aave-keeper-base. | active | used: referenced by the repository. |
@@ -179,6 +182,7 @@ Status key: active = referenced and used; unused = dead and archived under archi
 | `db/outcome_logs_v1.sql` | Success log and money ledger for Supabase project cgahfflzotplqsanetbb. | active | used: referenced by the repository. |
 | `db/public-fee-ledger.sql` | Committed DDL for Supabase `public.fee_ledger` (project cgahfflzotplqsanetbb). | active | used: referenced by the repository. |
 | `db/public-notify-push.sql` | Committed SQL for the shared Honeycomb function `public.notify_push(text, text, text)`. | active | used: referenced by the repository. |
+| `db/rate_budget_v1.sql` | Live shared rate-limit usage table and view for every outbound host and API in Supabase project cgahfflzotplqsanetbb. Add-only. | active | used: referenced by the repository. |
 | `db/schema.sql` | Keeper records mirror (Postgres / Supabase). | active | used: referenced by the repository. |
 | `db/shared_ledger_v1.sql` | Shared ledger for Supabase project cgahfflzotplqsanetbb. Add-only. | active | used: referenced by the repository. |
 | `db/shared_runbook_v1.sql` | Shared runbook mirror for Supabase project cgahfflzotplqsanetbb. | active | used: referenced by the repository. |
@@ -193,6 +197,9 @@ Status key: active = referenced and used; unused = dead and archived under archi
 | `deploy/relay/price-webhook.d.ts` | Price webhook.d module or file in aave-keeper-base. | active | used: referenced by the repository. |
 | `deploy/relay/price-webhook.js` | Report-only inbound price webhook route. | active | used: referenced by the repository. |
 | `deploy/relay/price-webhook.test.mjs` | Price webhook.test module or file in aave-keeper-base. | active | used: referenced by the repository. |
+| `deploy/relay/rate-limit-webhook.d.ts` | Types for the relay /rate-limit webhook receiver module. | active | used: referenced by the repository. |
+| `deploy/relay/rate-limit-webhook.js` | Relay route /rate-limit: authenticated provider webhook receiver, KV host state and per-agent event fan-out. | active | used: referenced by the repository. |
+| `deploy/relay/rate-limit-webhook.test.mjs` | Relay tests for the /rate-limit receiver: zero-call updates, auth, agent fan-out, host watch and status route. | active | used: referenced by the repository. |
 | `deploy/systemd/aave-keeper-crossing-watch.service` | Systemd unit aave-keeper-crossing-watch.service for aave-keeper-base. | active | used: referenced by the repository. |
 | `deploy/systemd/aave-keeper-crossing-watch.timer` | Systemd unit aave-keeper-crossing-watch.timer for aave-keeper-base. | active | used: referenced by the repository. |
 | `deploy/systemd/aave-keeper-jobs.service` | Systemd unit aave-keeper-jobs.service for aave-keeper-base. | active | used: referenced by the repository. |
@@ -1282,6 +1289,7 @@ Status key: active = referenced and used; unused = dead and archived under archi
 | `handoff/log/20261231T035233863Z-freebuff-freebuff-cloud-2ea9ae.md` | Markdown document 20261231 T035233863 Z freebuff freebuff cloud 2ea9ae for aave-keeper-base. | active | used: referenced by the repository. |
 | `handoff/log/20261231T140657193Z-freebuff-freebuff-cloud-464784.md` | Markdown document 20261231 T140657193 Z freebuff freebuff cloud 464784 for aave-keeper-base. | active | used: referenced by the repository. |
 | `handoff/log/20261231T211937590Z-freebuff-freebuff-cloud-fd0134.md` | Markdown document 20261231 T211937590 Z freebuff freebuff cloud fd0134 for aave-keeper-base. | active | used: referenced by the repository. |
+| `handoff/log/20261231T221116133Z-freebuff-freebuff-cloud-9d17b2.md` | Markdown document 20261231 T221116133 Z freebuff freebuff cloud 9d17b2 for aave-keeper-base. | active | used: referenced by the repository. |
 | `handoff/log/20261231T222919586Z-freebuff-freebuff-cloud-5639bf.md` | Markdown document 20261231 T222919586 Z freebuff freebuff cloud 5639bf for aave-keeper-base. | active | used: referenced by the repository. |
 | `handoff/log/20261231T231816346Z-freebuff-freebuff-cloud-5f4738.md` | Markdown document 20261231 T231816346 Z freebuff freebuff cloud 5f4738 for aave-keeper-base. | active | used: referenced by the repository. |
 | `handoff/log/20261231T232752425Z-freebuff-freebuff-cloud-65e9d9.md` | Markdown document 20261231 T232752425 Z freebuff freebuff cloud 65e9d9 for aave-keeper-base. | active | used: referenced by the repository. |
@@ -1289,6 +1297,8 @@ Status key: active = referenced and used; unused = dead and archived under archi
 | `handoff/log/20270101T023326371Z-freebuff-freebuff-cloud-5092fb.md` | Markdown document 20270101 T023326371 Z freebuff freebuff cloud 5092fb for aave-keeper-base. | active | used: referenced by the repository. |
 | `handoff/log/20270101T024152681Z-freebuff-freebuff-cloud-d10e16.md` | Markdown document 20270101 T024152681 Z freebuff freebuff cloud d10e16 for aave-keeper-base. | active | used: referenced by the repository. |
 | `handoff/log/20270101T024928997Z-freebuff-freebuff-cloud-fcff70.md` | Markdown document 20270101 T024928997 Z freebuff freebuff cloud fcff70 for aave-keeper-base. | active | used: referenced by the repository. |
+| `handoff/log/20270101T220121947Z-freebuff-freebuff-cloud-cd525a.md` | Markdown document 20270101 T220121947 Z freebuff freebuff cloud cd525a for aave-keeper-base. | active | used: referenced by the repository. |
+| `handoff/log/20270102T013441053Z-freebuff-freebuff-cloud-ea8241.md` | Markdown document 20270102 T013441053 Z freebuff freebuff cloud ea8241 for aave-keeper-base. | active | used: referenced by the repository. |
 | `incomplete-contract-pieces/README.md` | Directory overview for incomplete-contract-pieces. | active | used: referenced by the repository. |
 | `incomplete-contract-pieces/audited-parallel-design/FlashLiquidator.audit.t.sol` | Solidity source Flash Liquidator.audit.t for aave-keeper-base. | active | used: referenced by the repository. |
 | `incomplete-contract-pieces/audited-parallel-design/FlashLiquidator.sol` | Solidity source Flash Liquidator for aave-keeper-base. | active | used: referenced by the repository. |
@@ -1465,6 +1475,7 @@ Status key: active = referenced and used; unused = dead and archived under archi
 | `scripts/proof-register-check.mjs` | Operator script that runs proof register check for aave-keeper-base. | active | used: referenced by the repository. |
 | `scripts/queue-floor-check.mjs` | Operator script that runs queue floor check for aave-keeper-base. | active | used: referenced by the repository. |
 | `scripts/rate-budget.ts` | Operator script that runs rate budget for aave-keeper-base. | active | used: referenced by the repository. |
+| `scripts/rate-monitor.ts` | CLI for the webhook-first rate monitor: ranking, seed, apply-webhook, verify and status with JSON output. | active | used: referenced by the repository. |
 | `scripts/reconcile.ts` | Operator script that runs reconcile for aave-keeper-base. | active | used: referenced by the repository. |
 | `scripts/records-export.ts` | Operator script that runs records export for aave-keeper-base. | active | used: referenced by the repository. |
 | `scripts/red-check.mjs` | Operator script that runs red check for aave-keeper-base. | active | used: referenced by the repository. |
@@ -1696,6 +1707,7 @@ Status key: active = referenced and used; unused = dead and archived under archi
 | `src/profit-track.ts` | Profit tracking (m339): one ledger row per attempt with chain, route, size,. | active | used: referenced by the repository. |
 | `src/push-lane.ts` | The push lane: one socket, the Aave Pool's five events, and the rule that a. | active | used: referenced by the repository. |
 | `src/rate-budget.ts` | One shared rate budget for every host the repository calls. | active | used: referenced by the repository. |
+| `src/rate-monitor.ts` | Webhook-first rate monitor: rank call-log traffic, seed one baseline read, apply provider webhook updates with zero calls, and verify on a widening 1m-to-24h schedule. | active | used: referenced by the repository. |
 | `src/readiness.ts` | The pure half of `scripts/preflight.ts`. | active | used: referenced by the repository. |
 | `src/reconcile.ts` | Reconciliation: do the books and the chain say the same thing?. | active | used: referenced by the repository. |
 | `src/records.ts` | Records export: turning the audit trail into something a filing can use. | active | used: referenced by the repository. |
@@ -1988,6 +2000,7 @@ Status key: active = referenced and used; unused = dead and archived under archi
 | `tests/purpose-and-rules.test.ts` | Fail when a source file lacks a purpose line or an active file is unreferenced, and when the repository breaks an AGENTS.md rule. | active | used: referenced by the repository. |
 | `tests/push-lane.test.ts` | Test file that checks push lane.test for aave-keeper-base. | active | used: referenced by the repository. |
 | `tests/rate-budget.test.ts` | Test file that checks rate budget.test for aave-keeper-base. | active | used: referenced by the repository. |
+| `tests/rate-monitor.test.ts` | Offline tests for the webhook-first rate monitor: zero-call webhook update, doubling wait, mismatch reset, 429 reset and failed read never zero. | active | used: referenced by the repository. |
 | `tests/readiness-checks.test.ts` | Test file that checks readiness checks.test for aave-keeper-base. | active | used: referenced by the repository. |
 | `tests/readiness-gates.test.ts` | Test file that checks readiness gates.test for aave-keeper-base. | active | used: referenced by the repository. |
 | `tests/readiness.test.ts` | Test file that checks readiness.test for aave-keeper-base. | active | used: referenced by the repository. |

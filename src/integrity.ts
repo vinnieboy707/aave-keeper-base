@@ -773,7 +773,9 @@ function configProblems(root = '.'): Problem[] {
  */
 type CatalogFetch = (url: string, init: { method: string; headers: Record<string, string> }) => Promise<{ ok: boolean; status: number; json: () => Promise<unknown> }>;
 
-const defaultCatalogFetch: CatalogFetch = async (url, init) => globalThis.fetch(url, init);
+import { budgetedFetch } from './rate-budget.js';
+
+const defaultCatalogFetch: CatalogFetch = async (url, init) => budgetedFetch('supabase-rest', url, init);
 
 /** The project and the key, read from the environment. The key value is never printed. */
 function liveSource(env: NodeJS.ProcessEnv): { url: string; key: string } | undefined {

@@ -283,3 +283,15 @@ on delete cascade), `device`, `exit_code`, `output`, `truncated`, `device_block`
 for a device with `for update skip locked`.
 `public.terminal_latest` is a view joining each command to its newest output.
 Row level security is on and only `service_role` has access.
+
+### `public.rate_budget_usage` and `public.rate_budget_live` (`db/rate_budget_v1.sql`)
+
+`public.rate_budget_usage` stores one row per outbound host per rate-budget
+run: `host_id`, `host`, `window_seconds`, `limit_value`, `limit_unit`,
+`limit_status` (`OK`, `OPERATOR_BUDGET`, `NOT_CALLED`, `FAILED`), `calls_used`,
+`calls_left`, `reset_at`, `last_error`, `read_at`, `headroom_pct`, `state`
+(`OK`, `COOLDOWN`, `FAILED`), `live_state`, `budget_per_minute`,
+`planned_per_minute`, `source_url`, `source_read_at`, `locations` (JSON array of
+`file:line` strings), `key_env` and `needs_chenzo`. Indexes:
+`rate_budget_usage_host_read_idx`, `rate_budget_usage_read_idx`.
+`public.rate_budget_live` is the newest row per host.

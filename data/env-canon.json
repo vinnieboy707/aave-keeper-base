@@ -58,11 +58,6 @@
       "kind": "setting"
     },
     {
-      "name": "ARBITRUM_RPC_URL",
-      "required": false,
-      "kind": "runtime"
-    },
-    {
       "name": "ARB_ONE_RPC",
       "required": false,
       "kind": "setting"
@@ -83,9 +78,9 @@
       "kind": "runtime"
     },
     {
-      "name": "ARMED_SENDS",
+      "name": "ARBITRUM_RPC_URL",
       "required": false,
-      "kind": "setting"
+      "kind": "runtime"
     },
     {
       "name": "ARM_HEALTH_FACTOR",
@@ -94,6 +89,11 @@
     },
     {
       "name": "ARM_TTL_MS",
+      "required": false,
+      "kind": "setting"
+    },
+    {
+      "name": "ARMED_SENDS",
       "required": false,
       "kind": "setting"
     },
@@ -163,17 +163,17 @@
       "kind": "setting"
     },
     {
+      "name": "CLOUDFLARE_ACC_ID",
+      "required": false,
+      "kind": "setting"
+    },
+    {
       "name": "CLOUDFLARE_ACCESS_KEY_ID",
       "required": false,
       "kind": "setting"
     },
     {
       "name": "CLOUDFLARE_ACCOUNT_ID",
-      "required": false,
-      "kind": "setting"
-    },
-    {
-      "name": "CLOUDFLARE_ACC_ID",
       "required": false,
       "kind": "setting"
     },
@@ -328,11 +328,6 @@
       "kind": "setting"
     },
     {
-      "name": "DEPLOYER_ADDRESS",
-      "required": false,
-      "kind": "setting"
-    },
-    {
       "name": "DEPLOY_GATE_STAGE_FILE",
       "required": false,
       "kind": "runtime"
@@ -364,6 +359,11 @@
     },
     {
       "name": "DEPLOY_MAX_USD",
+      "required": false,
+      "kind": "setting"
+    },
+    {
+      "name": "DEPLOYER_ADDRESS",
       "required": false,
       "kind": "setting"
     },
@@ -633,6 +633,11 @@
       "kind": "setting"
     },
     {
+      "name": "NO_COLOR",
+      "required": false,
+      "kind": "runtime"
+    },
+    {
       "name": "NODECLOUD_KEYS_API",
       "required": false,
       "kind": "setting"
@@ -646,11 +651,6 @@
       "name": "NODECORE_API",
       "required": false,
       "kind": "setting"
-    },
-    {
-      "name": "NO_COLOR",
-      "required": false,
-      "kind": "runtime"
     },
     {
       "name": "ONEINCH_API",
@@ -766,6 +766,11 @@
       "name": "PROFIT_FLOOR_BPS",
       "required": false,
       "kind": "setting"
+    },
+    {
+      "name": "RATE_MONITOR_ALERT_OFF",
+      "required": false,
+      "kind": "runtime"
     },
     {
       "name": "REFRESH_MS",
@@ -903,11 +908,6 @@
       "kind": "setting"
     },
     {
-      "name": "SOLOMON_SINCE",
-      "required": false,
-      "kind": "runtime"
-    },
-    {
       "name": "SOL_RPC",
       "required": false,
       "kind": "setting"
@@ -916,6 +916,11 @@
       "name": "SOL_WSS",
       "required": false,
       "kind": "setting"
+    },
+    {
+      "name": "SOLOMON_SINCE",
+      "required": false,
+      "kind": "runtime"
     },
     {
       "name": "SUPABASE_ACCESS_TOKEN",
@@ -1013,12 +1018,12 @@
       "kind": "runtime"
     },
     {
-      "name": "TERMUX_VERSION",
+      "name": "TERM_PROGRAM",
       "required": false,
       "kind": "runtime"
     },
     {
-      "name": "TERM_PROGRAM",
+      "name": "TERMUX_VERSION",
       "required": false,
       "kind": "runtime"
     },

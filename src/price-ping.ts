@@ -13,6 +13,7 @@
  * per minute are stated, never every block at a broken budget.
  */
 import { decodeFunctionResult, encodeFunctionData, parseAbi } from 'viem';
+import { budgetedFetch } from './rate-budget.js';
 
 export type PricePingChain = 'ethereum' | 'base' | 'arbitrum' | 'solana';
 
@@ -324,7 +325,8 @@ export async function readChainPrices(input: {
   const url = input.rpcUrl ?? PRICE_PING_RPC_URLS[input.config.chain];
   if (url === undefined) throw new Error(`price ping: no RPC URL for ${input.config.chain}`);
   const call = encodeGetAssetsPrices(input.config.assets, input.config.oracle);
-  const doFetch = input.fetchImpl ?? fetch;
+  const jobForChain = input.config.chain === 'ethereum' ? 'keeper-rpc-mainnet' : input.config.chain === 'base' ? 'keeper-rpc-base' : input.config.chain === 'arbitrum' ? 'keeper-rpc-arbitrum' : 'keeper-rpc-solana';
+  const doFetch = input.fetchImpl ?? ((u: string, init?: RequestInit) => budgetedFetch(jobForChain, u, init));
   const post = async (method: string, params: unknown[]): Promise<unknown> => {
     const response = await doFetch(url, {
       method: 'POST',

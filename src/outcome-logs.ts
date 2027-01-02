@@ -198,7 +198,9 @@ export async function writeMoney(input: MoneyInput, options: { env?: NodeJS.Proc
   return post('money_ledger', row, options.env ?? process.env, options.fetchImpl ?? defaultOutcomeFetch);
 }
 
-const defaultOutcomeFetch: OutcomeFetch = (input, init) => fetch(input, init);
+import { budgetedFetch } from './rate-budget.js';
+
+const defaultOutcomeFetch: OutcomeFetch = (input, init) => budgetedFetch('supabase-rest', input, init);
 
 export interface ProfitTrade {
   netUsd: string;

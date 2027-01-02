@@ -1,0 +1,328 @@
+{
+  "schema": "rate-limit-agents/v1",
+  "what": "Agents that call each host. A rate-limit webhook fans out to every agent listed for the host.",
+  "updatedAt": "2027-01-01T17:15:00-08:00",
+  "hosts": {
+    "base-drpc": [
+      "scout",
+      "heartbeat",
+      "executor",
+      "keeper"
+    ],
+    "eth-drpc": [
+      "scout",
+      "heartbeat",
+      "executor",
+      "keeper"
+    ],
+    "arbitrum-drpc": [
+      "scout",
+      "heartbeat",
+      "executor",
+      "keeper"
+    ],
+    "tenderly-eth": [
+      "scout",
+      "heartbeat",
+      "executor",
+      "keeper"
+    ],
+    "tenderly-base": [
+      "scout",
+      "heartbeat",
+      "executor",
+      "keeper"
+    ],
+    "flashbots-eth": [
+      "scout",
+      "heartbeat",
+      "executor",
+      "keeper"
+    ],
+    "blocktailor-eth": [
+      "scout",
+      "heartbeat",
+      "executor",
+      "keeper"
+    ],
+    "tatum-base": [
+      "scout",
+      "heartbeat",
+      "executor",
+      "keeper"
+    ],
+    "blockmachine-base": [
+      "scout",
+      "heartbeat",
+      "executor",
+      "keeper"
+    ],
+    "blockreq-base": [
+      "scout",
+      "heartbeat",
+      "executor",
+      "keeper"
+    ],
+    "publicnode-eth": [
+      "scout",
+      "heartbeat",
+      "executor",
+      "keeper"
+    ],
+    "publicnode-base": [
+      "scout",
+      "heartbeat",
+      "executor",
+      "keeper"
+    ],
+    "publicnode-arbitrum-one": [
+      "scout",
+      "heartbeat",
+      "executor",
+      "keeper"
+    ],
+    "publicnode-arbitrum": [
+      "scout",
+      "heartbeat",
+      "executor",
+      "keeper"
+    ],
+    "publicnode-optimism": [
+      "scout",
+      "heartbeat",
+      "executor",
+      "keeper"
+    ],
+    "publicnode-polygon": [
+      "scout",
+      "heartbeat",
+      "executor",
+      "keeper"
+    ],
+    "publicnode-bsc": [
+      "scout",
+      "heartbeat",
+      "executor",
+      "keeper"
+    ],
+    "solana-mainnet": [
+      "scout",
+      "heartbeat",
+      "executor",
+      "keeper"
+    ],
+    "solana-beta": [
+      "scout",
+      "heartbeat",
+      "executor",
+      "keeper"
+    ],
+    "official-arbitrum": [
+      "scout",
+      "heartbeat",
+      "executor",
+      "keeper"
+    ],
+    "official-base": [
+      "scout",
+      "heartbeat",
+      "executor",
+      "keeper"
+    ],
+    "1rpc-base": [
+      "scout",
+      "heartbeat",
+      "executor",
+      "keeper"
+    ],
+    "1rpc-eth": [
+      "scout",
+      "heartbeat",
+      "executor",
+      "keeper"
+    ],
+    "meowrpc-base": [
+      "scout",
+      "heartbeat",
+      "executor",
+      "keeper"
+    ],
+    "daybreak-base": [
+      "scout",
+      "heartbeat",
+      "executor",
+      "keeper"
+    ],
+    "blastapi-eth": [
+      "scout",
+      "heartbeat",
+      "executor",
+      "keeper"
+    ],
+    "cloudflare-eth": [
+      "scout",
+      "heartbeat",
+      "executor",
+      "keeper"
+    ],
+    "flashbots-relay": [
+      "keeper",
+      "executor"
+    ],
+    "titan-relay": [
+      "keeper",
+      "executor"
+    ],
+    "alchemy-rpc": [
+      "scout",
+      "heartbeat",
+      "executor",
+      "keeper"
+    ],
+    "etherscan-v2": [
+      "scout",
+      "keeper"
+    ],
+    "basescan-web": [
+      "scout",
+      "keeper"
+    ],
+    "arbiscan-web": [
+      "scout",
+      "keeper"
+    ],
+    "oneinch": [
+      "scout",
+      "heartbeat"
+    ],
+    "uniswap-trading": [
+      "scout",
+      "heartbeat"
+    ],
+    "jupiter-v1": [
+      "scout",
+      "heartbeat"
+    ],
+    "jupiter-v2": [
+      "scout",
+      "heartbeat"
+    ],
+    "coinmarketcap": [
+      "scout",
+      "heartbeat",
+      "keeper",
+      "accountant"
+    ],
+    "coindesk": [
+      "scout",
+      "heartbeat",
+      "keeper",
+      "accountant"
+    ],
+    "chainlink-directory": [
+      "scout",
+      "heartbeat",
+      "keeper",
+      "accountant"
+    ],
+    "balancer-api": [
+      "scout",
+      "keeper"
+    ],
+    "supabase-rest": [
+      "solomon",
+      "keeper",
+      "relay",
+      "accountant",
+      "watchdog"
+    ],
+    "supabase-management": [
+      "keeper",
+      "relay",
+      "watchdog"
+    ],
+    "cloudflare-api": [
+      "keeper",
+      "relay",
+      "watchdog"
+    ],
+    "workers-relay": [
+      "solomon",
+      "keeper",
+      "relay",
+      "accountant",
+      "watchdog"
+    ],
+    "workers-cloud-brain": [
+      "solomon",
+      "keeper",
+      "relay",
+      "watchdog"
+    ],
+    "openrouter": [
+      "solomon",
+      "keeper",
+      "relay",
+      "watchdog"
+    ],
+    "groq": [
+      "solomon",
+      "keeper",
+      "relay",
+      "watchdog"
+    ],
+    "gemini": [
+      "solomon",
+      "keeper",
+      "relay",
+      "watchdog"
+    ],
+    "openai": [
+      "solomon",
+      "keeper",
+      "relay",
+      "watchdog"
+    ],
+    "pollinations": [
+      "solomon",
+      "keeper",
+      "relay",
+      "watchdog"
+    ],
+    "telegram": [
+      "keeper",
+      "relay",
+      "accountant",
+      "watchdog"
+    ],
+    "ntfy": [
+      "keeper",
+      "relay",
+      "accountant",
+      "watchdog"
+    ],
+    "github-api": [
+      "keeper",
+      "relay",
+      "watchdog"
+    ],
+    "alchemy-prices": [
+      "scout",
+      "heartbeat",
+      "keeper",
+      "accountant"
+    ],
+    "chainflip-swap": [
+      "scout",
+      "heartbeat"
+    ],
+    "zeroex-crosschain": [
+      "scout",
+      "heartbeat"
+    ],
+    "across-api": [
+      "scout",
+      "heartbeat"
+    ]
+  }
+}

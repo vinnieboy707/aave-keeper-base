@@ -23,6 +23,7 @@
  *    reports that the loop is alive.
  */
 import { redactSecrets } from './logger.js';
+import { budgetedFetch } from './rate-budget.js';
 
 export const BRAIN_TOKEN_NAME = 'BRAIN_TOKEN';
 export const DEFAULT_BRAIN_URL = 'https://honeycomb-cloud-brain.chronos707.workers.dev';
@@ -130,7 +131,7 @@ function disabledBrainHeartbeat(reason: string): BrainHeartbeatPublisher {
  */
 export function createBrainHeartbeat(options: BrainHeartbeatOptions): BrainHeartbeatPublisher {
   const { config, version, chainId, dryRun, log } = options;
-  const fetchImpl = options.fetchImpl ?? fetch;
+  const fetchImpl = options.fetchImpl ?? ((url: string, init?: RequestInit) => budgetedFetch('workers-cloud-brain', url, init));
   const now = options.now ?? Date.now;
   const timeoutMs = options.timeoutMs ?? DEFAULT_BRAIN_TIMEOUT_MS;
 

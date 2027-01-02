@@ -6,13 +6,25 @@
  * is a double.
  */
 import assert from 'node:assert/strict';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 import {
   RateBudgetController,
   RateBudgetRefusal,
+  buildRateBypassRegister,
+  checkRateBudgetBypass,
+  checkRateBudgetLocations,
+  listRateCodebaseFiles,
+  loadRateBudgetLocations,
+  loadRateBypassRegister,
+  rateBudgetUsageRows,
+  scanDirectOutboundCallSites,
+  scanHostLocations,
+  syncRateBudgetLocations,
+  writeRateBudgetUsageToSupabase,
+  type RateBypassRegister,
   allowedCallsPerMinute,
   allowedWindowCalls,
   allowedWindowUnits,
@@ -404,6 +416,126 @@ test('limit helpers, the shared controller and the live record stay consistent a
   } finally {
     globalThis.fetch = savedFetch;
     resetSharedRateBudget();
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('every host row names its files and lines and no caller is missing', () => {
+  const config = loadRateBudgetConfig();
+  const stored = loadRateBudgetLocations();
+  for (const row of config.hosts) {
+    assert.ok(Array.isArray(row.locations) && row.locations.length > 0, `${row.id} must carry a file location`);
+    assert.ok(row.locations.some((entry) => /^[^:]+:\d+$/.test(entry)), `${row.id} locations are file:line`);
+  }
+  assert.deepEqual(checkRateBudgetLocations(process.cwd(), config, stored), []);
+  const firstId = config.hosts[0]?.id as string;
+  const missingRow = { ...stored, [firstId]: [] };
+  assert.ok(
+    checkRateBudgetLocations(process.cwd(), config, missingRow).some((error) => /no file location is listed for this row/.test(error)),
+    'a row with no file location must fail',
+  );
+  const target = config.hosts.find((row) => (row.locations ?? []).some((entry) => !entry.startsWith('config/rate-budget.json')));
+  assert.ok(target !== undefined, 'at least one row must have a location outside the table');
+  const dropped = (target.locations ?? []).find((entry) => !entry.startsWith('config/rate-budget.json')) as string;
+  const missingCaller = { ...stored, [target.id]: (target.locations ?? []).filter((entry) => entry !== dropped) };
+  assert.ok(
+    checkRateBudgetLocations(process.cwd(), config, missingCaller).some((error) => /caller missing from locations/.test(error)),
+    'a caller dropped from a row must fail',
+  );
+});
+
+test('every direct outbound caller is routed through the budget module or listed in the bypass register', () => {
+  assert.deepEqual(checkRateBudgetBypass(), [], 'the repository bypass check passes');
+  const root = mkdtempSync(join(tmpdir(), 'rate-bypass-'));
+  try {
+    mkdirSync(join(root, 'src'), { recursive: true });
+    mkdirSync(join(root, 'config'), { recursive: true });
+    writeFileSync(join(root, 'src', 'unwired.ts'), "export const go = () => fetch('https://example.test/x');\n");
+    const empty: RateBypassRegister = { schema: 'rate-budget-bypass/v1', what: 'fixture', files: {} };
+    const bypass = checkRateBudgetBypass(root, empty);
+    assert.ok(bypass.some((error) => /bypass: src\/unwired.ts:1/.test(error)), 'an unregistered direct fetch must fail');
+    const line = "export const go = () => fetch('https://example.test/x');";
+    const registered: RateBypassRegister = { schema: 'rate-budget-bypass/v1', what: 'fixture', files: { 'src/unwired.ts': { reason: 'fixture reason', lines: [line] } } };
+    assert.deepEqual(checkRateBudgetBypass(root, registered), [], 'a registered bypass passes');
+    const stale: RateBypassRegister = { schema: 'rate-budget-bypass/v1', what: 'fixture', files: { 'src/unwired.ts': { reason: 'fixture reason', lines: [line, 'fetch(old)'] } } };
+    assert.ok(checkRateBudgetBypass(root, stale).some((error) => /listed call no longer exists/.test(error)), 'a stale register line must fail');
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('usage rows carry host, window, calls used and left, reset, last error, read time and locations, and store in Supabase', async () => {
+  const c = clock();
+  const spec = host({ id: 'a', host: 'a.example.test', limit: 5, budgetPerMinute: 2, headroomPct: 20, windowSeconds: 60, locations: ['src/a.ts:10', 'config/rate-budget.json:2'] });
+  const controller = new RateBudgetController(fixture([spec], [{ id: 'job', description: 'usage fixture', hosts: ['a'] }]), { now: c.now, sleep: c.sleep });
+  const lease = await controller.acquire('job');
+  controller.recordLimitError(lease, 429, 'HTTP 429 rate limit');
+  const snapshot = controller.snapshot();
+  const rows = rateBudgetUsageRows(snapshot);
+  assert.equal(rows.length, 1);
+  const row = rows[0] as (typeof rows)[number];
+  assert.equal(row.host_id, 'a');
+  assert.equal(row.host, 'a.example.test');
+  assert.equal(row.window_seconds, 60);
+  assert.equal(row.calls_used, 1);
+  assert.equal(row.calls_left, 3);
+  assert.ok(/^\d{4}-\d{2}-\d{2}T/.test(row.reset_at));
+  assert.match(row.last_error ?? '', /429/);
+  assert.equal(row.read_at, snapshot.generatedAtUtc);
+  assert.deepEqual(row.locations, ['src/a.ts:10', 'config/rate-budget.json:2']);
+  assert.equal(row.state, 'COOLDOWN');
+  assert.equal(row.headroom_pct, 20);
+
+  const calls: Array<{ url: string; headers: Record<string, string>; body: string }> = [];
+  const fakeFetch = async (url: string, init: { method: string; headers: Record<string, string>; body?: string }) => {
+    calls.push({ url, headers: init.headers, body: init.body ?? '' });
+    return { status: 201, text: async () => '' };
+  };
+  const stored = await writeRateBudgetUsageToSupabase({ SUPABASE_URL: 'https://example.supabase.co', SUPABASE_SECRET_KEY: 'test-key' }, snapshot, { fetchImpl: fakeFetch });
+  assert.equal(stored.ok, true);
+  if (stored.ok) {
+    assert.equal(stored.inserted, 1);
+    assert.equal(stored.table, 'rate_budget_usage');
+  }
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0]?.url, 'https://example.supabase.co/rest/v1/rate_budget_usage');
+  assert.equal(calls[0]?.headers['content-profile'], 'public');
+  assert.equal(calls[0]?.headers.apikey, 'test-key');
+  const body = JSON.parse(calls[0]?.body ?? '[]') as Array<Record<string, unknown>>;
+  assert.equal(body.length, 1);
+  for (const key of ['host', 'window_seconds', 'calls_used', 'calls_left', 'reset_at', 'last_error', 'read_at', 'locations', 'state', 'headroom_pct']) {
+    assert.ok(key in (body[0] ?? {}), `Supabase usage row carries ${key}`);
+  }
+  const missing = await writeRateBudgetUsageToSupabase({}, snapshot);
+  assert.equal(missing.ok, false);
+  if (!missing.ok) assert.match(missing.reason, /SUPABASE_URL/);
+});
+
+test('location and bypass helpers scan, sync and load a fixture tree', () => {
+  const root = mkdtempSync(join(tmpdir(), 'rate-locations-'));
+  try {
+    mkdirSync(join(root, 'src'), { recursive: true });
+    mkdirSync(join(root, 'config'), { recursive: true });
+    writeFileSync(
+      join(root, 'src', 'probe.ts'),
+      "export const target = 'https://a.example.test/v1';\nexport const go = () => fetch(target);\n",
+    );
+    const cfg = fixture([host({ id: 'a', host: 'a.example.test' })], [{ id: 'job', description: 'fixture', hosts: ['a'] }]);
+    assert.ok(listRateCodebaseFiles(root).includes('src/probe.ts'));
+    const sites = scanDirectOutboundCallSites(root);
+    assert.equal(sites.length, 1);
+    assert.equal(sites[0]?.file, 'src/probe.ts');
+    const scanned = scanHostLocations(root, cfg);
+    assert.ok((scanned.a ?? []).some((entry) => entry === 'src/probe.ts:1'));
+    const synced = syncRateBudgetLocations(root, cfg);
+    assert.deepEqual(synced.hosts.a, scanned.a);
+    assert.deepEqual(loadRateBudgetLocations(root).a, scanned.a);
+    const register = buildRateBypassRegister(root, { 'src/probe.ts': 'fixture reason' });
+    writeFileSync(join(root, 'config', 'rate-budget-bypass.json'), JSON.stringify(register, null, 2));
+    const loaded = loadRateBypassRegister(root);
+    assert.equal(loaded.files['src/probe.ts']?.reason, 'fixture reason');
+    assert.deepEqual(checkRateBudgetBypass(root, loaded), []);
+  } finally {
     rmSync(root, { recursive: true, force: true });
   }
 });
