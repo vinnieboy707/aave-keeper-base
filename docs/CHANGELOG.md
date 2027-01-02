@@ -2,6 +2,9 @@
 
 ## 2027-01-02 - Daily ops snapshot for 2027-01-02 and SUPABASE_SERVICE_PRIVATE key name
 
+spec-version: 43
+spec-sha256: 9dc31c1a842104bac7218851df46c336b0be6a057a1b5af1bf51a0909993a26b
+
 - **Daily ops run.** `npm run daily:ops` wrote `reports/daily-ops-2027-01-02.md` at 2027-01-02 05:22 AM PST (read times in America/Los_Angeles). Result FAIL: keeper health and keeper log count FAILED (no `state/keeper.lock`, no heartbeat, no `logs/keeper-*.log` in this cloud workspace), and the missing-report guard FAILED 1/4 (daily:audit, daily:profit-scan and daily:reconcile for 2027-01-02 absent). All other checks PASS: RPC health and latency on Ethereum, Base and Arbitrum; mainnet contract and wallets/nonce on all three chains; env-name-only secrets and keys check; sanctions list 123 addresses; Solomon error roll-up 0 new rows; liquidatable scan 0 accounts at health 1.00 or below with debt on Ethereum (372 borrowers), Base (103) and Arbitrum (14). No money moved, no secret read or changed.
 - **Fix: error-log read accepts SUPABASE_SERVICE_PRIVATE.** `src/error-log.mjs` and the Solomon roll-up check in `scripts/daily-ops.ts` did not list `SUPABASE_SERVICE_PRIVATE` (the project secret name used by the workspace and `scripts/dashboard-refresh.mjs`), so the roll-up reported FAILED even when a usable key was set. Both lists now include it, and `tests/error-ladders.test.ts` has a regression test that reads errors with only `SUPABASE_SERVICE_PRIVATE` set.
 

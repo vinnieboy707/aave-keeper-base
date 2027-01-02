@@ -6519,14 +6519,18 @@
         {
           "at": "2027-01-02T13:32:18Z",
           "note": "freebuff: Ran npm run daily:ops for 2027-01-02 Pacific, wrote reports/daily-ops-2027-01-02.md, and added SUPABASE_SERVICE_PRIVATE to the error-log key names and the Solomon roll-up check with a regression test."
+        },
+        {
+          "at": "2027-01-02T13:49:12Z",
+          "note": "freebuff: Added spec-version 43 and spec-sha256 lines to the newest CHANGELOG entry and resynced data/api-map.json and the vocabulary canon."
         }
       ],
       "claim": {
         "agent": "freebuff",
         "device": "freebuff-cloud",
         "branch": "freebuff/e28858df085837b27b42784e",
-        "at": "2027-01-02T13:32:18Z",
-        "expires": "2027-01-02T17:32:18Z"
+        "at": "2027-01-02T13:49:12Z",
+        "expires": "2027-01-02T17:49:12Z"
       }
     }
   ]
