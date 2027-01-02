@@ -59,7 +59,7 @@ function keeperPids() {
     const n = Number(pid);
     if (n === self || n <= 1) continue;
     const cwd = procCwd(n);
-    // strict: an unreadable cwd belongs to another user or chat, never this repo
+    // an unreadable cwd belongs to another user or chat, never this repo
     if (!belongsToRepo(cwd, ROOT)) continue;
     if (isKeeperProcess(procCmdline(n))) found.set(n, 'raw');
   }

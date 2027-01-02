@@ -6460,14 +6460,18 @@
         {
           "at": "2027-01-02T11:03:08Z",
           "note": "freebuff: Fixed stop-old-keeper.mjs: an unreadable /proc/<pid>/cwd no longer counts as this repo, so it never tries to kill another chat's keeper (EPERM); exported belongsToRepo with a regression test; stats 3410 tests in 309 files"
+        },
+        {
+          "at": "2027-01-02T11:13:24Z",
+          "note": "freebuff: Removed a stray strict marker comment from the .mjs stop-old-keeper change so strict-check counts the same 164 reviewed degradations"
         }
       ],
       "claim": {
         "agent": "freebuff",
         "device": "freebuff-cloud",
         "branch": "freebuff/e28858df085837b27b42784e",
-        "at": "2027-01-02T11:03:08Z",
-        "expires": "2027-01-02T15:03:08Z"
+        "at": "2027-01-02T11:13:24Z",
+        "expires": "2027-01-02T15:13:24Z"
       }
     }
   ]
