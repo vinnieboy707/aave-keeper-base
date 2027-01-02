@@ -10,6 +10,10 @@
 ## Standing instruction (recorded 2027-01-01)
 - When Chenzo gets an interview invitation for Supabase or Resend, instantiate a kit from `applications/interview-kit/_template/`: copy it to `applications/interview-kit/<supabase-api or resend-trust-safety>/`, fill `question-bank.json` from his real work, run `node copilot.mjs --markdown`, then run `node scripts/check-interview-kit.mjs applications/interview-kit/<slug>`. The tailored resume for that role is already at `applications/resume/`.
 
+## Standing grant method (recorded 2027-01-01 17:21 PST)
+- Every grant follows this pipeline, in order: (1) broad research; (2) compile list into `applications/grants-list.md`; (3) research each funder's own pages live (URL + read time in CA time; mark FAILED, never guess); (4) refine to grants that directly and verifiably accept his situation (US solo founder, Good Vibe Ice LLC, open source on GitHub vinnieboy707, no revenue, US ID, no passport, willing to travel), dropping the rest with a one-line reason; (5) compile the application for the next one in close-date order, one at a time; (6) compare and revise point by point against the researched page; (7) final audit with a pass/fail line per requirement, revise and re-audit until all pass or the item needs only Chenzo's key, money, signature, decision or an outside live fact; (8) submit only after Chenzo reads it and says yes, then record date, exact answers sent, confirmation, and decision date in `applications/sent-log.md`.
+- Sengo Sprint Grant (USD 1,000 free tier) was submitted by Buffy at 2027-01-01 17:20 PT; page said "Application received. You are in the running for the $1,000 grant." Do not resubmit.
+
 ## Ready for you (no answer needed)
 - Tailored resumes added for ClickHouse, Supabase and Resend at `applications/resume/Vincent_Edward_Hernandez_Jr_Resume_<ClickHouse|Supabase|Resend>_2027-01-01.pdf`. Use these instead of the general resume when you submit.
 - A generic interview kit template is at `applications/interview-kit/_template/`. Copy it for any future role.
