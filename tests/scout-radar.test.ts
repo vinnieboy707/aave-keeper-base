@@ -14,8 +14,10 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { encodeFunctionResult, parseAbi, type Hex } from 'viem';
 import { netAfterFees } from '../src/executor-double-tap.js';
+import { PRICE_PING_CHAINS } from '../src/price-ping.js';
 import {
   SCOUT_APIS,
+  SCOUT_CHAIN_RPC_HOSTS,
   SCOUT_FAILED_DOC_READS,
   SCOUT_FLASH_LENDERS,
   SCOUT_MARKETS,
@@ -28,8 +30,11 @@ import {
   UNISWAP_V4_FLASH_ID_GAP,
   buildScoutPlan,
   buildScoutQuote,
+  parseScoutOraclePrices,
   pingLiveOpportunity,
   quoteScoutDirection,
+  scoutOraclePriceAssets,
+  scoutRpcWithHostFailover,
   scoutLenderRows,
   scoutLaneByVenueKey,
   scoutMarketPairs,
@@ -456,4 +461,65 @@ test('scout radar: ping repeats a live opportunity at a steady interval, backs o
   assert.equal(capped.reason, 'max_pings');
   assert.equal(capped.pings, 2);
   assert.deepEqual(cappedWaits, [SCOUT_PING_INTERVAL_MS]);
+});
+
+test('scout radar: every market token on each chain comes from one Aave oracle price read and decodes to every pair', () => {
+  for (const chain of ['ethereum', 'base', 'arbitrum'] as const) {
+    const request = scoutOraclePriceAssets(chain);
+    const expected = new Set<string>();
+    for (const market of SCOUT_MARKETS.filter((entry) => entry.chain === chain)) {
+      expected.add(market.tokenA.toLowerCase());
+      expected.add(market.tokenB.toLowerCase());
+    }
+    assert.equal(request.oracle, PRICE_PING_CHAINS[chain].oracle);
+    assert.deepEqual(new Set(request.assets), expected);
+    assert.equal(request.assets.length, expected.size, 'no duplicate token addresses');
+    const raw = request.assets.map((_, index) => (BigInt(1_000_000 + index) * 10n ** 8n).toString());
+    const prices = parseScoutOraclePrices(request, raw);
+    for (const asset of request.assets) {
+      const price = prices[asset];
+      assert.ok(price !== undefined && Number.isFinite(price) && price > 0, `price for ${asset} must be decoded`);
+    }
+    const zero = raw.map((value, index) => (index === 0 ? '0' : value));
+    assert.throws(() => parseScoutOraclePrices(request, zero), /zero price/);
+    assert.throws(() => parseScoutOraclePrices(request, raw.slice(1)), /price\(s\) for/);
+    const missing = raw.map((value, index) => (index === 0 ? '' : value));
+    assert.throws(() => parseScoutOraclePrices(request, missing), /uint256 string/);
+  }
+});
+
+test('scout radar: chain RPC host list is chain-correct and fails over to the next host on a rate limit', async () => {
+  const config = JSON.parse(readFileSync(new URL('../config/rate-budget.json', import.meta.url), 'utf8')) as {
+    hosts: { id: string; host: string }[];
+  };
+  const ids = new Set(config.hosts.map((host) => host.id));
+  for (const chain of ['ethereum', 'base', 'arbitrum'] as const) {
+    const hosts = SCOUT_CHAIN_RPC_HOSTS[chain];
+    assert.ok(hosts.length >= 2, `${chain} needs at least one fallback host`);
+    assert.equal(hosts[0]?.hostId, PRICE_PING_CHAINS[chain].hostId);
+    for (const host of hosts) assert.ok(ids.has(host.hostId), `${host.hostId} must exist in config/rate-budget.json`);
+  }
+  const baseHosts = SCOUT_CHAIN_RPC_HOSTS.base;
+  assert.equal(baseHosts.find((host) => host.hostId === 'tenderly-base')?.url, 'https://gateway.tenderly.co/public/base');
+  assert.ok(baseHosts.every((host) => !host.url.endsWith('gateway.tenderly.co')), 'the Tenderly Base URL needs /public/base');
+  assert.ok(SCOUT_CHAIN_RPC_HOSTS.arbitrum.every((host) => host.hostId !== 'tenderly-eth'), 'an Ethereum host must never serve Arbitrum');
+  const tried: string[] = [];
+  const result = await scoutRpcWithHostFailover(baseHosts, async (host) => {
+    tried.push(host.hostId);
+    if (tried.length === 1) throw new Error('HTTP 429 rate limit');
+    return host.url;
+  });
+  assert.equal(result.ok, true);
+  if (result.ok) {
+    assert.equal(result.hostId, baseHosts[1]?.hostId);
+    assert.equal(result.value, baseHosts[1]?.url);
+    assert.equal(result.attempts, 2);
+    assert.match(result.failures[0] ?? '', /^base-drpc: HTTP 429/);
+  }
+  const allFail = await scoutRpcWithHostFailover([baseHosts[0]!, baseHosts[1]!], async () => {
+    throw new Error('HTTP 503');
+  });
+  assert.equal(allFail.ok, false);
+  assert.equal(allFail.failures.length, 2);
+  await assert.rejects(() => scoutRpcWithHostFailover([], async () => 1), /empty host list/);
 });

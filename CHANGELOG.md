@@ -17,6 +17,11 @@
 - G2: wired `evaluateKeeperLiveSend` from `src/fire-guardrails.ts` into the live sender in `src/keeper.ts` before every broadcast, and closed the `submit: undefined` hole in `scripts/continuous-runner.ts` (a live request now exits 2 with no live sender). Added tests that fail if the live sender can run without the guardrails.
 - G10: `src/balance-report.ts` now compares the balance with the real attempt cost and reports how many normal sends it pays for. Proofs were run red then green with exit 1 then 0 for each fault; focused tests 207 pass, full `npm test` 3,351 pass, and `npm run verify` exit 0 on a clean worktree of the branch. No money moved, no key read or printed, no send gate opened, no contract change.
 
+## 2026-12-30 - fresh all-route profit scan: full-market oracle prices, RPC host failover, zero positive routes
+
+- `src/scout-radar.ts`: one Aave oracle `getAssetsPrices` read now prices every market token on the chain (before only WETH/USDC), and `SCOUT_CHAIN_RPC_HOSTS` with `scoutRpcWithHostFailover` gives each chain a chain-correct host list that fails over on HTTP error, timeout and rate-budget refusal. `scripts/scout-radar.ts` reports hosts, host failures, counts and the best non-positive and rejection samples. Added 2 tests in `tests/scout-radar.test.ts` (3,349 unit tests in 301 files with the keeper payout snapshot tests), proofs 525-526 and KE-525/KE-526; see [docs/research/all-route-profit-scan-2026-12-30.md](docs/research/all-route-profit-scan-2026-12-30.md).
+- Fresh reads 2026-12-30 17:49-18:06 PST: 1,098 priced lender combinations 0 positive (best -$0.246510); executable two-venue routes 6/6 negative (best -$4.97166309); cross-chain 2 priced 0 positive (best -$0.70282081); watchlist 97 accounts 0 below health 1.00. No money moved, no key read, no send.
+
 ## 2026-12-30 - websocket RPC URLs map to the shared rate-budget host row
 
 - Fixed the startup refusal `every RPC host is in cooldown ... is not in the rate table`: `RateBudgetController.hostIdFor()` in `src/rate-budget.ts` now parses any URL scheme (`^[a-z][a-z0-9+.-]*://`), so a websocket URL such as `wss://eth.drpc.org/` maps to the same host id (`eth-drpc`) as `https://eth.drpc.org`.

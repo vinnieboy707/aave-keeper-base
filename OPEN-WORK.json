@@ -4782,6 +4782,60 @@
       "proof": "reports/reconcile-2026-12-30.md names all 6 wallets, 10 gaps with amount, wallet, chain, expected, actual, source and California read time; failed reads none; read-only"
     },
     {
+      "id": "profit-fresh-all-route-scan-with-full-oracle-pri",
+      "title": "PROFIT: fresh all-route scan with full oracle prices and RPC host failover",
+      "state": "done",
+      "opened": "2026-12-31T01:44:03Z",
+      "next": "None for this bite; remaining items are gated as in the prior note (Chenzo key, decision, money/signature, live fact).",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-31T01:44:14Z",
+          "note": "freebuff: Claimed the profit fresh all-route scan item: fix scout radar oracle price coverage and RPC host failover, rerun fresh all-chain scan, record net results and audit."
+        },
+        {
+          "at": "2026-12-31T02:41:15Z",
+          "note": "freebuff: Fixed two scout radar faults (full-market Aave oracle prices in src/scout-radar.ts; chain-correct RPC host failover via SCOUT_CHAIN_RPC_HOSTS and scoutRpcWithHostFailover), added 2 tests in tests/scout-radar.test.ts (12 in file), red/green proof rows 525-526 and KE-525/KE-526, and wrote docs/research/all-route-profit-scan-2026-12-30.md. Fresh read-only scans 2026-12-30 17:49-18:06 PST: 3,514 plan combinations, 1,098 priced non-positive lender combinations, 0 positive, best -$0.246510 (Base WETH/USDC PancakeSwap V3 100); 6 executable two-venue routes all negative, best -$4.97166309 (Ethereum 3000 -> 500); 12 cross-chain routes, 2 priced, 0 passed, best -$0.70282081 (arbitrum->ethereum); 97-account watchlist, 0 below health 1.00, min HF 1.000909648. Host failures recorded: eth-drpc 429, base-drpc 429, arbitrum-drpc HTTP 400 unknown state, publicnode Arbitrum 403 archive token."
+        },
+        {
+          "at": "2026-12-31T02:51:22Z",
+          "note": "freebuff: Rebased the scout radar fix commit onto origin branch head c15191c8 (keeper payout snapshot commit by the parallel session) and merged the shared files: OPEN-WORK item closed, data/stats.json and criticality.json 3,349 unit tests in 301 files (3,345 base + 2 keeper tests + 2 scout radar tests), regenerated docs/CRITICALITY.md, docs/MAP.md, data/api-map.json, docs/NAMES.md and docs/canon/vocabulary-2026-12-23.md."
+        }
+      ],
+      "closed": "2026-12-31T02:41:15Z",
+      "proof": "Proof: proofs 525-526 red exit 1 restored green exit 0 (sha256 b2d0ef9a6e074f6285dbf5545c7d3bb43cfb953c75059bca6646bcc89bc5a915); fresh scan 0 positive of 1,098 priced lender combinations; executable two-venue 6/6 negative; cross-chain 2 priced 0 passed; watchlist 0 below 1.00; npm run verify exit 0. Remaining each gated: Chenzo key (Arbitrum archive RPC; ZEROEX_API_KEY and ACROSS_API_KEY), Chenzo decision (operator budget above 9 calls/min on official-arbitrum; Solana flash lender), Chenzo money/signature (any live send with signer key, gas money, owner signature and deployed contract), live fact (fresh full 91,750-account health sweep and Base/Arbitrum borrower discovery). No money moved, no key read or printed, no send, no contract change."
+    },
+    {
+      "id": "pin-keeper-payout-snapshot-to-one-block",
+      "title": "pin keeper payout snapshot to one block",
+      "state": "done",
+      "opened": "2026-12-31T01:46:10Z",
+      "next": "None for repo work on row 25; remaining blockers need Chenzo or a live fact: operator gas above the 0.005 ETH reserve, alert env, canonical Supabase key plus a passed council trade proposal, operator key on the phone, and a live liquidatable borrower.",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-31T01:46:22Z",
+          "note": "freebuff: Claimed m377 pre-gas row 25: pin the pre-send payout balance read to the snapshot block and refuse a failed block read."
+        },
+        {
+          "at": "2026-12-31T01:48:45Z",
+          "note": "freebuff: Fixed m377 pre-gas row 25 in src/keeper.ts: pre-send owner balanceOf is pinned to snapshotBlock and a failed snapshot block read refuses the send with no zero or stale-head fallback; 2 red-then-green tests in tests/keeper-send-ledger.test.ts; m377 row closed, stats/criticality/changelog synced."
+        },
+        {
+          "at": "2026-12-31T02:11:48Z",
+          "note": "freebuff: Pinned the keeper pre-send owner balanceOf read to snapshotBlock and made a failed snapshot block read refuse the send with a balance refusal and no zero or stale-head fallback; added 2 red-then-green tests in tests/keeper-send-ledger.test.ts, updated the pinned notifyKeeper call count to 19 in tests/keeper-webhook-wiring.test.ts, closed m377 pre-gas row 25, and synced stats, criticality, integrity map, vocabulary canon and changelog."
+        },
+        {
+          "at": "2026-12-31T02:28:43Z",
+          "note": "freebuff: Regenerated docs/canon/vocabulary-2026-12-23.md after the completion handoff log and the closed OPEN-WORK row, so the canon occurrence lines match the committed tree; no code change."
+        }
+      ],
+      "closed": "2026-12-31T02:11:48Z",
+      "proof": "m377 row 25 closed; 2 new tests red then green; commit and push"
+    },
+    {
       "id": "fleet-audit-what-blocks-the-first-paying-live-li",
       "title": "Fleet audit: what blocks the first paying live liquidation (2026-12-30)",
       "state": "done",
@@ -6376,6 +6430,28 @@
         "branch": "revert-wakelock-f689ebbf",
         "at": "2027-01-02T04:13:38Z",
         "expires": "2027-01-02T08:13:38Z"
+      }
+    },
+    {
+      "id": "daily-audit-2027-01-02-pacific-merge-e288-branch",
+      "title": "Daily audit 2027-01-02 Pacific: merge e288 branch and run full gate",
+      "state": "open",
+      "opened": "2027-01-02T09:56:46Z",
+      "next": "Run the full daily audit gate and write reports/daily-audit-2027-01-02.md",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2027-01-02T09:57:13Z",
+          "note": "freebuff: Merged origin/freebuff/e28858df085837b27b42784e (6 other-chat commits) into main at dc26a859 without overwriting; resolved 11 conflicts keeping both sides; webhook wiring test now 21 calls; regenerated vocabulary canon, criticality doc, names index, api map and FILE_PURPOSES; stats 3409 tests in 309 files"
+        }
+      ],
+      "claim": {
+        "agent": "freebuff",
+        "device": "freebuff-cloud",
+        "branch": "freebuff/e28858df085837b27b42784e",
+        "at": "2027-01-02T09:57:13Z",
+        "expires": "2027-01-02T13:57:13Z"
       }
     }
   ]

@@ -2341,27 +2341,42 @@ export async function runKeeper(
     let balanceBefore: bigint | undefined = 0n;
     let snapshotBlock = 0n;
     if (mode === 'flash' && wallet !== undefined && payee !== undefined) {
-      snapshotBlock = await client.getBlockNumber().catch((err: unknown) => {
-        const message = err instanceof Error ? err.message.split('\n')[0] : String(err);
-        log.warn(`cannot read the block for the payout snapshot: ${message}`);
-        return reader.headBlockNumber ?? 0n;
+      // The snapshot block and the before-balance read must name one block: the
+      // other-profit filter counts confirmed payouts above snapshotBlock, so an
+      // unpinned read can take in a payout that landed after the block read. A
+      // failed block read refuses the send instead of falling back to zero or
+      // a stale head.
+      const head = await client.getBlockNumber().catch((err: unknown) => {
+        const message = err instanceof Error ? (err.message.split('\n')[0] ?? String(err)) : String(err);
+        const reason = `cannot read the block for the payout snapshot, refusing to send: ${message}`;
+        log.warn(reason);
+        notifyKeeper(webhook, { kind: 'balance_problem', subject: 'payout snapshot block', detail: message });
+        fileRefusedAttempt(best, 'balance', reason);
+        hook?.(best, 'balance', message);
+        return undefined;
       });
-      balanceBefore = await client
-        .readContract({
-          address: best.debtAsset.address,
-          abi: erc20Abi,
-          functionName: 'balanceOf',
-          args: [payee],
-        })
-        .catch((err: unknown) => {
-          const message = err instanceof Error ? (err.message.split('\n')[0] ?? String(err)) : String(err);
-          const reason = `cannot read the payout balance before sending, refusing to send: ${message}`;
-          log.warn(reason);
-          notifyKeeper(webhook, { kind: 'balance_problem', subject: 'payout balance', detail: message });
-          fileRefusedAttempt(best, 'balance', reason);
-          hook?.(best, 'balance', message);
-          return undefined;
-        });
+      if (head === undefined) {
+        balanceBefore = undefined;
+      } else {
+        snapshotBlock = head;
+        balanceBefore = await client
+          .readContract({
+            address: best.debtAsset.address,
+            abi: erc20Abi,
+            functionName: 'balanceOf',
+            args: [payee],
+            blockNumber: snapshotBlock,
+          })
+          .catch((err: unknown) => {
+            const message = err instanceof Error ? (err.message.split('\n')[0] ?? String(err)) : String(err);
+            const reason = `cannot read the payout balance before sending, refusing to send: ${message}`;
+            log.warn(reason);
+            notifyKeeper(webhook, { kind: 'balance_problem', subject: 'payout balance', detail: message });
+            fileRefusedAttempt(best, 'balance', reason);
+            hook?.(best, 'balance', message);
+            return undefined;
+          });
+      }
     }
     if (balanceBefore === undefined) return emitted;
 

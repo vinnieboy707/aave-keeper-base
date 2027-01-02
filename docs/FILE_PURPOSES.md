@@ -4,7 +4,7 @@
 
 Repository purpose: Autonomous Aave V3 liquidation keeper with flash-loan funding, policy enforcement, dry-run by default, and on-chain payout to the cold owner.
 
-Counts: 2075 active, 0 unused (archived), 6 orphaned, 0 duplicate, 0 missing; 0 external.
+Counts: 2082 active, 0 unused (archived), 6 orphaned, 0 duplicate, 0 missing; 0 external.
 
 Status key: active = referenced and used; unused = dead and archived under archive/; orphaned = defined here with no caller or reader; duplicate = copy of another file or repo; missing = expected but absent.
 
@@ -597,6 +597,7 @@ Status key: active = referenced and used; unused = dead and archived under archi
 | `docs/research/1inch-business-docs-2026-12-21.md` | Documents 1inch Business docs ingest — 2026-12-21. | active | used: referenced by the repository. |
 | `docs/research/1inch-claims-2026-12-21.md` | Documents 1inch Business docs — claims list, 2026-12-21. | active | used: referenced by the repository. |
 | `docs/research/README-2026-12-20.md` | Documents Research README — Smart Contracts and Crypto Income Ingest, 2026-12-20. | active | used: referenced by the repository. |
+| `docs/research/all-route-profit-scan-2026-12-30.md` | Documents Fresh all-route profit scan: zero positive routes on every chain, pair, venue, lender and direction. | active | used: referenced by the repository. |
 | `docs/research/arbitrage-scout-docs-2026-12-29.md` | Documents Arbitrage scout radar docs — 2026-12-29. | active | used: referenced by the repository. |
 | `docs/research/backlogged-arb-winners-2026-12-29.md` | Documents Backlogged arbitrage winners: what other accounts found that our scanner does not (29 December 2026). | active | used: referenced by the repository. |
 | `docs/research/block-heartbeat-2026-12-27.md` | Documents Block heartbeat research: block rates, price updates and the usable window. | active | used: referenced by the repository. |
@@ -1281,9 +1282,15 @@ Status key: active = referenced and used; unused = dead and archived under archi
 | `handoff/log/20261230T123032552Z-freebuff-freebuff-cloud-e3a804.md` | Markdown document 20261230 T123032552 Z freebuff freebuff cloud e3a804 for aave-keeper-base. | active | used: referenced by the repository. |
 | `handoff/log/20261230T141017149Z-freebuff-freebuff-cloud-e4a19d.md` | Markdown document 20261230 T141017149 Z freebuff freebuff cloud e4a19d for aave-keeper-base. | active | used: referenced by the repository. |
 | `handoff/log/20261231T011526767Z-freebuff-freebuff-cloud-6c869f.md` | Markdown document 20261231 T011526767 Z freebuff freebuff cloud 6c869f for aave-keeper-base. | active | used: referenced by the repository. |
+| `handoff/log/20261231T014414388Z-freebuff-freebuff-cloud-ab747b.md` | Markdown document 20261231 T014414388 Z freebuff freebuff cloud ab747b for aave-keeper-base. | active | used: referenced by the repository. |
+| `handoff/log/20261231T014622343Z-freebuff-freebuff-cloud-a71b5b.md` | Markdown document 20261231 T014622343 Z freebuff freebuff cloud a71b5b for aave-keeper-base. | active | used: referenced by the repository. |
 | `handoff/log/20261231T015345700Z-freebuff-freebuff-cloud-195493.md` | Markdown document 20261231 T015345700 Z freebuff freebuff cloud 195493 for aave-keeper-base. | active | used: referenced by the repository. |
 | `handoff/log/20261231T015840653Z-freebuff-freebuff-cloud-43834b.md` | Markdown document 20261231 T015840653 Z freebuff freebuff cloud 43834b for aave-keeper-base. | active | used: referenced by the repository. |
 | `handoff/log/20261231T020731788Z-freebuff-freebuff-cloud-0758cd.md` | Markdown document 20261231 T020731788 Z freebuff freebuff cloud 0758cd for aave-keeper-base. | active | used: referenced by the repository. |
+| `handoff/log/20261231T021148913Z-freebuff-freebuff-cloud-ab3980.md` | Markdown document 20261231 T021148913 Z freebuff freebuff cloud ab3980 for aave-keeper-base. | active | used: referenced by the repository. |
+| `handoff/log/20261231T022843336Z-freebuff-freebuff-cloud-405d31.md` | Markdown document 20261231 T022843336 Z freebuff freebuff cloud 405d31 for aave-keeper-base. | active | used: referenced by the repository. |
+| `handoff/log/20261231T024115161Z-freebuff-freebuff-cloud-15fc92.md` | Markdown document 20261231 T024115161 Z freebuff freebuff cloud 15fc92 for aave-keeper-base. | active | used: referenced by the repository. |
+| `handoff/log/20261231T025122704Z-freebuff-freebuff-cloud-193e4c.md` | Markdown document 20261231 T025122704 Z freebuff freebuff cloud 193e4c for aave-keeper-base. | active | used: referenced by the repository. |
 | `handoff/log/20261231T031723615Z-freebuff-freebuff-cloud-f4feb4.md` | Markdown document 20261231 T031723615 Z freebuff freebuff cloud f4feb4 for aave-keeper-base. | active | used: referenced by the repository. |
 | `handoff/log/20261231T033254241Z-freebuff-freebuff-cloud-4c7e64.md` | Markdown document 20261231 T033254241 Z freebuff freebuff cloud 4c7e64 for aave-keeper-base. | active | used: referenced by the repository. |
 | `handoff/log/20261231T035233863Z-freebuff-freebuff-cloud-2ea9ae.md` | Markdown document 20261231 T035233863 Z freebuff freebuff cloud 2ea9ae for aave-keeper-base. | active | used: referenced by the repository. |
